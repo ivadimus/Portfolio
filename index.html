@@ -491,10 +491,21 @@ img{ max-width:100%; }
 /* ============ PHONE TWEAKS ============ */
 @media (max-width:819px){
   .topbar::before{ content:""; position:absolute; left:0; right:0; top:0; height:calc(env(safe-area-inset-top,0px) + 72px);
-    background:color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4);
-    border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+    background:var(--bg); }
+  .back-btn{ width:44px; padding:0; justify-content:center; box-shadow:none; border:1px solid var(--line); background:var(--bg); }
+  .back-btn span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }   /* arrow only; the word stays for screen readers */
+  .back-btn svg{ width:22px; height:22px; }
+}
+@media (hover:none){ .back-btn:focus-visible{ outline:none; } }
+@media (max-width:640px){
+  /* landscape game phone: thin bezel */
+  .device.phoneL.game-phone{ padding:4px; border-radius:20px; aspect-ratio:auto; }
+  .device.phoneL.game-phone .device-screen{ border-radius:16px; }
+  /* feature screens: no phone, just the screen with small rounded corners */
+  .deck-phone.bare{ padding:0; background:none; box-shadow:none; border-radius:12px; }
+  .deck-phone.bare .device-screen{ border-radius:12px; box-shadow:var(--shadow-sm); }
   .about{ gap:22px; align-items:start; min-height:0; padding-top:calc(env(safe-area-inset-top,0px) + 92px); }
-  .about-photo{ max-width:min(240px,62vw); border-radius:22px; }
+  .about-photo{ width:148px; max-width:none; aspect-ratio:1; border-radius:50%; background-position:50% 28%; box-shadow:0 0 0 3px #fff, 0 18px 34px -16px rgba(20,26,58,.45); }
   .proto-stage{ flex-direction:column; align-items:center; }
   .proto-stage > .proto-note{ margin-top:0; padding:0 20px; }
 }
@@ -722,7 +733,7 @@ const ICON = {
   left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
   right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  chevL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h4.5v-6h4v6h4.5V9"/></svg>', chevL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   expand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
   down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>'
@@ -1045,7 +1056,7 @@ function projectHTML(it, i) {
   let ni = mod(i + 1, n); if (ITEMS[ni].type === 'about') ni = mod(ni + 1, n);
   const facts = Object.entries(it.facts || {}).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
   return `<div class="page-in">
-    <div class="topbar"><button class="back-btn" type="button" data-close data-reveal>${ICON.chevL}<span>Back</span></button></div>
+    <div class="topbar"><button class="back-btn" type="button" aria-label="Home" data-close data-reveal>${ICON.home}<span>Home</span></button></div>
     <header class="phero${it.split ? ' split' : ''}" data-hero><div class="phero-art"></div>
       <div class="phero-in wrap">${it.split
         ? `<h2 class="phero-title" data-reveal>${esc(it.title)}</h2>
@@ -1097,7 +1108,7 @@ function projectHTML(it, i) {
 }
 function aboutHTML() {
   return `<div class="page-in">
-    <div class="topbar"><button class="back-btn" type="button" data-close data-reveal>${ICON.chevL}<span>Back</span></button></div>
+    <div class="topbar"><button class="back-btn" type="button" aria-label="Home" data-close data-reveal>${ICON.home}<span>Home</span></button></div>
     <section class="about wrap">
       <div class="about-photo" data-hero>${PROFILE.photo ? '' : '<span class="mono">V</span>'}</div>
       <div class="about-text">
@@ -1391,10 +1402,11 @@ function mountDeck(p, holder, maxW, maxH) {
   /* one landscape iPhone; its screens slide inside it (wheel / swipe / click). The first item is the feature video. */
   const items = [...(p.screens || []).map(src => ({ img:src })), ...(p.video ? [{ video:p.video, poster:p.poster }] : []), ...(p.videos || []).map((v, i) => ({ video:v, poster:(p.posters || [])[i] }))];
   if (!items.length) items.push({ empty:true });
-  const N = items.length, d = DEVICES.phoneL, pad = 22;
+  const bare = innerWidth < 641;   /* phones: no device frame around the feature screens, more room for the art */
+  const N = items.length, d = DEVICES.phoneL, pad = bare ? 0 : 22;
   let W = Math.min(maxW, 820), sw = W - pad, sh = sw * d.h / d.w;
-  if (p.ratio) { sw = Math.round(sh * p.ratio); W = sw + pad; }  /* keep the screen height, narrow the phone to the images' width */
-  const dev = document.createElement('div'); dev.className = 'device phoneL deck-phone';
+  if (p.ratio) { if (bare) sh = Math.round(sw / p.ratio); else { sw = Math.round(sh * p.ratio); W = sw + pad; } }  /* phones: use the full width */  /* keep the screen height, narrow the phone to the images' width */
+  const dev = document.createElement('div'); dev.className = 'device phoneL deck-phone' + (bare ? ' bare' : '');
   dev.style.cssText = `width:${W}px;height:${sh + pad}px;transition:width .55s cubic-bezier(.6,0,.2,1)`;
   const baseR = sw / sh, vidR = p.vratio || 960 / 444;   /* the phone is as wide as the screen on show: images and the video can have different proportions */
   const scr = document.createElement('div'); scr.className = 'device-screen'; scr.style.aspectRatio = 'auto'; scr.style.height = sh + 'px';
@@ -1430,7 +1442,7 @@ function mountDeck(p, holder, maxW, maxH) {
       const snap = () => { track.removeEventListener('transitionend', snap); clearTimeout(snapT); if (cur !== 0) return; track.style.transition = 'none'; track.style.transform = 'translateX(0)'; void track.offsetWidth; track.style.transition = ''; };
       const snapT = setTimeout(snap, 650); track.addEventListener('transitionend', snap);
     } else { cur = ((k % N) + N) % N; track.style.transform = `translateX(${-cur * 100}%)`; }
-    dev.style.width = Math.round(sh * (items[cur].video ? vidR : baseR) + pad) + 'px';
+    dev.style.width = Math.min(bare ? W : Infinity, Math.round(sh * (items[cur].video ? vidR : baseR) + pad)) + 'px';
     dots.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === cur));
     vids.forEach(v => { if (!v.paused) v.pause(); });
     const cv = track.children[cur] && track.children[cur]._v; if (cv) { cv.currentTime = 0; cv.play().catch(() => {}); }
