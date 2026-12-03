@@ -509,6 +509,41 @@ img{ max-width:100%; }
   .proto-stage{ flex-direction:column; align-items:center; }
   .proto-stage > .proto-note{ margin-top:0; padding:0 20px; }
 }
+
+@media (max-width:640px){
+  .mfeats{ display:grid; gap:44px; padding-top:20px; padding-bottom:56px; }
+  .mfeat h3{ margin:0; font-family:var(--display); font-weight:600; font-size:24px; letter-spacing:-.015em; }
+  .mfeat p{ margin:6px 0 14px; font-size:15px; line-height:1.5; color:var(--muted); }
+  .mfeat-stage{ min-height:120px; }
+  .mfeat-stage .deck-wrap{ margin-top:0; }
+  .mfeat-stage .deck-hint{ display:none; }
+  .mpager-wrap{ padding:16px 0 56px; }
+  .mpager-nav{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .mpager-nav .round{ width:40px; height:40px; border-width:1px; }
+  .mpager-count{ margin:0; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; text-align:center; }
+  .mpager{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; }
+  .mpager::-webkit-scrollbar{ display:none; }
+  .mslide{ flex:0 0 100%; scroll-snap-align:start; scroll-snap-stop:always; padding:18px 16px 0; text-align:center; }
+  .mslide h3{ margin:0; font-family:var(--display); font-weight:600; font-size:26px; letter-spacing:-.02em; }
+  .mslide-text{ margin:6px auto 0; max-width:36ch; font-size:15px; line-height:1.5; color:var(--muted); }
+  .mslide .arc-meta{ margin-top:10px; }
+  .mslide .proto-stage{ padding-top:16px; }
+  .mslide .device.phone{ padding:5px; border-radius:40px; }
+  .mslide .device.phone .device-screen{ border-radius:35px; }
+  .mslide-sub{ margin:28px 0 0; font-weight:600; }
+  .mpager-dots{ display:flex; justify-content:center; gap:6px; margin-top:16px; }
+  .mpager-dots i{ width:7px; height:7px; border-radius:99px; background:color-mix(in srgb, var(--muted) 40%, transparent); transition:width .25s, background .25s; }
+  .mpager-dots i.on{ width:20px; background:var(--ink); }
+}
+
+@media (max-width:640px){
+  :root{ --cw:min(64vw,300px); }
+  .home{ padding-top:clamp(28px,5vh,56px); }
+  .stage{ order:2; height:calc(var(--cw) * 1.25 + 70px); margin-top:8px; }
+  .chips-scroll[hidden]{ display:block; }
+  .chips-scroll{ order:3; margin-top:4px; }
+  .sig{ order:4; }
+}
 </style>
 </head>
 <body>
@@ -1016,7 +1051,7 @@ async function openItem(i) {
   } else {
     card.style.visibility = 'hidden'; pageEl.classList.add('show');
   }
-  reveal(); mountPageProtos(it); if (it.apps) initApps(it);
+  reveal(); mountPageProtos(it); if (it.apps) (innerWidth <= 640 ? initAppsMobile(it) : initApps(it));
   busy = false; $('.back-btn', pageEl)?.focus({ preventScroll:true });
 }
 
@@ -1478,6 +1513,46 @@ function mountDeck(p, holder, maxW, maxH) {
   holder.replaceChildren(wrap); show(0);
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { vis = es[0].isIntersecting; arm(); }, { threshold:.3 }).observe(dev);
   document.addEventListener('visibilitychange', arm);
+}
+
+/* ============ PHONES: projects without the icon arc ============ */
+/* Game features: one under another (title, text, screens). Apps / websites: one project per swipe, prototype already loaded. */
+function initAppsMobile(it) {
+  appsCtl = null;
+  const sec = $('.apps', pageEl); if (!sec) return;
+  const apps = it.apps, N = apps.length;
+  const metaOf = a => [a.tools ? `<span><em>Tools:</em> ${esc(a.tools)}</span>` : '', a.link ? `<a href="${esc(a.link.href)}" target="_blank" rel="noopener">${esc(a.link.label)} ↗</a>` : ''].filter(Boolean).join('');
+  const W = Math.min(innerWidth, 640) - 32, H = Math.round(innerHeight * .72);
+  if (it.game) {
+    sec.className = 'mfeats wrap';
+    sec.innerHTML = apps.map((a, k) => `<article class="mfeat"><h3>${esc(a.title)}</h3>${a.text ? `<p>${esc(a.text)}</p>` : ''}<div class="mfeat-stage" data-mf="${k}"></div></article>`).join('');
+    const mount = k => { const h = sec.querySelector(`[data-mf="${k}"]`); if (!h || h._m) return; h._m = 1; const a = apps[k];
+      if (a.works) mountWorks(a, h, W, H); else if (a.prototype) mountProto(a.prototype, h, W, H, false); };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { mount(+e.target.dataset.mf); io.unobserve(e.target); } }), { root:pageEl, rootMargin:'400px 0px' });
+      sec.querySelectorAll('[data-mf]').forEach(el => io.observe(el));
+    } else apps.forEach((a, k) => mount(k));
+    return;
+  }
+  sec.className = 'mpager-wrap';
+  sec.innerHTML = `<div class="mpager-nav wrap"><button class="round" type="button" data-mp="-1" aria-label="Previous project">${ICON.chevL}</button><p class="mpager-count" aria-live="polite"></p><button class="round" type="button" data-mp="1" aria-label="Next project"><span style="display:grid;transform:scaleX(-1)">${ICON.chevL}</span></button></div>
+    <div class="mpager" tabindex="0" aria-roledescription="carousel">${apps.map((a, k) => `<section class="mslide" data-ms="${k}" aria-label="${esc(a.title)}">
+      <h3>${esc(a.title)}</h3>${a.text ? `<p class="mslide-text">${esc(a.text)}</p>` : ''}${metaOf(a) ? `<p class="arc-meta">${metaOf(a)}</p>` : ''}
+      <div class="proto-stage" data-msp="${k}"></div>${a.prototype2 ? `${a.prototype2.label ? `<p class="mslide-sub">${esc(a.prototype2.label)}</p>` : ''}<div class="proto-stage" data-msp2="${k}"></div>` : ''}
+    </section>`).join('')}</div>
+    <div class="mpager-dots">${apps.map((a, k) => `<i data-md="${k}"></i>`).join('')}</div>`;
+  const pager = sec.querySelector('.mpager'), cnt = sec.querySelector('.mpager-count'), dots = [...sec.querySelectorAll('.mpager-dots i')];
+  const mount = k => { if (k < 0 || k >= N) return; const h = sec.querySelector(`[data-msp="${k}"]`); if (!h || h._m) return; h._m = 1; const a = apps[k];
+    if (a.works) mountWorks(a, h, W, H);
+    else if (a.prototype) mountProto(a.prototype, h, W, H, false);
+    else h.innerHTML = `<div class="proto-empty">Prototype coming soon</div>`;
+    const h2 = sec.querySelector(`[data-msp2="${k}"]`); if (h2 && a.prototype2) mountProto(a.prototype2, h2, W, H, false); };
+  let cur = -1;
+  const set = k => { if (k === cur) return; cur = k; cnt.textContent = `${k + 1} / ${N}`; dots.forEach((d, j) => d.classList.toggle('on', j === k)); mount(k); mount(k + 1); };
+  pager.addEventListener('scroll', () => set(Math.max(0, Math.min(N - 1, Math.round(pager.scrollLeft / pager.clientWidth)))), { passive:true });
+  const go = k => pager.scrollTo({ left:Math.max(0, Math.min(N - 1, k)) * pager.clientWidth, behavior:'smooth' });
+  sec.addEventListener('click', e => { const b = e.target.closest('[data-mp]'); if (b) go(cur + +b.dataset.mp); const d = e.target.closest('[data-md]'); if (d) go(+d.dataset.md); });
+  set(0);
 }
 function initApps(it) {
   appsCtl = null;
