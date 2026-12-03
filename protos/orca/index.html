@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OrcaVision — competition analytics</title>
+<script src="./dc-runtime.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F5FA}
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:left;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid #58A6FB;outline-offset:2px}
+.num{font-family:Outfit,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.hov:hover{background:#F5F9FE}
+.navb:hover{background:rgba(255,255,255,0.07)}
+.press:active{transform:scale(0.97)}
+a{color:#2573C8}a:hover{color:#1C5696}
+</style>
+</helmet>
+<div style="min-height:{{ rootH }};font-family:Inter,system-ui,sans-serif;color:#0E1E33;background:#F1F5FA">
+
+<!-- ================= SPLASH ================= -->
+<sc-if value="{{ isSplash }}" hint-placeholder-val="{{ false }}">
+  <div style="position:relative;min-height:{{ rootH }};overflow:hidden;background:#000000;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">
+    <img src="b/76a0ff36f74d7f20c9b11130ba1618f8.jpg" alt="OrcaVision — Precision Swimming. Powered by AI. A butterfly swimmer breaking through the water." style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%">
+    <div style="position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(0deg,rgba(3,12,24,0.88) 0%,rgba(3,12,24,0.55) 45%,rgba(3,12,24,0) 100%)"></div>
+    <div style="position:relative;width:min(440px,84%);padding-bottom:7%;display:flex;flex-direction:column;align-items:center;gap:28px">
+      <div style="display:flex;flex-direction:column;gap:12px;width:100%">
+        <div style="height:4px;border-radius:2px;background:rgba(255,255,255,0.14);overflow:hidden"><div style="height:100%;width:{{ splash.w }}%;background:#14A6E3;border-radius:2px"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:#C9DAEC"><span>{{ splash.msg }}</span><span class="num">{{ splash.pct }}%</span></div>
+      </div>
+      <button class="press" onClick="{{ splash.enter }}" style="{{ splash.btn }}">Enter dashboard<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ notSplash }}" hint-placeholder-val="{{ true }}">
+<div style="min-height:{{ rootH }};display:flex;flex-wrap:wrap;background:#F1F5FA">
+<sc-if value="{{ anyOpen }}" hint-placeholder-val="{{ false }}"><button aria-label="Close menu" onClick="{{ closeAll }}" style="position:fixed;inset:0;z-index:40;background:transparent;cursor:default"></button></sc-if>
+
+<!-- ================= SIDEBAR ================= -->
+<nav aria-label="Main" style="flex:0 1 248px;min-width:220px;box-sizing:border-box;background:#10294F;padding:26px 14px;display:flex;flex-direction:column;gap:4px;color:#FFFFFF">
+  <button onClick="{{ goComp }}" aria-label="OrcaVision home" style="padding:0 8px 28px;display:flex">
+    <img src="b/b2d7323b0f5a88416647063ce55010c0.png" alt="OrcaVision — Precision Swimming. Powered by AI" style="width:100%;max-width:200px;height:auto;display:block">
+  </button>
+  <button class="navb press" onClick="{{ goComp }}" style="{{ nav.comp }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg>Competition</button>
+  <button class="navb press" onClick="{{ toggleSw }}" style="{{ nav.sw }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span style="flex-grow:1">Swimmers</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="{{ swChevron }}"><path d="M9 6l6 6-6 6"/></svg></button>
+  <sc-if value="{{ swOpen }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;padding:2px 0 8px 32px">
+      <div style="font-size:11px;font-weight:600;color:#8FA7C4;text-transform:uppercase;letter-spacing:0.06em;padding:6px 10px">Finalists · {{ evShort }}</div>
+      <sc-for list="{{ sideSw }}" as="x" hint-placeholder-count="8"><button class="navb" onClick="{{ x.go }}" style="{{ x.style }}">{{ x.name }}</button></sc-for>
+    </div>
+  </sc-if>
+  <button class="navb press" onClick="{{ goAna }}" style="{{ nav.ana }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>Analytics</button>
+  <button class="navb press" onClick="{{ goSet }}" style="{{ nav.set }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+  <div style="flex-grow:1;min-height:24px"></div>
+  <div style="padding:14px;border-radius:14px;background:rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:3px">
+    <div style="font-size:12px;color:#A9BFD9">Pool</div>
+    <div style="font-size:14px;font-weight:600">LCM · 50 m</div>
+    <div style="font-size:12px;color:#A9BFD9">Video tracking · 8 lanes</div>
+  </div>
+</nav>
+
+<div style="flex:999 1 600px;min-width:0;display:flex;flex-direction:column">
+<!-- ================= TOP BAR ================= -->
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 28px;background:#FFFFFF;border-bottom:1px solid #DFE7F1">
+  <div style="flex:1 1 260px;display:flex;align-items:center;gap:8px;font-family:Outfit,sans-serif;font-size:24px;font-weight:600;color:#10294F;flex-wrap:wrap">
+    <sc-for list="{{ crumbs }}" as="c" hint-placeholder-count="2">
+      <sc-if value="{{ c.link }}" hint-placeholder-val="{{ false }}"><button onClick="{{ c.go }}" style="color:#2573C8;min-height:44px">{{ c.label }}</button></sc-if>
+      <sc-if value="{{ c.text }}" hint-placeholder-val="{{ true }}"><span>{{ c.label }}</span></sc-if>
+      <sc-if value="{{ c.sep }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8698AE" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></sc-if>
+    </sc-for>
+  </div>
+  <div style="position:relative;flex:0 1 240px;z-index:{{ search.z }}">
+    <label style="display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:999px;background:#EAF4FF">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#123A64" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search swimmers</span>
+      <input value="{{ search.q }}" onChange="{{ search.on }}" placeholder="Search swimmer" style="border:0;background:transparent;font:inherit;font-size:14px;color:#0E1E33;outline:none;width:100%">
+    </label>
+    <sc-if value="{{ search.show }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;top:calc(100% + 6px);left:0;right:0;min-width:240px;background:#FFFFFF;border-radius:14px;box-shadow:0 12px 32px rgba(16,41,79,0.18);padding:6px;display:flex;flex-direction:column">
+        <sc-for list="{{ search.res }}" as="r" hint-placeholder-count="3"><button class="hov" onClick="{{ r.go }}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 10px;border-radius:8px;font-size:14px"><span style="font-weight:600">{{ r.name }}</span><span style="font-size:12px;color:#55657A">{{ r.meta }}</span></button></sc-for>
+        <sc-if value="{{ search.none }}" hint-placeholder-val="{{ false }}"><div style="padding:12px 10px;font-size:13px;color:#55657A">No swimmers found</div></sc-if>
+      </div>
+    </sc-if>
+  </div>
+  <div style="flex:0 0 130px">
+    <sc-for list="{{ yearDD }}" as="dd" hint-placeholder-count="1">
+      <div style="position:relative;z-index:{{ dd.z }}">
+        <button class="press" onClick="{{ dd.toggle }}" style="width:100%;height:44px;padding:0 14px;border-radius:999px;background:#EAF4FF;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;color:#123A64">{{ dd.value }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <sc-if value="{{ dd.open }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:calc(100% + 6px);left:0;right:0;background:#FFFFFF;border-radius:12px;box-shadow:0 12px 32px rgba(16,41,79,0.18);padding:6px;display:flex;flex-direction:column;gap:2px">
+          <sc-for list="{{ dd.options }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+        </div></sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <button class="press" aria-label="Settings" onClick="{{ goSet }}" style="width:44px;height:44px;border-radius:50%;background:#F1F5FA;display:flex;align-items:center;justify-content:center;color:#123A64"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+  <div style="position:relative;z-index:{{ notif.z }}">
+    <button class="press" aria-label="Notifications" onClick="{{ notif.toggle }}" style="width:44px;height:44px;border-radius:50%;background:#FDEEEE;display:flex;align-items:center;justify-content:center;color:#B42A26;position:relative"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span style="position:absolute;top:6px;right:6px;min-width:16px;height:16px;border-radius:8px;background:#C62F2A;color:#FFFFFF;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ notif.count }}</span></button>
+    <sc-if value="{{ notif.open }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:calc(100% + 8px);right:0;width:320px;background:#FFFFFF;border-radius:14px;box-shadow:0 12px 32px rgba(16,41,79,0.18);padding:8px;display:flex;flex-direction:column">
+      <div style="padding:8px 10px;font-size:13px;font-weight:700;color:#10294F">New personal bests · Finals</div>
+      <sc-for list="{{ notif.items }}" as="n" hint-placeholder-count="3"><button class="hov" onClick="{{ n.go }}" style="display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:10px;min-height:44px"><span style="font-size:14px;font-weight:600">{{ n.title }}</span><span style="font-size:12px;color:#55657A">{{ n.sub }}</span></button></sc-for>
+    </div></sc-if>
+  </div>
+  <div aria-label="Signed in as coach" style="width:44px;height:44px;border-radius:50%;background:linear-gradient(140deg,#58A6FB,#0E9AD4);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">HC</div>
+</header>
+
+<main style="padding:24px 28px 48px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;width:100%;max-width:1440px">
+
+<!-- ================= COMPETITION ================= -->
+<sc-if value="{{ isComp }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-wrap:wrap;gap:12px">
+    <sc-for list="{{ compDDs }}" as="dd" hint-placeholder-count="3">
+      <div style="position:relative;flex:1 1 200px;z-index:{{ dd.z }}">
+        <button class="press" onClick="{{ dd.toggle }}" style="width:100%;min-height:60px;padding:8px 16px;border-radius:14px;background:#FFFFFF;border:1px solid {{ dd.border }};display:flex;align-items:center;gap:10px;box-sizing:border-box"><span style="display:flex;flex-direction:column;gap:2px;flex-grow:1"><span style="font-size:11px;font-weight:600;color:#55657A;text-transform:uppercase;letter-spacing:0.06em">{{ dd.label }}</span><span style="font-size:16px;font-weight:600;color:#10294F">{{ dd.value }}</span></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#123A64" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <sc-if value="{{ dd.open }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:calc(100% + 6px);left:0;right:0;background:#FFFFFF;border-radius:14px;box-shadow:0 12px 32px rgba(16,41,79,0.18);padding:6px;display:flex;flex-direction:column;gap:2px;max-height:340px;overflow:auto">
+          <sc-for list="{{ dd.options }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}"><span>{{ o.label }}</span><sc-if value="{{ o.sel }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2573C8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></sc-if></button></sc-for>
+        </div></sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+    <div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-family:Outfit,sans-serif;font-size:34px;font-weight:700;color:#10294F;letter-spacing:-0.01em">{{ compTitle }}</h1><div style="font-size:15px;color:#55657A">{{ compMeta }}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span style="font-size:13px;font-weight:600;color:#123A64;background:#D5E9FE;padding:7px 12px;border-radius:999px">{{ gender }}</span><span style="font-size:13px;font-weight:600;color:#123A64;background:#D5E9FE;padding:7px 12px;border-radius:999px">{{ cstage }}</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:14px">
+    <sc-for list="{{ compKpis }}" as="k" hint-placeholder-count="6">
+      <div style="border-radius:16px;padding:16px 18px;background:linear-gradient(160deg,#173A66,#10294F);color:#FFFFFF;display:flex;flex-direction:column;gap:4px;box-shadow:0 8px 18px rgba(16,41,79,0.16)">
+        <div style="font-size:13px;color:#B9CCE3">{{ k.label }}</div>
+        <div class="num" style="font-size:32px;font-weight:600;line-height:1.1">{{ k.value }}</div>
+        <div style="font-size:12px;color:{{ k.subColor }}">{{ k.sub }}</div>
+      </div>
+    </sc-for>
+  </div>
+  <section style="background:#FFFFFF;border-radius:18px;padding:18px 20px;box-shadow:0 1px 2px rgba(16,41,79,0.05);display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-family:Outfit,sans-serif;font-size:21px;font-weight:600;color:#10294F">Participating teams</h2>
+      <sc-if value="{{ teamOn }}" hint-placeholder-val="{{ false }}"><button class="press" onClick="{{ clearTeam }}" style="min-height:40px;padding:0 14px;border-radius:999px;background:#EAF4FF;color:#123A64;font-size:13px;font-weight:600">Filtered: {{ teamName }} · Clear</button></sc-if>
+      <sc-if value="{{ teamOff }}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;color:#55657A">Tap a team to filter the summary</span></sc-if>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">
+      <sc-for list="{{ teams }}" as="t" hint-placeholder-count="12">
+        <button class="press" onClick="{{ t.pick }}" style="{{ t.style }}">
+          <span style="width:40px;height:40px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:Outfit,sans-serif;font-weight:700;font-size:15px;background:{{ t.bg }};color:{{ t.fg }}">{{ t.ini }}</span>
+          <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.name }}</span><span style="font-size:12px;color:#55657A">{{ t.count }}</span></span>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+  <section style="background:#FFFFFF;border-radius:18px;box-shadow:0 1px 2px rgba(16,41,79,0.05);overflow:hidden">
+    <div style="padding:18px 20px 12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h2 style="margin:0;font-family:Outfit,sans-serif;font-size:21px;font-weight:600;color:#10294F">Events summary</h2><span style="font-size:13px;color:#55657A">Speeds: average of top 5 · {{ uL }}</span></div>
+    <div style="overflow-x:auto"><div style="min-width:900px">
+      <div style="display:grid;grid-template-columns:minmax(160px,1.6fr) 70px minmax(190px,2fr) 80px repeat(4,minmax(80px,1fr)) 32px;gap:10px;padding:12px 20px;background:#EAF4FF;font-size:12px;font-weight:600;color:#123A64">
+        <div>Event</div><div>Swims</div><div>Top performer</div><div>Time</div><div>Surface</div><div>Underwater</div><div>Freq (str/min)</div><div>DPS (m)</div><div></div>
+      </div>
+      <sc-for list="{{ evRows }}" as="r" hint-placeholder-count="6">
+        <button class="hov" onClick="{{ r.go }}" style="width:100%;display:grid;grid-template-columns:minmax(160px,1.6fr) 70px minmax(190px,2fr) 80px repeat(4,minmax(80px,1fr)) 32px;gap:10px;align-items:center;padding:0 20px;min-height:56px;border-top:1px solid #EDF2F7;box-sizing:border-box;font-size:14px">
+          <span style="font-weight:600;color:#10294F">{{ r.ev }}</span><span class="num">{{ r.n }}</span>
+          <span style="display:flex;align-items:center;gap:8px"><sc-if value="{{ r.hasFlag }}" hint-placeholder-val="{{ true }}"><img src="{{ r.flag }}" alt="{{ r.country }}" title="{{ r.country }}" style="width:24px;height:16px;border-radius:3px;box-shadow:0 0 0 1px rgba(16,41,79,0.15);display:block;flex-shrink:0"></sc-if>{{ r.top }}</span>
+          <span class="num" style="font-weight:600">{{ r.time }}</span><span class="num">{{ r.surf }}</span><span class="num">{{ r.uw }}</span><span class="num">{{ r.fr }}</span><span class="num">{{ r.dps }}</span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8698AE" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </sc-for>
+    </div></div>
+  </section>
+</sc-if>
+
+<!-- ================= EVENT ================= -->
+<sc-if value="{{ isEvent }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-wrap:wrap;gap:12px">
+    <sc-for list="{{ eventDDs }}" as="dd" hint-placeholder-count="3">
+      <div style="position:relative;flex:1 1 200px;z-index:{{ dd.z }}">
+        <button class="press" onClick="{{ dd.toggle }}" style="width:100%;min-height:60px;padding:8px 16px;border-radius:14px;background:#FFFFFF;border:1px solid {{ dd.border }};display:flex;align-items:center;gap:10px;box-sizing:border-box"><span style="display:flex;flex-direction:column;gap:2px;flex-grow:1"><span style="font-size:11px;font-weight:600;color:#55657A;text-transform:uppercase;letter-spacing:0.06em">{{ dd.label }}</span><span style="font-size:16px;font-weight:600;color:#10294F">{{ dd.value }}</span></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#123A64" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <sc-if value="{{ dd.open }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:calc(100% + 6px);left:0;right:0;background:#FFFFFF;border-radius:14px;box-shadow:0 12px 32px rgba(16,41,79,0.18);padding:6px;display:flex;flex-direction:column;gap:2px;max-height:340px;overflow:auto">
+          <sc-for list="{{ dd.options }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}"><span>{{ o.label }}</span><sc-if value="{{ o.sel }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2573C8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></sc-if></button></sc-for>
+        </div></sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+    <div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-family:Outfit,sans-serif;font-size:34px;font-weight:700;color:#10294F">{{ evTitle }}</h1><div style="font-size:15px;color:#55657A">{{ compTitle }} · {{ compMeta }}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:13px;color:#55657A;margin-right:2px">Stages</span>
+      <sc-for list="{{ stageChips }}" as="c" hint-placeholder-count="3"><button class="press" onClick="{{ c.pick }}" style="{{ c.style }}"><span style="{{ c.box }}"><sc-if value="{{ c.on }}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10294F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></sc-if></span>{{ c.label }}</button></sc-for>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px">
+    <sc-for list="{{ evKpis }}" as="k" hint-placeholder-count="4">
+      <div style="border-radius:16px;padding:16px 18px;background:linear-gradient(160deg,#173A66,#10294F);color:#FFFFFF;display:flex;flex-direction:column;gap:4px;box-shadow:0 8px 18px rgba(16,41,79,0.16)">
+        <div style="font-size:13px;color:#B9CCE3">{{ k.label }}</div>
+        <div class="num" style="font-size:32px;font-weight:600;line-height:1.1">{{ k.value }}</div>
+        <div style="font-size:12px;color:{{ k.subColor }}">{{ k.sub }}</div>
+      </div>
+    </sc-for>
+  </div>
+  <sc-for list="{{ stageTables }}" as="st" hint-placeholder-count="2">
+    <section style="background:#FFFFFF;border-radius:18px;box-shadow:0 1px 2px rgba(16,41,79,0.05);overflow:hidden">
+      <div style="padding:18px 20px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-family:Outfit,sans-serif;font-size:21px;font-weight:600;color:#10294F">{{ st.name }}</h2><span style="font-size:13px;color:#55657A">Green ▲ better, red ▼ worse than the {{ st.lower }} average · tap ⊕ for splits</span></div>
+      <div style="overflow-x:auto"><div style="min-width:1010px">
+        <div style="display:grid;grid-template-columns:44px 40px minmax(180px,2fr) 54px 44px 110px repeat(5,minmax(84px,1fr));gap:8px;padding:12px 20px;background:#EAF4FF;font-size:12px;font-weight:600;color:#123A64;align-items:center">
+          <div></div><div>Rank</div><div>Swimmer</div><div>Nat</div><div>Lane</div><div>Time</div><div>Surface ({{ uL }})</div><div>UW ({{ uL }})</div><div>UW dist (m)</div><div>Freq (str/min)</div><div>DPS (m)</div>
+        </div>
+        <sc-for list="{{ st.rows }}" as="r" hint-placeholder-count="8">
+          <div style="border-top:1px solid #EDF2F7;background:{{ r.bg }}">
+            <div style="display:grid;grid-template-columns:44px 40px minmax(180px,2fr) 54px 44px 110px repeat(5,minmax(84px,1fr));gap:8px;padding:0 20px;min-height:56px;align-items:center;font-size:14px">
+              <button class="press" aria-label="{{ r.expLabel }}" onClick="{{ r.toggle }}" style="width:44px;height:44px;margin-left:-8px;display:flex;align-items:center;justify-content:center"><span style="{{ r.expBox }}"><sc-if value="{{ r.exp }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"><path d="M5 12h14"/></svg></sc-if><sc-if value="{{ r.col }}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></sc-if></span></button>
+              <span class="num" style="font-weight:600;color:#10294F">{{ r.rank }}</span>
+              <button onClick="{{ r.open }}" style="font-weight:600;color:#1C5696;min-height:44px;text-decoration:underline;text-decoration-color:#B9D6F7;text-underline-offset:4px">{{ r.name }}</button>
+              <span style="justify-self:start"><img src="{{ r.flag }}" alt="{{ r.country }}" title="{{ r.country }}" style="width:26px;height:17px;border-radius:3px;box-shadow:0 0 0 1px rgba(16,41,79,0.15);display:block;flex-shrink:0"></span>
+              <span class="num">{{ r.lane }}</span>
+              <span style="display:flex;align-items:center;gap:6px"><span class="num" style="font-weight:600;font-size:15px">{{ r.time }}</span><sc-if value="{{ r.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;font-weight:700;padding:2px 5px;border-radius:5px;background:{{ r.badgeBg }};color:{{ r.badgeFg }}">{{ r.badge }}</span></sc-if></span>
+              <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="5"><span style="display:flex;align-items:center;gap:5px"><span class="num" style="font-weight:600;color:{{ c.color }}">{{ c.v }}</span><span aria-label="{{ c.al }}" style="font-size:10px;color:{{ c.ac }}">{{ c.ar }}</span></span></sc-for>
+            </div>
+            <sc-if value="{{ r.exp }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#EAF4FF;padding:4px 0 8px">
+                <sc-for list="{{ r.laps }}" as="l" hint-placeholder-count="2">
+                  <div style="display:grid;grid-template-columns:44px 40px minmax(180px,2fr) 54px 44px 110px repeat(5,minmax(84px,1fr));gap:8px;padding:0 20px;min-height:44px;align-items:center;font-size:13px;color:#123A64">
+                    <span></span><span></span><span style="font-weight:600">{{ l.label }}</span><span></span><span></span><span class="num" style="font-weight:600">{{ l.t }}</span>
+                    <span class="num">{{ l.surf }}</span><span class="num">{{ l.uw }}</span><span class="num">{{ l.bo }}</span><span class="num">{{ l.fr }}</span><span class="num">{{ l.dps }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div></div>
+    </section>
+  </sc-for>
+</sc-if>
+
+<!-- ================= SWIMMER ================= -->
+<sc-if value="{{ isSwimmer }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:stretch">
+    <section style="flex:1 1 360px;background:#FFFFFF;border-radius:18px;padding:18px 20px;box-shadow:0 1px 2px rgba(16,41,79,0.05);display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div style="width:84px;height:84px;flex-shrink:0;border-radius:50%;overflow:hidden;background:linear-gradient(150deg,#1C5696,#10294F);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:Outfit,sans-serif;font-weight:700;font-size:26px;box-shadow:0 0 0 4px #D5E9FE">
+        <sc-if value="{{ swp.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ swp.photo }}" alt="{{ swp.alt }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if>
+        <sc-if value="{{ swp.noPhoto }}" hint-placeholder-val="{{ true }}"><span>{{ swp.ini }}</span></sc-if>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;flex:1 1 160px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1 style="margin:0;font-family:Outfit,sans-serif;font-size:28px;font-weight:700;color:#10294F">{{ swp.name }}</h1><img src="{{ swp.flag }}" alt="{{ swp.country }}" title="{{ swp.country }}" style="width:33px;height:22px;border-radius:3px;box-shadow:0 0 0 1px rgba(16,41,79,0.15);display:block;flex-shrink:0"></div>
+        <div style="font-size:14px;color:#55657A">Age {{ swp.age }} · {{ swp.club }}</div>
+      </div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#55657A">Personal best</span><span class="num" style="font-size:20px;font-weight:600;color:#10294F">{{ swp.pb }}</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#55657A">Season best</span><span class="num" style="font-size:20px;font-weight:600;color:#10294F">{{ swp.sb }}</span></div>
+      </div>
+      <button class="press" onClick="{{ swp.compare }}" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #C9D6E5;font-size:14px;font-weight:600;color:#123A64">Compare</button>
+    </section>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px">
+    <sc-for list="{{ swDDs }}" as="dd" hint-placeholder-count="4">
+      <div style="position:relative;flex:1 1 200px;z-index:{{ dd.z }}">
+        <button class="press" onClick="{{ dd.toggle }}" style="width:100%;min-height:60px;padding:8px 16px;border-radius:14px;background:#FFFFFF;border:1px solid {{ dd.border }};display:flex;align-items:center;gap:10px;box-sizing:border-box"><span style="display:flex;flex-direction:column;gap:2px;flex-grow:1"><span style="font-size:11px;font-weight:600;color:#55657A;text-transform:uppercase;letter-spacing:0.06em">{{ dd.label }}</span><span style="font-size:16px;font-weight:600;color:#10294F">{{ dd.value }}</span></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#123A64" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <sc-if value="{{ dd.open }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:calc(100% + 6px);left:0;right:0;background:#FFFFFF;border-radius:14px;box-shadow:0 12px 32px rgba(16,41,79,0.18);padding:6px;display:flex;flex-direction:column;gap:2px;max-height:340px;overflow:auto">
+          <sc-for list="{{ dd.options }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}"><span>{{ o.label }}</span><sc-if value="{{ o.sel }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2573C8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></sc-if></button></sc-for>
+        </div></sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px">
+    <sc-for list="{{ swKpis }}" as="k" hint-placeholder-count="6">
+      <div style="border-radius:16px;padding:14px 16px;background:linear-gradient(160deg,#173A66,#10294F);color:#FFFFFF;display:flex;flex-direction:column;gap:3px;box-shadow:0 8px 18px rgba(16,41,79,0.16)">
+        <div style="font-size:12px;color:#B9CCE3">{{ k.label }}</div>
+        <div class="num" style="font-size:28px;font-weight:600;line-height:1.1">{{ k.value }}</div>
+        <div style="font-size:12px;color:{{ k.subColor }}">{{ k.sub }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:stretch">
+    <section style="flex:999 1 520px;min-width:0;background:#0B1F38;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 26px rgba(9,29,50,0.25)">
+      <div style="border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:#0A1C33">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 16px;background:#0A1C33;border-bottom:1px solid rgba(255,255,255,0.08)">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0"><span style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:{{ vid.dot }}"></span><span style="font-size:14px;font-weight:600;color:#E6EEF7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ vid.title }}</span></div>
+        <div class="num" style="font-size:26px;font-weight:600;color:#FFFFFF;letter-spacing:-0.01em">{{ vid.clock }}</div>
+      </div>
+      <div style="position:relative;aspect-ratio:16/7;background:linear-gradient(180deg,#0C4D7E,#0A6CA8 55%,#0B5D95)">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column">
+          <sc-for list="{{ vid.lanes }}" as="ln" hint-placeholder-count="8">
+            <div style="position:relative;flex:1 1 0;background:{{ ln.bg }}">
+              <sc-if value="{{ ln.rope }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:-4px;height:8px;border-radius:4px;z-index:1;box-shadow:0 2px 3px rgba(4,20,40,0.35);background:repeating-linear-gradient(90deg,rgba(9,29,50,0.38) 0 1.5px,transparent 1.5px 9px),linear-gradient(180deg,rgba(255,255,255,0.6) 0%,rgba(255,255,255,0) 45%,rgba(0,0,0,0.3) 100%),linear-gradient(90deg,#F4F7FA 0 10%,#1F6FB8 10% 46%,#F4F7FA 46% 54%,#1F6FB8 54% 90%,#F4F7FA 90% 100%)"></span></sc-if>
+              <sc-if value="{{ ln.lead }}" hint-placeholder-val="{{ false }}"><span style="{{ ln.tip }}">{{ ln.tipText }}<span aria-hidden="true" style="{{ ln.arrow }}"></span></span></sc-if>
+              <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:rgba(255,255,255,0.8)">{{ ln.n }}</span>
+              <span style="{{ ln.dot }}"><svg aria-hidden="true" width="100%" height="100%" viewBox="10 52 305 140" fill="{{ ln.fill }}" style="display:block;{{ ln.flip }}"><circle cx="268" cy="88" r="27"/><path d="M88 76H182Q192 76 198 84L241 132C222 134 200 141 178 148L121 161L168 110H88A17 17 0 0 1 88 76Z"/><path d="M22 150C70 200 148 196 206 174C248 158 284 160 306 176C286 142 240 134 196 150C140 170 78 178 22 150Z"/></svg></span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="position:absolute;top:0;bottom:0;left:31.2%;border-left:1px solid rgba(255,255,255,0.28)"></div>
+        <div style="position:absolute;top:0;bottom:0;left:68.8%;border-left:1px solid rgba(255,255,255,0.28)"></div>
+      </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#FFFFFF">
+        <button class="press" aria-label="Back 2 seconds" onClick="{{ vid.back }}" style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+        <button class="press" aria-label="{{ vid.playLabel }}" onClick="{{ vid.play }}" style="width:52px;height:52px;border-radius:50%;background:#14A6E3;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(20,166,227,0.4)">
+          <sc-if value="{{ vid.playing }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></sc-if>
+          <sc-if value="{{ vid.paused }}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M8 5v14l11-7z"/></svg></sc-if>
+        </button>
+        <button class="press" aria-label="Forward 2 seconds" onClick="{{ vid.fwd }}" style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+        <input type="range" min="0" max="{{ vid.max }}" step="0.05" value="{{ vid.t }}" onChange="{{ vid.seek }}" aria-label="Race position" style="flex:1 1 160px;accent-color:#14A6E3;height:28px">
+        <div style="display:flex;gap:4px">
+          <sc-for list="{{ vid.rates }}" as="rt" hint-placeholder-count="3"><button class="press" onClick="{{ rt.pick }}" style="{{ rt.style }}">{{ rt.label }}</button></sc-for>
+        </div>
+      </div>
+    </section>
+    <section style="flex:1 1 260px;background:#FFFFFF;border-radius:20px;padding:18px 20px;box-shadow:0 1px 2px rgba(16,41,79,0.05);display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;flex-direction:column;gap:2px"><h2 style="margin:0;font-family:Outfit,sans-serif;font-size:19px;font-weight:600;color:#10294F">At the playhead</h2><span style="font-size:12px;color:#55657A">Synced with video and both charts</span></div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+        <sc-for list="{{ readout }}" as="ro" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#F4F8FD"><span style="font-size:12px;color:#55657A">{{ ro.label }}</span><span class="num" style="font-size:22px;font-weight:600;color:#10294F">{{ ro.v }}</span></div></sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:12px;font-weight:600;color:#55657A;text-transform:uppercase;letter-spacing:0.05em">Shown races</span>
+        <sc-for list="{{ legend }}" as="lg" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600"><span style="{{ lg.swatch }}"></span>{{ lg.label }}</div></sc-for>
+      </div>
+    </section>
+  </div>
+
+  <sc-for list="{{ charts }}" as="ch" hint-placeholder-count="2">
+    <section style="background:#FFFFFF;border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,41,79,0.05);display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h2 style="margin:0;font-family:Outfit,sans-serif;font-size:20px;font-weight:600;color:#10294F">{{ ch.title }} <span style="font-family:Inter,sans-serif;font-size:14px;font-weight:500;color:#55657A">{{ ch.unit }}</span></h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ ch.toggles }}" as="tg" hint-placeholder-count="3"><button class="press" onClick="{{ tg.pick }}" style="{{ tg.style }}">{{ tg.label }}</button></sc-for></div>
+      </div>
+      <div style="position:relative;width:100%;aspect-ratio:800/260">
+        <svg aria-hidden="true" viewBox="0 0 800 260" style="position:absolute;inset:0;width:100%;height:100%">
+          <g stroke="#E3EAF2" stroke-dasharray="4 5"><line x1="44" y1="14" x2="788" y2="14"/><line x1="44" y1="68" x2="788" y2="68"/><line x1="44" y1="122" x2="788" y2="122"/><line x1="44" y1="176" x2="788" y2="176"/></g>
+          <line x1="44" y1="230" x2="788" y2="230" stroke="#C9D6E5"/>
+          <path d="{{ ch.laps }}" stroke="#58A6FB" stroke-width="1.2" stroke-dasharray="5 5" fill="none"/>
+          <path d="{{ ch.sb }}" stroke="#7A8CA3" stroke-width="2" stroke-dasharray="6 5" fill="none" stroke-linejoin="round"/>
+          <path d="{{ ch.p3 }}" stroke="#82BCFC" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="{{ ch.p2 }}" stroke="#0E9AD4" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="{{ ch.p1 }}" stroke="#10294F" stroke-width="2.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="{{ ch.bo }}" fill="#FFFFFF" stroke="#10294F" stroke-width="2.4"/>
+        </svg>
+        <sc-for list="{{ ch.yl }}" as="y" hint-placeholder-count="5"><span class="num" style="position:absolute;left:0;width:5%;text-align:right;top:{{ y.top }}%;transform:translateY(-50%);font-size:11px;color:#55657A">{{ y.t }}</span></sc-for>
+        <sc-for list="{{ ch.xl }}" as="x" hint-placeholder-count="6"><span class="num" style="position:absolute;bottom:0;left:{{ x.left }}%;transform:translateX(-50%);font-size:11px;color:#55657A">{{ x.t }}</span></sc-for>
+        <div style="position:absolute;top:5.4%;bottom:11.5%;left:{{ ch.px }}%;border-left:2px solid #14A6E3;pointer-events:none"></div>
+        <div class="num" style="position:absolute;top:0;left:{{ ch.px }}%;transform:translate(-50%,-30%);font-size:11px;font-weight:700;color:#FFFFFF;background:#10294F;padding:3px 7px;border-radius:6px;pointer-events:none;white-space:nowrap">{{ ch.ptxt }}</div>
+        <div style="position:absolute;left:5.5%;right:1.5%;top:5%;bottom:11%;display:flex">
+          <sc-for list="{{ ch.seek }}" as="sk" hint-placeholder-count="25"><button aria-label="{{ sk.al }}" onClick="{{ sk.pick }}" style="flex:1 1 0;height:100%;border-radius:4px;cursor:crosshair"></button></sc-for>
+        </div>
+      </div>
+    </section>
+  </sc-for>
+
+  <section style="background:#FFFFFF;border-radius:18px;box-shadow:0 1px 2px rgba(16,41,79,0.05);overflow:hidden">
+    <div style="padding:16px 20px 12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h2 style="margin:0;font-family:Outfit,sans-serif;font-size:20px;font-weight:600;color:#10294F">Splits · {{ mainLabel }}</h2><span style="font-size:13px;color:#55657A">In brackets: season best entering the meet · green ▲ better, red ▼ worse</span></div>
+    <div style="overflow-x:auto"><div style="min-width:900px">
+      <div style="display:grid;grid-template-columns:90px repeat(7,minmax(96px,1fr));gap:8px;padding:12px 20px;background:#EAF4FF;font-size:12px;font-weight:600;color:#123A64"><div>Distance</div><div>Split</div><div>Cumulative</div><div>Surface ({{ uL }})</div><div>UW ({{ uL }})</div><div>Freq</div><div>DPS (m)</div><div>Strokes</div></div>
+      <sc-for list="{{ splitRows }}" as="r" hint-placeholder-count="2">
+        <div style="display:grid;grid-template-columns:90px repeat(7,minmax(96px,1fr));gap:8px;padding:0 20px;min-height:52px;align-items:center;border-top:1px solid #EDF2F7;font-size:14px">
+          <span style="font-weight:600;color:#10294F">{{ r.label }}</span>
+          <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="7"><span style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span class="num" style="font-weight:600;color:{{ c.color }}">{{ c.v }}</span><span aria-label="{{ c.al }}" style="font-size:10px;color:{{ c.color }}">{{ c.ar }}</span><span class="num" style="font-size:13px;color:#33445A">{{ c.sb }}</span></span></sc-for>
+        </div>
+      </sc-for>
+    </div></div>
+  </section>
+  <section style="background:#FFFFFF;border-radius:18px;box-shadow:0 1px 2px rgba(16,41,79,0.05);overflow:hidden">
+    <div style="padding:16px 20px 12px"><h2 style="margin:0;font-family:Outfit,sans-serif;font-size:20px;font-weight:600;color:#10294F">Turns analysis</h2></div>
+    <sc-if value="{{ noTurns }}" hint-placeholder-val="{{ false }}"><div style="padding:0 20px 18px;font-size:14px;color:#55657A">A 50 m race in a 50 m pool has no turns.</div></sc-if>
+    <sc-if value="{{ hasTurns }}" hint-placeholder-val="{{ true }}">
+      <div style="overflow-x:auto"><div style="min-width:640px">
+        <div style="display:grid;grid-template-columns:110px repeat(4,minmax(110px,1fr));gap:8px;padding:12px 20px;background:#EAF4FF;font-size:12px;font-weight:600;color:#123A64"><div>Turn</div><div>Turn time (5 in + 15 out)</div><div>5 m into wall</div><div>15 m out of wall</div><div>Breakout distance</div></div>
+        <sc-for list="{{ turnRows }}" as="r" hint-placeholder-count="1">
+          <div style="display:grid;grid-template-columns:110px repeat(4,minmax(110px,1fr));gap:8px;padding:0 20px;min-height:52px;align-items:center;border-top:1px solid #EDF2F7;font-size:14px">
+            <span style="font-weight:600;color:#10294F">{{ r.label }}</span>
+            <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="4"><span style="display:flex;align-items:center;gap:5px"><span class="num" style="font-weight:600;color:{{ c.color }}">{{ c.v }}</span><span aria-label="{{ c.al }}" style="font-size:10px;color:{{ c.color }}">{{ c.ar }}</span><span class="num" style="font-size:13px;color:#33445A">{{ c.sb }}</span></span></sc-for>
+          </div>
+        </sc-for>
+      </div></div>
+    </sc-if>
+  </section>
+</sc-if>
+
+<!-- ================= ANALYTICS ================= -->
+<sc-if value="{{ isAna }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-family:Outfit,sans-serif;font-size:32px;font-weight:700;color:#10294F">Head-to-head · {{ evTitle }}</h1><div style="font-size:15px;color:#55657A">Fastest swim of each athlete at {{ compTitle }}</div></div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px">
+    <sc-for list="{{ anaDDs }}" as="dd" hint-placeholder-count="3">
+      <div style="position:relative;flex:1 1 220px;z-index:{{ dd.z }}">
+        <button class="press" onClick="{{ dd.toggle }}" style="width:100%;min-height:60px;padding:8px 16px;border-radius:14px;background:#FFFFFF;border:1px solid {{ dd.border }};display:flex;align-items:center;gap:10px;box-sizing:border-box"><span style="display:flex;flex-direction:column;gap:2px;flex-grow:1"><span style="font-size:11px;font-weight:600;color:#55657A;text-transform:uppercase;letter-spacing:0.06em">{{ dd.label }}</span><span style="font-size:16px;font-weight:600;color:#10294F">{{ dd.value }}</span></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#123A64" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <sc-if value="{{ dd.open }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:calc(100% + 6px);left:0;right:0;background:#FFFFFF;border-radius:14px;box-shadow:0 12px 32px rgba(16,41,79,0.18);padding:6px;display:flex;flex-direction:column;gap:2px;max-height:340px;overflow:auto">
+          <sc-for list="{{ dd.options }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}"><span>{{ o.label }}</span><sc-if value="{{ o.sel }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2573C8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></sc-if></button></sc-for>
+        </div></sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:stretch">
+    <section style="flex:999 1 520px;min-width:0;background:#FFFFFF;border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,41,79,0.05);display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h2 style="margin:0;font-family:Outfit,sans-serif;font-size:20px;font-weight:600;color:#10294F">Time gap along the race</h2>
+        <div style="display:flex;gap:14px;font-size:13px;font-weight:600"><span style="display:flex;align-items:center;gap:6px"><span style="width:18px;height:3px;border-radius:2px;background:#10294F"></span>{{ ana.aName }}</span><span style="display:flex;align-items:center;gap:6px"><span style="width:18px;height:3px;border-radius:2px;background:#0E9AD4"></span>{{ ana.bName }}</span></div></div>
+      <div style="font-size:13px;color:#55657A">Above the line, {{ ana.aShort }} is ahead. Gap in seconds at each metre.</div>
+      <div style="position:relative;width:100%;aspect-ratio:800/240">
+        <svg aria-hidden="true" viewBox="0 0 800 240" style="position:absolute;inset:0;width:100%;height:100%">
+          <rect x="44" y="14" width="744" height="98" fill="#EEF5FD"/>
+          <line x1="44" y1="112" x2="788" y2="112" stroke="#10294F" stroke-width="1.2"/>
+          <path d="{{ ana.laps }}" stroke="#58A6FB" stroke-width="1.2" stroke-dasharray="5 5" fill="none"/>
+          <path d="{{ ana.gap }}" stroke="#10294F" stroke-width="2.8" fill="none" stroke-linejoin="round"/>
+        </svg>
+        <span class="num" style="position:absolute;left:0;width:5%;text-align:right;top:5.8%;transform:translateY(-50%);font-size:11px;color:#55657A">{{ ana.top }}</span>
+        <span class="num" style="position:absolute;left:0;width:5%;text-align:right;top:46.7%;transform:translateY(-50%);font-size:11px;color:#55657A">0</span>
+        <span class="num" style="position:absolute;left:0;width:5%;text-align:right;top:87.5%;transform:translateY(-50%);font-size:11px;color:#55657A">{{ ana.bottom }}</span>
+        <sc-for list="{{ ana.xl }}" as="x" hint-placeholder-count="6"><span class="num" style="position:absolute;bottom:0;left:{{ x.left }}%;transform:translateX(-50%);font-size:11px;color:#55657A">{{ x.t }}</span></sc-for>
+      </div>
+      <div style="font-size:14px;color:#10294F;font-weight:600">{{ ana.verdict }}</div>
+    </section>
+    <section style="flex:1 1 340px;background:#FFFFFF;border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,41,79,0.05);display:flex;flex-direction:column">
+      <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;padding-bottom:10px;font-size:12px;font-weight:600;color:#55657A"><div>Metric</div><div style="color:#10294F">{{ ana.aShort }}</div><div style="color:#0B6E99">{{ ana.bShort }}</div></div>
+      <sc-for list="{{ ana.rows }}" as="m" hint-placeholder-count="7">
+        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;align-items:center;min-height:44px;border-top:1px solid #EDF2F7;font-size:14px">
+          <span style="color:#33445A">{{ m.label }}</span><span class="num" style="{{ m.aStyle }}">{{ m.a }}</span><span class="num" style="{{ m.bStyle }}">{{ m.b }}</span>
+        </div>
+      </sc-for>
+      <div style="font-size:12px;color:#55657A;padding-top:10px;border-top:1px solid #EDF2F7">Highlighted: better value. Frequency is shown without a winner.</div>
+    </section>
+  </div>
+</sc-if>
+
+<!-- ================= SETTINGS ================= -->
+<sc-if value="{{ isSet }}" hint-placeholder-val="{{ false }}">
+  <h1 style="margin:0;font-family:Outfit,sans-serif;font-size:32px;font-weight:700;color:#10294F">Settings</h1>
+  <section style="background:#FFFFFF;border-radius:18px;padding:6px 20px;box-shadow:0 1px 2px rgba(16,41,79,0.05);display:flex;flex-direction:column;max-width:760px">
+    <sc-for list="{{ setRows }}" as="sr" hint-placeholder-count="4">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 0;border-top:{{ sr.border }}">
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;color:#10294F">{{ sr.label }}</span><span style="font-size:13px;color:#55657A">{{ sr.sub }}</span></div>
+        <div style="display:flex;gap:4px;background:#F1F5FA;border-radius:12px;padding:4px"><sc-for list="{{ sr.opts }}" as="o" hint-placeholder-count="2"><button class="press" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      </div>
+    </sc-for>
+  </section>
+</sc-if>
+
+</main>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":900}}'>
+const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const rng = (s) => { let a = hash(s); return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const r1 = (s) => rng(s)();
+const CLUBS = [['Aqua Paris', 'AP'], ['Lyon Blue', 'LB'], ['Marseille Dolphins', 'MD'], ['Nice Riviera', 'NR'], ['Bordeaux Tide', 'BT'], ['Lille North', 'LN'], ['Rennes Swim', 'RS'], ['Toulouse Wave', 'TW'], ['Nantes Current', 'NC'], ['Grenoble Alps', 'GA'], ['Montpellier Sun', 'MS'], ['Strasbourg River', 'SR']];
+const MEN = [['Julien Moreau', 'FRA'], ['Kai Brenner', 'GER'], ['Matteo Rinaldi', 'ITA'], ['Lukas Novák', 'CZE'], ['Ethan Walsh', 'AUS'], ['Yoav Mizrahi', 'ISR'], ['Oliver Grant', 'GBR'], ['Diego Morales', 'ESP'], ['Sven Lindqvist', 'SWE'], ['Hugo Lefèvre', 'FRA'], ['Tomás Ferreira', 'POR'], ['Noah Keller', 'SUI'], ['Pierre Garnier', 'FRA'], ['Arnaud Petit', 'FRA'], ['Liam Doyle', 'IRL'], ['Mateus Costa', 'BRA']];
+const WOMEN = [['Camille Durand', 'FRA'], ['Lena Hoffmann', 'GER'], ['Giulia Conti', 'ITA'], ['Tereza Svobodová', 'CZE'], ['Mia Thornton', 'AUS'], ['Noa Ben-Ami', 'ISR'], ['Sophie Hartley', 'GBR'], ['Lucía Navarro', 'ESP'], ['Elsa Berg', 'SWE'], ['Manon Girard', 'FRA'], ['Inês Almeida', 'POR'], ['Laura Steiner', 'SUI'], ['Chloé Martin', 'FRA'], ['Léa Fontaine', 'FRA'], ['Aoife Byrne', 'IRL'], ['Beatriz Lima', 'BRA']];
+const mkRos = (g, list, off) => list.map((p, i) => { const parts = p[0].split(' '); return { id: g[0] + i, g, name: p[0], nat: p[1], club: CLUBS[(i * 5 + off) % 12], age: 18 + Math.floor(r1(p[0] + 'age') * 10), ini: parts[0][0] + parts[parts.length - 1][0], short: parts[0][0] + '. ' + parts.slice(1).join(' '), a: r1(p[0] + 'ab') }; });
+const PH = {'Tomás Ferreira': 'b/4af85258372f4fd1e54cd79cc94ae7d8.jpg', 'Oliver Grant': 'b/251865d21bbe9119f24b5ce01afc6b0f.jpg', 'Noah Keller': 'b/814d6b861b331a27b6ef6017f3163800.jpg', 'Hugo Lefèvre': 'b/da76e794d0dfb56e1a34b742b5d15e3c.jpg', 'Arnaud Petit': 'b/e1a5a31225e367bc08dcb15f5a3437e8.jpg', 'Mateus Costa': 'b/ac7496604b3277027674a81f3506412a.jpg', 'Ethan Walsh': 'b/7c689e94f052b2b7466694b4ca309b5f.jpg', 'Julien Moreau': 'b/41ab51bbfa17d9b8faa977b8c367fcec.jpg'};
+const FLAG = {FRA: 'b/686f455a73c915d62e6962c64e5ed9ab.svg', GER: 'b/dfa687c2302b814367b866b7fd45d9e4.svg', ITA: 'b/456fb2e8732d588746527e6184a63396.svg', CZE: 'b/6389af1799e790d18d3283ab28ae8727.svg', AUS: 'b/a9f84d9171a075109d9a77e883c484f3.svg', ISR: 'b/9e7fb59f7c15ed0757290ef8d787cad8.svg', GBR: 'b/34f2bd71aa6dd7aafcd9978787aa068d.svg', ESP: 'b/6135372acae70350a00f3ceefcb34992.svg', SWE: 'b/9771aa9d5852575368d00e9a635f8ca4.svg', POR: 'b/2cc8c246d8a68c371c8b08ffa01ab21a.svg', SUI: 'b/9bfff7b20087fcea7fdfa40f882f5751.svg', IRL: 'b/11f8376aa5301636a81e99974a7a43f6.svg', BRA: 'b/1e48b6b47c32436009154d4804a89278.svg'};
+const COUNTRY = {FRA: 'France', GER: 'Germany', ITA: 'Italy', CZE: 'Czechia', AUS: 'Australia', ISR: 'Israel', GBR: 'Great Britain', ESP: 'Spain', SWE: 'Sweden', POR: 'Portugal', SUI: 'Switzerland', IRL: 'Ireland', BRA: 'Brazil'};
+const ROS = { Men: mkRos('Men', MEN, 0), Women: mkRos('Women', WOMEN, 3) };
+const ALL = [...ROS.Men, ...ROS.Women];
+const byId = (id) => ALL.find((x) => x.id === id);
+const EV = [
+  { n: '50 Freestyle', s: '50 Free', D: 50, st: 'free', m: 21.95, w: 24.45 },
+  { n: '100 Freestyle', s: '100 Free', D: 100, st: 'free', m: 48.2, w: 53.7 },
+  { n: '200 Freestyle', s: '200 Free', D: 200, st: 'free', m: 106.1, w: 117.2 },
+  { n: '100 Backstroke', s: '100 Back', D: 100, st: 'back', m: 53.8, w: 59.9 },
+  { n: '100 Breaststroke', s: '100 Breast', D: 100, st: 'breast', m: 59.9, w: 66.7 },
+  { n: '100 Butterfly', s: '100 Fly', D: 100, st: 'fly', m: 51.9, w: 57.7 }
+];
+const FQ = { free: 50, back: 46, breast: 43, fly: 52 };
+const LANES = [4, 5, 3, 6, 2, 7, 1, 8];
+const COMPS = [{ n: 'French Nationals', meta: 'July 15–21 · Paris' }, { n: 'Paris Open', meta: 'April 3–6 · Paris' }];
+const STAGES = ['Final', 'Heat 1', 'Heat 2'];
+const COL = ['#10294F', '#0E9AD4', '#82BCFC'];
+const RES = {};
+
+function results(year, comp, g, evn) {
+  const key = [year, comp, g, evn].join('|');
+  if (RES[key]) return RES[key];
+  const ev = EV.find((e) => e.n === evn);
+  const base = (g === 'Men' ? ev.m : ev.w) * (year === 2024 ? 1.005 : 1) * (comp === 1 ? 1.004 : 1);
+  const mk = (sw, stage, lane, T) => ({ key: key + '|' + sw.id + '|' + stage, sw, stage, lane, T, D: ev.D, st: ev.st, ev: evn });
+  const seeded = ROS[g].map((sw) => ({ sw, q: sw.a * 0.7 + r1(sw.name + evn) * 0.3 })).sort((x, y) => x.q - y.q);
+  const heats = { 'Heat 1': [], 'Heat 2': [] };
+  seeded.forEach((o, i) => { const st = i % 2 ? 'Heat 2' : 'Heat 1'; heats[st].push(mk(o.sw, st, LANES[Math.floor(i / 2)], base * (1.006 + o.q * 0.04 + (r1(key + o.sw.id + 'h') - 0.5) * 0.008))); });
+  const ordered = [...heats['Heat 1'], ...heats['Heat 2']].sort((x, y) => x.T - y.T);
+  const fin = ordered.slice(0, 8).map((r, i) => mk(r.sw, 'Final', LANES[i], r.T * (0.999 - r1(key + r.sw.id + 'f') * 0.006)));
+  const stages = { Final: fin, 'Heat 1': heats['Heat 1'], 'Heat 2': heats['Heat 2'] };
+  Object.values(stages).forEach((l) => l.sort((x, y) => x.T - y.T).forEach((r, i) => { r.rank = i + 1; }));
+  const races = [...fin, ...heats['Heat 1'], ...heats['Heat 2']];
+  const best = {}; races.forEach((r) => { best[r.sw.id] = Math.min(best[r.sw.id] || 1e9, r.T); });
+  const pb = {}, sb = {};
+  ROS[g].forEach((sw) => { const b = best[sw.id]; const p = b * (1 + (r1(key + sw.id + 'pb') - 0.42) * 0.012); pb[sw.id] = p; sb[sw.id] = Math.max(p, b * (1 + (r1(key + sw.id + 'sb') - 0.3) * 0.01)); });
+  races.forEach((r) => { r.newPB = r.T < pb[r.sw.id]; r.newSB = r.T < sb[r.sw.id]; });
+  RES[key] = { ev, stages, races, pb, sb, best, key, sbr: {} };
+  return RES[key];
+}
+const sbRace = (res, sw) => res.sbr[sw.id] || (res.sbr[sw.id] = { key: res.key + '|' + sw.id + '|SB', sw, stage: 'SB', T: res.sb[sw.id], D: res.ev.D, st: res.ev.st, ev: res.ev.n });
+
+function prof(r) {
+  if (r._p) return r._p;
+  const R = rng(r.key + 'p'), L = r.D / 50, uw = [];
+  for (let i = 0; i < L; i++) uw.push(r.st === 'breast' ? (i ? 6 + R() * 2 : 8 + R() * 2) : (i ? 8 + R() * 4 : 11.5 + R() * 3.5));
+  const uwRel = 1.07 + R() * 0.07, f0 = FQ[r.st] + (r.D === 50 ? 7 : r.D === 200 ? -6 : 0) + R() * 4 - 2, fat = 0.012 + R() * 0.014, ph = R() * 6;
+  const v = [], f = [];
+  for (let x = 0; x < r.D; x++) {
+    const li = Math.floor(x / 50), s = x - li * 50 + 0.5;
+    if (s < uw[li]) { v.push(uwRel * (1 + (li ? 0.22 : 0.6) * Math.exp(-s / (li ? 3 : 2.6)))); f.push(null); }
+    else { const kick = li === L - 1 && s > 40 ? 0.012 : 0; v.push((1 - fat * li - 0.0007 * (s - uw[li]) + kick) * (1 + 0.012 * Math.sin((x + ph) / 2.2))); f.push(f0 * (1 + 0.035 * li / L + (li === L - 1 && s > 38 ? 0.04 : 0)) + 1.4 * Math.sin((x + ph) / 3.7)); }
+  }
+  const raw = v.reduce((a, b) => a + 1 / b, 0), k = raw / r.T, V = v.map((x) => x * k);
+  const cum = [0]; V.forEach((x, i) => cum.push(cum[i] + 1 / x));
+  const laps = [];
+  for (let i = 0; i < L; i++) {
+    const a = i * 50; let su = 0, sn = 0, uu = 0, un = 0, ff = 0;
+    for (let x = a; x < a + 50; x++) { if (f[x] === null) { uu += V[x]; un++; } else { su += V[x]; sn++; ff += f[x]; } }
+    const surf = su / sn, fr = ff / sn, dps = surf * 60 / fr;
+    laps.push({ t: cum[a + 50] - cum[a], cum: cum[a + 50], surf, uw: uu / un, fr, dps, strokes: Math.round((50 - uw[i]) / dps), bo: uw[i] });
+  }
+  const turns = [];
+  for (let i = 1; i < L; i++) { const w = i * 50, in5 = cum[w] - cum[w - 5], out15 = cum[w + 15] - cum[w]; turns.push({ i, in5, out15, tot: in5 + out15, bo: uw[i] }); }
+  const avg = (key) => laps.reduce((a, l) => a + l[key], 0) / L;
+  r._p = { V, f, cum, uw, laps, turns, m: { surf: avg('surf'), uw: avg('uw'), uwd: avg('bo'), fr: avg('fr'), dps: avg('dps'), strokes: laps.reduce((a, l) => a + l.strokes, 0) } };
+  return r._p;
+}
+const distAt = (p, t, D) => { if (t <= 0) return 0; if (t >= p.cum[D]) return D; let lo = 0, hi = D; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (p.cum[m] <= t) lo = m; else hi = m; } return lo + (t - p.cum[lo]) / (p.cum[lo + 1] - p.cum[lo]); };
+const fT = (t) => t >= 60 ? Math.floor(t / 60) + ':' + (t - Math.floor(t / 60) * 60).toFixed(2).padStart(5, '0') : t.toFixed(2);
+const mean = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+const optStyle = (on) => 'width:100%;min-height:44px;padding:0 12px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:' + (on ? 600 : 500) + ';background:' + (on ? '#EAF4FF' : 'transparent') + ';color:' + (on ? '#123A64' : '#0E1E33');
+const pill = (on) => 'min-height:44px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;border:1px solid ' + (on ? '#10294F' : '#C9D6E5') + ';background:' + (on ? '#10294F' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#33445A');
+const seg = (on) => 'min-height:40px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:600;background:' + (on ? '#FFFFFF' : 'transparent') + ';color:' + (on ? '#10294F' : '#55657A') + ';box-shadow:' + (on ? '0 1px 3px rgba(16,41,79,0.15)' : 'none');
+const navStyle = (on) => 'display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600;background:' + (on ? 'rgba(20,166,227,0.16)' : 'transparent') + ';color:' + (on ? '#6CCBF2' : '#D3DEEC');
+const GOOD = '#12804A', BAD = '#C62F2A';
+const cmp = (v, ref, higherBetter) => { if (higherBetter === null || Math.abs(v - ref) < 1e-9) return { ar: '', ac: '#55657A', color: '#0E1E33', al: '' }; const better = higherBetter ? v > ref : v < ref; return { ar: better ? '▲' : '▼', ac: better ? GOOD : BAD, color: better ? GOOD : BAD, al: better ? 'better' : 'worse' }; };
+const X = (d, D) => 44 + d / D * 744;
+const pathOf = (arr, D, Y, step) => { let s = '', pen = false; for (let x = 0; x < D; x += step) { const val = arr[x]; if (val === null || val === undefined) { pen = false; continue; } s += (pen ? 'L' : 'M') + X(x + 0.5, D).toFixed(1) + ',' + Y(val).toFixed(1); pen = true; } return s; };
+const xTicks = (D) => { const st = D === 50 ? 5 : D === 100 ? 10 : 25, out = []; for (let d = 0; d <= D; d += st) out.push({ t: d + 'm', left: (X(d, D) / 800 * 100).toFixed(2) }); return out; };
+
+class Component extends DCLogic {
+  state = { screen: 'splash', spl: 0,year: 2025, comp: 0, gender: 'Men', event: '100 Freestyle', cstage: 'All stages', team: null, open: null, evSel: ['Final', 'Heat 1', 'Heat 2'], exp: null, swId: null, swSel: null, tLaps: true, tBO: true, tSB: false, vt: 0, playing: false, rate: 1, a: null, b: null, units: 'ms', search: '', swOpen: true };
+  componentDidMount() {
+    this.iv = setInterval(() => {
+      const s = this.state;
+      if (s.screen === 'splash' && s.spl < 1) { const n = performance.now(), d = this.sl ? (n - this.sl) / 1000 : 0; this.sl = n; this.setState({ spl: Math.min(1, s.spl + d / 2.4) }); return; }
+      this.sl = null;
+      if (!s.playing) { this.last = null; return; }
+      const now = performance.now(), dt = this.last ? (now - this.last) / 1000 : 0; this.last = now;
+      const vt = s.vt + dt * s.rate;
+      if (vt >= this.vmax) this.setState({ vt: this.vmax, playing: false }); else this.setState({ vt });
+    }, 40);
+  }
+  componentWillUnmount() { clearInterval(this.iv); }
+
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const kmh = s.units === 'kmh', uL = kmh ? 'km/h' : 'm/s', sp = (v) => kmh ? (v * 3.6).toFixed(1) : v.toFixed(2);
+    const g = s.gender, year = s.year, comp = s.comp;
+    const compTitle = COMPS[comp].n + ' ' + year;
+    const res = results(year, comp, g, s.event), ev = res.ev, D = ev.D;
+    const fin = res.stages.Final;
+    const dd = (id, label, value, opts, multi) => ({ label, value, open: s.open === id, z: s.open === id ? 60 : 1, border: s.open === id ? '#2573C8' : '#D7E1EC', toggle: () => set({ open: s.open === id ? null : id }), options: opts.map((o) => ({ label: o.label, sel: !!o.sel, style: optStyle(o.sel), pick: () => { o.go(); if (!multi) set({ open: null }); } })) });
+    const ddComp = dd('comp', 'Competition', compTitle, COMPS.map((c, i) => ({ label: c.n + ' ' + year, sel: i === comp, go: () => set({ comp: i, vt: 0, playing: false }) })));
+    const ddGender = dd('gender', 'Gender', g, ['Men', 'Women'].map((x) => ({ label: x, sel: x === g, go: () => set({ gender: x, team: null, exp: null, swSel: null, vt: 0, playing: false }) })));
+    const ddEvent = dd('event', 'Event', ev.n, EV.map((e) => ({ label: e.n, sel: e.n === ev.n, go: () => set({ event: e.n, exp: null, swSel: null, vt: 0, playing: false }) })));
+    const goSw = (sw, extra) => () => set(Object.assign({ screen: 'swimmer', swId: sw.id, gender: sw.g, swSel: null, vt: 0, playing: false, open: null, search: '' }, extra || {}));
+
+    // ---------- competition ----------
+    const evRes = EV.map((e) => results(year, comp, g, e.n));
+    const sf = (r) => s.cstage === 'All stages' || (s.cstage === 'Final' ? r.stage === 'Final' : r.stage !== 'Final');
+    const club = s.team ? CLUBS.find((c) => c[1] === s.team) : null;
+    const tf = (r) => !club || r.sw.club[1] === club[1];
+    const kR = evRes.flatMap((x) => x.races).filter(sf).filter(tf);
+    const pct = (n) => Math.round(n / (kR.length || 1) * 100) + '%';
+    const nPB = kR.filter((r) => r.newPB).length, nSB = kR.filter((r) => r.newSB).length;
+    const imp = mean(kR.map((r) => (results(year, comp, g, r.ev).sb[r.sw.id] - r.T) / r.T * 100));
+    let topS = null; kR.forEach((r) => { const v = prof(r).m.surf; if (!topS || v > topS.v) topS = { v, r }; });
+    const compKpis = [
+      { label: 'Events', value: String(EV.length), sub: 'LCM · ' + g.toLowerCase(), subColor: '#B9CCE3' },
+      { label: 'Swimmers', value: String(new Set(kR.map((r) => r.sw.id)).size), sub: club ? club[0] : 'All teams', subColor: '#B9CCE3' },
+      { label: 'New personal bests', value: pct(nPB), sub: nPB + ' of ' + kR.length + ' swims', subColor: '#9EE6B8' },
+      { label: 'New season bests', value: pct(nSB), sub: nSB + ' of ' + kR.length + ' swims', subColor: '#9EE6B8' },
+      { label: 'Avg vs season best', value: (imp >= 0 ? '−' : '+') + Math.abs(imp).toFixed(1) + '%', sub: imp >= 0 ? 'faster than entering SB' : 'slower than entering SB', subColor: imp >= 0 ? '#9EE6B8' : '#FFB8B0' },
+      { label: 'Top surface speed', value: topS ? sp(topS.v) : '—', sub: topS ? uL + ' · ' + topS.r.sw.short + ', ' + EV.find((e) => e.n === topS.r.ev).s : '', subColor: '#B9CCE3' }
+    ];
+    const teams = CLUBS.map((c, i) => { const on = s.team === c[1]; return { name: c[0], ini: c[1], count: ROS[g].filter((x) => x.club[1] === c[1]).length + ' swimmers', bg: on ? '#14A6E3' : ['#EAF4FF', '#D5E9FE', '#E2F3FA'][i % 3], fg: on ? '#FFFFFF' : '#123A64', style: 'display:flex;align-items:center;gap:10px;padding:10px;min-height:60px;border-radius:14px;border:1.5px solid ' + (on ? '#14A6E3' : '#E3EAF2') + ';background:' + (on ? '#F2FAFE' : '#FFFFFF'), pick: () => set({ team: on ? null : c[1] }) }; });
+    const evRows = evRes.map((x) => {
+      const list = x.races.filter(sf).filter(tf).sort((p, q) => p.T - q.T);
+      const t5 = list.slice(0, 5).map(prof), top = list[0];
+      return { ev: x.ev.n, n: list.length, top: top ? top.sw.name : '—', nat: top ? top.sw.nat : '—', hasFlag: !!top, flag: top ? FLAG[top.sw.nat] : '', country: top ? COUNTRY[top.sw.nat] : '', time: top ? fT(top.T) : '—', surf: t5.length ? sp(mean(t5.map((p) => p.m.surf))) : '—', uw: t5.length ? sp(mean(t5.map((p) => p.m.uw))) : '—', fr: t5.length ? mean(t5.map((p) => p.m.fr)).toFixed(1) : '—', dps: t5.length ? mean(t5.map((p) => p.m.dps)).toFixed(2) : '—', go: () => set({ screen: 'event', event: x.ev.n, exp: null, open: null }) };
+    });
+
+    // ---------- event ----------
+    const evSel = STAGES.filter((x) => s.evSel.includes(x));
+    const stageChips = STAGES.map((x) => { const on = evSel.includes(x); return { label: x, on, style: pill(on), box: 'width:18px;height:18px;border-radius:5px;display:flex;align-items:center;justify-content:center;background:' + (on ? '#FFFFFF' : 'transparent') + ';border:2px solid ' + (on ? '#FFFFFF' : '#8698AE'), pick: () => { const n = on ? evSel.filter((y) => y !== x) : [...evSel, x]; if (n.length) set({ evSel: n }); } }; });
+    const field = evSel.flatMap((x) => res.stages[x]);
+    const t5 = field.slice().sort((p, q) => p.T - q.T).slice(0, 5).map(prof), fp = field.map(prof);
+    const kv = (label, key, fmt, unit) => { const a = mean(t5.map((p) => p.m[key])), b = mean(fp.map((p) => p.m[key])), d = a - b; return { label: label + ' · top 5', value: fmt(a) + unit, sub: (d >= 0 ? '+' : '−') + fmt(Math.abs(d)) + ' vs field average', subColor: '#B9CCE3' }; };
+    const evKpis = [kv('Underwater speed', 'uw', sp, ' ' + uL), kv('Breakout distance', 'uwd', (v) => v.toFixed(1), ' m'), kv('Surface speed', 'surf', sp, ' ' + uL), kv('Distance per stroke', 'dps', (v) => v.toFixed(2), ' m')];
+    const stageTables = evSel.map((stName) => {
+      const list = res.stages[stName], ps = list.map(prof);
+      const avg = { surf: mean(ps.map((p) => p.m.surf)), uw: mean(ps.map((p) => p.m.uw)), uwd: mean(ps.map((p) => p.m.uwd)), fr: mean(ps.map((p) => p.m.fr)), dps: mean(ps.map((p) => p.m.dps)) };
+      return { name: stName, lower: stName === 'Final' ? 'final' : 'heat', rows: list.map((r) => {
+        const p = prof(r), ex = s.exp === r.key;
+        const cell = (v, ref, hb, f) => Object.assign({ v: f(v) }, cmp(v, ref, hb));
+        return { rank: r.rank, name: r.sw.name, nat: r.sw.nat, flag: FLAG[r.sw.nat], country: COUNTRY[r.sw.nat], lane: r.lane, time: fT(r.T), hasBadge: r.newPB || r.newSB, badge: r.newPB ? 'PB' : 'SB', badgeBg: r.newPB ? '#10294F' : '#D5E9FE', badgeFg: r.newPB ? '#FFFFFF' : '#123A64', bg: ex ? '#F4F9FE' : '#FFFFFF', exp: ex, col: !ex, expLabel: (ex ? 'Hide' : 'Show') + ' splits for ' + r.sw.name, expBox: 'width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:' + (ex ? '#0E9AD4' : '#10294F'),
+          toggle: () => set({ exp: ex ? null : r.key }), open: goSw(r.sw, { swSel: [r.stage] }),
+          cells: [cell(p.m.surf, avg.surf, true, sp), cell(p.m.uw, avg.uw, true, sp), cell(p.m.uwd, avg.uwd, true, (v) => v.toFixed(1)), cell(p.m.fr, avg.fr, false, (v) => v.toFixed(1)), cell(p.m.dps, avg.dps, true, (v) => v.toFixed(2))],
+          laps: p.laps.map((l, i) => ({ label: (i * 50) + '–' + (i * 50 + 50) + ' m', t: fT(l.t), surf: sp(l.surf), uw: sp(l.uw), bo: l.bo.toFixed(1), fr: l.fr.toFixed(1), dps: l.dps.toFixed(2) })) };
+      }) };
+    });
+
+    // ---------- swimmer ----------
+    let sw = byId(s.swId); if (!sw || sw.g !== g) sw = fin[0].sw;
+    const swRaces = res.races.filter((r) => r.sw.id === sw.id);
+    const avail = swRaces.map((r) => r.stage);
+    let sel = (s.swSel || avail).filter((x) => avail.includes(x)); if (!sel.length) sel = avail;
+    const selR = swRaces.filter((r) => sel.includes(r.stage)).slice(0, 3);
+    const main = selR[0], mp = prof(main), sbr = sbRace(res, sw), sbp = prof(sbr);
+    const pbV = Math.min(res.pb[sw.id], res.best[sw.id]), sbV = Math.min(res.sb[sw.id], res.best[sw.id]);
+    const swp = { name: sw.name, ini: sw.ini, flag: FLAG[sw.nat], country: COUNTRY[sw.nat], photo: PH[sw.name] || '', hasPhoto: !!PH[sw.name], noPhoto: !PH[sw.name], alt: 'Portrait of ' + sw.name, nat: sw.nat, age: sw.age, club: sw.club[0], pb: fT(pbV), sb: fT(sbV), compare: () => set({ screen: 'ana', a: sw.id, b: (fin.find((r) => r.sw.id !== sw.id) || fin[1]).sw.id, open: null, playing: false }) };
+    const ddSw = dd('swimmer', 'Swimmer', sw.name, ROS[g].map((x) => ({ label: x.name + ' · ' + x.nat, sel: x.id === sw.id, go: goSw(x) })));
+    const ddStages = dd('stages', 'Races shown', sel.join(' + '), swRaces.map((r) => ({ label: r.stage + ' · ' + fT(r.T), sel: sel.includes(r.stage), go: () => { const n = sel.includes(r.stage) ? sel.filter((x) => x !== r.stage) : [...sel, r.stage]; if (n.length) set({ swSel: n, vt: 0, playing: false }); } })), true);
+    const kc = (label, v, ref, hb, f, subTxt) => { const c = cmp(v, ref, hb); return { label, value: f(v), sub: c.ar ? c.ar + ' ' + subTxt : subTxt, subColor: c.ar ? (c.ac === GOOD ? '#9EE6B8' : '#FFB8B0') : '#B9CCE3' }; };
+    const swKpis = [
+      kc('Time · ' + main.stage, main.T, sbV, false, fT, 'SB ' + fT(sbV)),
+      kc('Avg surface speed', mp.m.surf, sbp.m.surf, true, sp, 'SB ' + sp(sbp.m.surf) + ' ' + uL),
+      kc('Avg underwater speed', mp.m.uw, sbp.m.uw, true, sp, 'SB ' + sp(sbp.m.uw) + ' ' + uL),
+      kc('Avg frequency', mp.m.fr, sbp.m.fr, false, (v) => v.toFixed(1), 'SB ' + sbp.m.fr.toFixed(1) + ' str/min'),
+      kc('Avg DPS', mp.m.dps, sbp.m.dps, true, (v) => v.toFixed(2), 'SB ' + sbp.m.dps.toFixed(2) + ' m/stroke'),
+      kc('Total strokes', mp.m.strokes, sbp.m.strokes, false, String, 'SB ' + sbp.m.strokes)
+    ];
+    // video
+    const parts = res.stages[main.stage];
+    this.vmax = Math.max(...parts.map((r) => r.T)) + 0.6;
+    const vt = Math.min(s.vt, this.vmax);
+    const dOf = (r) => distAt(prof(r), vt, D);
+    const ranked = parts.map((r) => ({ r, d: dOf(r) })).sort((p, q) => (q.d - p.d) || (p.r.T - q.r.T));
+    const dMain = dOf(main), place = ranked.findIndex((x) => x.r === main) + 1;
+    const started = vt > 0.05, leadR = ranked[0].r, allDone = ranked.every((x) => x.d >= D);
+    const lanes = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
+      const r = parts.find((x) => x.lane === n); if (!r) return { n, bg: 'transparent', dot: 'display:none', fill: '#FFFFFF', flip: '', wave: 'transparent', rope: n < 8, lead: false, tip: '', arrow: '', tipText: '' };
+      const d = dOf(r), li = Math.min(Math.floor(d / 50), D / 50 - 1), loc = d - li * 50, pos = li % 2 ? 1 - loc / 50 : loc / 50, isM = r === main;
+      const lx = (7 + pos * 89).toFixed(2), isL = started && r === leadR, below = n === 1;
+      const right = li % 2 === 0, gap = 24, atWall = d >= D || (right ? +lx > 87 : +lx < 13);
+      const base = 'position:absolute;z-index:4;background:#FFFFFF;color:#1C5696;font-size:11px;font-weight:700;letter-spacing:0.02em;padding:4px 9px;border-radius:7px;white-space:nowrap;box-shadow:0 4px 12px rgba(4,20,40,0.35);';
+      const tip = base + (atWall
+        ? 'left:' + lx + '%;transform:translateX(-50%);' + (below ? 'top:calc(50% + 15px)' : 'bottom:calc(50% + 15px)')
+        : 'top:50%;transform:translateY(-50%);' + (right ? 'left:calc(' + lx + '% + ' + gap + 'px)' : 'right:calc(' + (100 - lx).toFixed(2) + '% + ' + gap + 'px)'));
+      const arrow = 'position:absolute;width:0;height:0;' + (atWall
+        ? 'left:50%;margin-left:-5px;border-left:5px solid transparent;border-right:5px solid transparent;' + (below ? 'bottom:100%;border-bottom:5px solid #FFFFFF' : 'top:100%;border-top:5px solid #FFFFFF')
+        : 'top:50%;margin-top:-5px;border-top:5px solid transparent;border-bottom:5px solid transparent;' + (right ? 'right:100%;border-right:6px solid #FFFFFF' : 'left:100%;border-left:6px solid #FFFFFF'));
+      return { n, rope: n < 8, lead: isL, tip, arrow, tipText: allDone ? 'Winner' : 'Leader', bg: isM ? 'rgba(4,24,52,0.34)' : 'transparent', flip: li % 2 ? 'transform:scaleX(-1)' : '', fill: isM ? '#6CCBF2' : '#FFFFFF', wave: isM ? '#7FD6F7' : 'rgba(255,255,255,0.55)', dot: 'position:absolute;top:50%;left:' + (7 + pos * 89).toFixed(2) + '%;transform:translate(-50%,-50%);display:block;z-index:2;' + 'width:35px;height:16px' };
+    });
+    const vid = { lanes, dot: s.playing ? '#14A6E3' : '#5E7690', title: ev.n + ' · ' + main.stage + ' · Lane ' + main.lane, clock: fT(vt), playing: s.playing, paused: !s.playing, playLabel: s.playing ? 'Pause' : 'Play', max: Number(this.vmax.toFixed(2)), t: vt,
+      play: () => { this.last = null; set({ playing: !s.playing, vt: vt >= this.vmax - 0.01 ? 0 : vt }); },
+      back: () => set({ vt: Math.max(0, vt - 2) }), fwd: () => set({ vt: Math.min(this.vmax, vt + 2) }),
+      seek: (e) => set({ vt: Number(e.target.value) }),
+      rates: [0.5, 1, 2].map((x) => ({ label: x + '×', style: 'min-height:40px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:600;color:#FFFFFF;background:' + (s.rate === x ? '#14A6E3' : 'rgba(255,255,255,0.1)'), pick: () => set({ rate: x }) })) };
+    const di = Math.min(D - 1, Math.floor(dMain));
+    const leadGap = ranked[0].d - dMain;
+    const readout = [
+      { label: 'Distance', v: dMain.toFixed(1) + ' m' },
+      { label: 'Place now', v: place + ' / ' + parts.length },
+      { label: 'Speed', v: sp(mp.V[di]) + ' ' + uL },
+      { label: 'Stroke rate', v: mp.f[di] === null ? 'Underwater' : mp.f[di].toFixed(1) },
+      { label: 'Behind leader', v: leadGap < 0.05 ? 'Leading' : leadGap.toFixed(1) + ' m' },
+      { label: 'Phase', v: dMain >= D ? 'Finished' : (mp.f[di] === null ? 'Underwater' : 'Surface') }
+    ];
+    const legend = selR.map((r, i) => ({ label: r.stage + ' · ' + fT(r.T), swatch: 'width:22px;height:4px;border-radius:2px;background:' + COL[i] }));
+    if (s.tSB) legend.push({ label: 'Season best · ' + fT(sbr.T), swatch: 'width:22px;height:0;border-top:3px dashed #7A8CA3' });
+    // charts
+    const togg = [['Laps', 'tLaps'], ['BO point', 'tBO'], ['SB', 'tSB']].map(([l, k]) => ({ label: l, style: 'min-height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;' + (s[k] ? 'background:#10294F;color:#FFFFFF' : 'background:#EAF4FF;color:#123A64'), pick: () => set({ [k]: !s[k] }) }));
+    const lapsPath = s.tLaps ? Array.from({ length: D / 50 - 1 }, (_, i) => 'M' + X((i + 1) * 50, D) + ',14V230').join('') : '';
+    const step = D === 200 ? 2 : 1;
+    const seek = Array.from({ length: 25 }, (_, i) => { const d = (i + 0.5) * D / 25; return { al: 'Jump to ' + Math.round(d) + ' m', pick: () => set({ vt: mp.cum[Math.min(D, Math.round(d))], playing: false }) }; });
+    const px = (X(Math.min(dMain, D), D) / 800 * 100).toFixed(2);
+    const mkChart = (title, unit, key, ymax, fmtY, ptxt) => {
+      const Y = (v) => 14 + 216 * (1 - v / ymax);
+      const ser = selR.map((r) => pathOf(prof(r)[key], D, Y, step));
+      const bo = s.tBO && key === 'V' ? mp.uw.map((u, i) => { const x = i * 50 + u, cx = X(x, D), cy = Y(mp.V[Math.min(D - 1, Math.floor(x))]); return 'M' + (cx - 5).toFixed(1) + ',' + cy.toFixed(1) + 'a5,5 0 1,0 10,0a5,5 0 1,0 -10,0'; }).join('') : '';
+      return { title, unit, toggles: togg, p1: ser[0] || '', p2: ser[1] || '', p3: ser[2] || '', sb: s.tSB ? pathOf(sbp[key], D, Y, step) : '', laps: lapsPath, bo,
+        yl: [0, 1, 2, 3, 4].map((k) => ({ t: fmtY(ymax * (1 - k / 4)), top: ((14 + 54 * k) / 260 * 100).toFixed(2) })), xl: xTicks(D), px, ptxt, seek };
+    };
+    const vmaxS = Math.ceil(Math.max(...selR.map((r) => Math.max(...prof(r).V)), s.tSB ? Math.max(...sbp.V) : 0) * 2) / 2;
+    const charts = [
+      mkChart('Speed over distance', '(' + uL + ')', 'V', vmaxS, (v) => kmh ? (v * 3.6).toFixed(0) : v.toFixed(1), dMain.toFixed(0) + ' m · ' + sp(mp.V[di])),
+      mkChart('Stroke frequency over distance', '(strokes/min)', 'f', 80, (v) => v.toFixed(0), dMain.toFixed(0) + ' m · ' + (mp.f[di] === null ? 'UW' : mp.f[di].toFixed(0)))
+    ];
+    const sc = (v, ref, hb, f) => Object.assign({ v: f(v), sb: '(' + f(ref) + ')' }, cmp(v, ref, hb));
+    const splitRows = mp.laps.map((l, i) => { const b = sbp.laps[i]; return { label: (i * 50) + '–' + (i * 50 + 50) + ' m', cells: [sc(l.t, b.t, false, fT), sc(l.cum, b.cum, false, fT), sc(l.surf, b.surf, true, sp), sc(l.uw, b.uw, true, sp), sc(l.fr, b.fr, false, (v) => v.toFixed(1)), sc(l.dps, b.dps, true, (v) => v.toFixed(2)), sc(l.strokes, b.strokes, false, String)] }; });
+    const turnRows = mp.turns.map((t, i) => { const b = sbp.turns[i]; return { label: 'Turn ' + t.i + ' · ' + t.i * 50 + ' m', cells: [sc(t.tot, b.tot, false, (v) => v.toFixed(2)), sc(t.in5, b.in5, false, (v) => v.toFixed(2)), sc(t.out15, b.out15, false, (v) => v.toFixed(2)), sc(t.bo, b.bo, true, (v) => v.toFixed(1) + ' m')] }; });
+
+    // ---------- analytics ----------
+    let A = byId(s.a); if (!A || A.g !== g) A = fin[0].sw;
+    let B = byId(s.b); if (!B || B.g !== g || B.id === A.id) B = (fin.find((r) => r.sw.id !== A.id)).sw;
+    const bestR = (x) => res.races.filter((r) => r.sw.id === x.id).sort((p, q) => p.T - q.T)[0];
+    const ra = bestR(A), rb = bestR(B), pa = prof(ra), pbb = prof(rb);
+    const ddA = dd('a', 'Athlete A', A.name, ROS[g].map((x) => ({ label: x.name + ' · ' + fT(bestR(x).T), sel: x.id === A.id, go: () => set(x.id === B.id ? { a: x.id, b: A.id } : { a: x.id }) })));
+    const ddB = dd('b', 'Athlete B', B.name, ROS[g].map((x) => ({ label: x.name + ' · ' + fT(bestR(x).T), sel: x.id === B.id, go: () => set(x.id === A.id ? { b: x.id, a: B.id } : { b: x.id }) })));
+    const gaps = []; for (let x = 0; x <= D; x++) gaps.push(pbb.cum[x] - pa.cum[x]);
+    const gmax = Math.max(0.1, Math.ceil(Math.max(...gaps.map(Math.abs)) * 10) / 10);
+    const Yg = (v) => 112 - v / gmax * 98;
+    let gp = ''; for (let x = 0; x <= D; x += step) gp += (x ? 'L' : 'M') + X(x, D).toFixed(1) + ',' + Yg(gaps[x]).toFixed(1);
+    const win = (v1, v2, hb) => { if (hb === null) return ['font-weight:600', 'font-weight:600']; const aw = hb ? v1 > v2 : v1 < v2; const st = (w, c) => 'font-weight:600;justify-self:start;padding:4px 8px;border-radius:8px;' + (w ? 'background:' + c : ''); return [st(aw, '#E1EDFB'), st(!aw, '#DDF2FA')]; };
+    const arow = (label, v1, v2, hb, f) => { const w = win(v1, v2, hb); return { label, a: f(v1), b: f(v2), aStyle: w[0], bStyle: w[1] }; };
+    const final = gaps[D];
+    const ana = { aName: A.name + ' · ' + ra.stage, bName: B.name + ' · ' + rb.stage, aShort: A.short, bShort: B.short, gap: gp, laps: Array.from({ length: D / 50 - 1 }, (_, i) => 'M' + X((i + 1) * 50, D) + ',14V210').join(''), top: '+' + gmax.toFixed(1) + 's', bottom: '−' + gmax.toFixed(1) + 's', xl: xTicks(D).map((x) => ({ t: x.t, left: x.left })),
+      verdict: (final >= 0 ? A.short : B.short) + ' wins by ' + Math.abs(final).toFixed(2) + ' s; largest lead ' + Math.max(...gaps.map(Math.abs)).toFixed(2) + ' s at ' + gaps.findIndex((v) => Math.abs(v) === Math.max(...gaps.map(Math.abs))) + ' m',
+      rows: [arow('Time', ra.T, rb.T, false, fT), arow('Surface (' + uL + ')', pa.m.surf, pbb.m.surf, true, sp), arow('Underwater (' + uL + ')', pa.m.uw, pbb.m.uw, true, sp), arow('Breakout dist', pa.m.uwd, pbb.m.uwd, true, (v) => v.toFixed(1) + ' m'), arow('Frequency', pa.m.fr, pbb.m.fr, null, (v) => v.toFixed(1)), arow('DPS (m)', pa.m.dps, pbb.m.dps, true, (v) => v.toFixed(2)), arow('Strokes', pa.m.strokes, pbb.m.strokes, null, String)] };
+
+    // ---------- chrome ----------
+    const evTitle = g + "'s " + ev.n;
+    const crumbs = s.screen === 'event' ? [{ label: 'Competition', link: true, text: false, sep: true, go: () => set({ screen: 'comp' }) }, { label: evTitle, link: false, text: true, sep: false }]
+      : s.screen === 'swimmer' ? [{ label: 'Swimmers', link: false, text: true, sep: true }, { label: sw.name, link: false, text: true, sep: false }]
+      : s.screen === 'ana' ? [{ label: 'Analytics', link: false, text: true, sep: false }]
+      : s.screen === 'set' ? [{ label: 'Settings', link: false, text: true, sep: false }]
+      : [{ label: 'Competition', link: false, text: true, sep: false }];
+    const q = s.search.trim().toLowerCase();
+    const sres = q ? ALL.filter((x) => x.name.toLowerCase().includes(q)).slice(0, 6) : [];
+    const pbs = evRes.flatMap((x) => x.stages.Final).filter((r) => r.newPB).slice(0, 4);
+    const yearDD = [dd('year', 'Season', String(year), [2025, 2024].map((y) => ({ label: String(y), sel: y === year, go: () => set({ year: y, vt: 0, playing: false }) })))];
+    const setRows = [
+      { label: 'Speed units', sub: 'Applies to tables, KPIs and charts', border: '0', opts: [['ms', 'm/s'], ['kmh', 'km/h']].map(([k, l]) => ({ label: l, style: seg(s.units === k), pick: () => set({ units: k }) })) },
+      { label: 'Lap markers on charts', sub: 'Dashed line at every wall', border: '1px solid #EDF2F7', opts: [[true, 'On'], [false, 'Off']].map(([k, l]) => ({ label: l, style: seg(s.tLaps === k), pick: () => set({ tLaps: k }) })) },
+      { label: 'Breakout points', sub: 'Marks where the swimmer surfaces', border: '1px solid #EDF2F7', opts: [[true, 'On'], [false, 'Off']].map(([k, l]) => ({ label: l, style: seg(s.tBO === k), pick: () => set({ tBO: k }) })) },
+      { label: 'Season-best overlay', sub: 'Dashed reference line on swimmer charts', border: '1px solid #EDF2F7', opts: [[true, 'On'], [false, 'Off']].map(([k, l]) => ({ label: l, style: seg(s.tSB === k), pick: () => set({ tSB: k }) })) }
+    ];
+    const spl = s.spl, ready = spl >= 1;
+    const splash = { w: (spl * 100).toFixed(1), pct: Math.round(spl * 100), msg: ready ? 'Ready' : spl < 0.4 ? 'Loading competitions…' : spl < 0.75 ? 'Syncing race video…' : 'Preparing analytics…',
+      enter: () => set({ screen: 'comp' }),
+      btn: 'display:flex;align-items:center;gap:10px;height:56px;padding:0 26px;border-radius:14px;font-size:16px;font-weight:600;transition:all .3s;' + (ready ? 'background:#14A6E3;color:#FFFFFF;box-shadow:0 10px 26px rgba(20,166,227,0.35)' : 'background:rgba(255,255,255,0.12);color:#C9DAEC;backdrop-filter:blur(6px)') };
+    const go = (screen) => () => set({ screen, open: null, playing: false });
+
+    return {
+      isSplash: s.screen === 'splash', notSplash: s.screen !== 'splash', splash, rootH: '100vh',
+      anyOpen: !!s.open || !!q, closeAll: () => set({ open: null, search: '' }),
+      nav: { comp: navStyle(s.screen === 'comp' || s.screen === 'event'), sw: navStyle(s.screen === 'swimmer'), ana: navStyle(s.screen === 'ana'), set: navStyle(s.screen === 'set') },
+      goComp: go('comp'), goAna: go('ana'), goSet: go('set'),
+      toggleSw: () => set({ swOpen: !s.swOpen }), swOpen: s.swOpen, swChevron: 'transition:transform .2s;transform:rotate(' + (s.swOpen ? 90 : 0) + 'deg)', evShort: ev.s,
+      sideSw: fin.map((r) => ({ name: r.sw.name, go: goSw(r.sw), style: 'min-height:40px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:' + (s.screen === 'swimmer' && sw.id === r.sw.id ? 700 : 500) + ';color:' + (s.screen === 'swimmer' && sw.id === r.sw.id ? '#6CCBF2' : '#D3DEEC') })),
+      crumbs, yearDD, uL, gender: g, cstage: s.cstage,
+      search: { q: s.search, z: q ? 60 : 1, on: (e) => set({ search: e.target.value }), show: !!q, res: sres.map((x) => ({ name: x.name, meta: x.nat + ' · ' + x.g, go: goSw(x) })), none: !!q && !sres.length },
+      notif: { count: pbs.length, open: s.open === 'notif', z: s.open === 'notif' ? 60 : 1, toggle: () => set({ open: s.open === 'notif' ? null : 'notif' }), items: pbs.map((r) => ({ title: 'New PB · ' + r.sw.name, sub: r.ev + ' final · ' + fT(r.T), go: goSw(r.sw, { event: r.ev, swSel: ['Final'] }) })) },
+      isComp: s.screen === 'comp', isEvent: s.screen === 'event', isSwimmer: s.screen === 'swimmer', isAna: s.screen === 'ana', isSet: s.screen === 'set',
+      compDDs: [ddComp, ddGender, dd('stage', 'Stage', s.cstage, ['All stages', 'Heats', 'Final'].map((x) => ({ label: x, sel: x === s.cstage, go: () => set({ cstage: x }) })))],
+      compTitle, compMeta: COMPS[comp].meta, compKpis, teams, teamOn: !!club, teamOff: !club, teamName: club ? club[0] : '', clearTeam: () => set({ team: null }), evRows,
+      eventDDs: [ddComp, ddGender, ddEvent], evTitle, stageChips, evKpis, stageTables,
+      swDDs: [ddSw, ddComp, ddEvent, ddStages], swp, swKpis, vid, readout, legend, charts, mainLabel: main.stage + ' · ' + fT(main.T), splitRows, turnRows, noTurns: !turnRows.length, hasTurns: !!turnRows.length,
+      anaDDs: [ddA, ddB, ddEvent], ana, setRows
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MAGOS — prototype</title>
+<script src="./dc-runtime.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cal+Sans&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;overflow:hidden;background:#0E1117}
+*{box-sizing:border-box}
+.m{--bg:#0E1117;--side:#10131A;--card:#161A23;--hover:#181C25;--line:#1E232D;--line2:#1F2430;--line3:#1B202A;--cardb:#232937;--field:#0F131A;--fieldb:#2A3140;--search:#0B0E14;--btnb:#2F3646;--btnh:#1C212C;--chip:#222836;--pop:#1E2330;--popb:#313849;--res:#1A1F2A;--hit:#1F2533;--toast:#232938;--toastb:#343B4C;--mfoot:#12161E;--dis:#1E222D;--dis-t:#5D6577;--text:#E8EAF0;--text0:#F2F3F7;--text1:#D5DAE4;--text2:#A3ABBC;--text3:#8B93A6;--text4:#7E879A;--icon:#5F6779;--div:#2A303D;--acc:#7B5CFF;--acc-t:#E7DDFF;--acc-i:#A892FF;--acc-l:#B9A8FF;--ok-t:#5EE6BC;--err-t:#FF8A9C;--err-t2:#FFB3BF;--warn-t:#F5B54A;--off:#343A48;--seg:#2A3040;--chk:#4A5163;--swring:#3A4152;--logo:#F2F3F7;--overlay:rgba(6,8,12,.72);color-scheme:dark;font-family:'Host Grotesk','Rubik',system-ui,sans-serif;transition:background-color .2s,color .2s}
+.m.lt{--bg:#F4F4F8;--side:#FFFFFF;--card:#FFFFFF;--hover:#F1EFF8;--line:#E6E6EE;--line2:#EDEDF3;--line3:#F0F0F5;--cardb:#E3E3EC;--field:#FFFFFF;--fieldb:#D5D6E0;--search:#F4F4F8;--btnb:#D5D6E0;--btnh:#F1F1F6;--chip:#EEEEF4;--pop:#FFFFFF;--popb:#DCDCE6;--res:#FFFFFF;--hit:#F3F1FA;--toast:#FFFFFF;--toastb:#DCDCE6;--mfoot:#F8F8FB;--dis:#ECECF2;--dis-t:#A0A5B4;--text:#1A1D26;--text0:#12141B;--text1:#2A2E3A;--text2:#4A5163;--text3:#5B6273;--text4:#666D7E;--icon:#9AA1B0;--div:#DCDCE6;--acc:#6F47FF;--acc-t:#3F23B8;--acc-i:#6F47FF;--acc-l:#5B37E8;--ok-t:#0B7F5C;--err-t:#C8102E;--err-t2:#A30D26;--warn-t:#9A5B00;--off:#CDD0DA;--seg:#E7E3FA;--chk:#A0A5B4;--swring:#D5D6E0;--logo:#2C3340;--overlay:rgba(20,18,35,.45);color-scheme:light}
+.m.nl{font-family:'Rubik',system-ui,sans-serif}
+.m button,.m input,.m select{font-family:inherit;color:inherit}
+.i{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cal{font-family:'Cal Sans','Host Grotesk',sans-serif;font-weight:400;letter-spacing:.01em}
+.m.nl .cal{font-family:'Rubik',sans-serif;font-weight:600;letter-spacing:0}
+[dir=rtl] .fl{transform:scaleX(-1)}
+.nav{display:flex;align-items:center;gap:12px;width:100%;height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--text2);font-size:14px;font-weight:500;cursor:pointer;text-align:start}
+.nav:hover{background:var(--hover);color:var(--text)}
+.sub{display:flex;align-items:center;width:100%;height:32px;padding-inline:42px 12px;border:0;background:transparent;color:var(--text3);font-size:13px;text-align:start;cursor:pointer;border-radius:8px}
+.sub:hover{color:var(--text)}
+.card{background:var(--card);border:1px solid var(--cardb);border-radius:14px;scroll-margin-top:20px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 240px 20px;align-items:center;gap:16px;min-height:56px;padding:8px 0;border-top:1px solid var(--line2)}
+.inp{width:100%;height:36px;padding:0 12px;background:var(--field);border:1px solid var(--fieldb);border-radius:8px;font-size:14px;outline:none}
+.inp:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(111,71,255,.25)}
+.btn{height:40px;padding:0 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--btnb);background:transparent;color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{background:var(--btnh)}
+.bp{background:#6F47FF;border-color:#6F47FF;color:#fff}
+.bp:hover{background:#5D36EE}
+.btn:disabled{background:var(--dis);border-color:var(--dis);color:var(--dis-t);cursor:not-allowed}
+.ib{width:32px;height:32px;display:inline-grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--text3);cursor:pointer}
+.ib:hover{background:var(--chip);color:var(--text)}
+.step{width:32px;height:34px;border:0;background:transparent;color:var(--text2);cursor:pointer;font-size:16px}
+.hit:hover{background:var(--hit) !important}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="width:1280px;height:800px;font-family:'Host Grotesk',system-ui,sans-serif">
+<div style="width:1280px;height:800px;position:relative">
+<div class="m {{rootClass}}" dir="{{dir}}" lang="{{langCode}}" style="width:1280px;height:800px;position:relative;overflow:hidden;background:var(--bg);color:var(--text);border-radius:0;display:flex;flex-direction:column">
+
+<header style="height:56px;flex:none;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--side);border-bottom:1px solid var(--line)">
+<span dir="ltr" style="display:flex"><svg width="109" height="16" viewBox="0 0 163 24" role="img" aria-label="Magos"><path d="M30.8 23.68 26.27 7.26 19.54 22.46C19.09 23.45 18.44 24 17.42 24c-1.01 0-1.7-.55-2.12-1.54L8.61 7.26 4.08 23.68H0L6.1 1.7C6.39.58 7.05.03 8.16.03c.88 0 1.7.48 2.09 1.38l7.31 16.52L24.86 1.41C25.25.51 25.97.03 26.85.03c1.01 0 1.67.55 1.99 1.67l6.07 21.98H30.8Z" style="fill:var(--logo)"/><path d="M62.38 23.68 51.55 5.75 40.78 23.68h-4.73L49.69 1.32C50.18.51 50.8 0 51.71 0c.91 0 1.5.51 1.99 1.32l13.67 22.36h-4.99Z" fill="#E0304B"/><path d="M77.59 23.68c-6.62 0-11.52-5.14-11.52-11.92S70.96.32 77.59.32h12.85v4.08H77.59c-4.24 0-7.37 3.12-7.37 7.55s3.1 7.65 7.37 7.65h10.15v-6.07h-10.7v-3.44h14.88v13.59H77.59Z" style="fill:var(--logo)"/><path d="M106.56 23.68c-6.62 0-11.52-5.14-11.52-11.92S99.93.32 106.56.32h5.77c6.85 0 11.62 4.66 11.62 11.44s-4.86 11.92-11.62 11.92h-5.77Zm5.77-4.08c4.37 0 7.47-3.25 7.47-7.65s-3.1-7.55-7.47-7.55h-5.77c-4.24 0-7.37 3.12-7.37 7.55s3.1 7.65 7.37 7.65h5.77Z" style="fill:var(--logo)"/><path d="M127.31 23.68V19.6h17.78c2.22 0 3.46-1.22 3.46-3.05 0-1.99-1.24-3.02-3.46-3.02h-10.9c-4.47 0-7.24-2.79-7.24-6.65S129.53.32 134.26.32h17.03V4.4h-17.03c-1.89 0-3 1.09-3 2.86s1.14 2.83 2.97 2.83h10.87c4.8 0 7.37 2.22 7.37 6.75 0 3.92-2.41 6.84-7.37 6.84h-17.78Z" style="fill:var(--logo)"/><circle cx="51.71" cy="16.99" r="3.58" fill="#E0304B"/></svg></span>
+<div aria-hidden="true" style="width:1px;height:22px;background:var(--div)"></div>
+<div class="cal" style="font-size:17px;color:var(--text);white-space:nowrap">{{t.title}}</div>
+<div style="flex:1"></div>
+<div style="position:relative;width:320px">
+<svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;inset-inline-start:12px;top:10px;color:var(--text4)"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+<input class="inp" type="search" placeholder="{{t.search}}" aria-label="{{t.search}}" value="{{search}}" onChange="{{onSearch}}" style="padding-inline-start:36px;background:var(--search)">
+<sc-if value="{{showResults}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;top:42px;left:0;right:0;z-index:40;background:var(--res);border:1px solid var(--btnb);border-radius:12px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.35)">
+<sc-for list="{{results}}" as="x" hint-placeholder-count="3">
+<button type="button" class="hit" onClick="{{x.go}}" style="display:block;width:100%;text-align:start;border:0;background:transparent;padding:8px 10px;border-radius:8px;cursor:pointer"><div style="font-size:13.5px;color:var(--text)">{{x.label}}</div><div style="font-size:12px;color:var(--text4);margin-top:2px">{{x.path}}</div></button>
+</sc-for>
+<sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}"><div style="padding:10px;font-size:13px;color:var(--text4)">{{t.noMatch}} “{{search}}”</div></sc-if>
+</div>
+</sc-if>
+</div>
+<div style="flex:1"></div>
+<div role="group" aria-label="{{t.langLabel}}" style="display:flex;gap:2px;padding:3px;border:1px solid var(--btnb);border-radius:10px">
+<sc-for list="{{langs}}" as="L" hint-placeholder-count="3"><button type="button" aria-pressed="{{L.on}}" aria-label="{{L.name}}" title="{{L.name}}" onClick="{{L.pick}}" style="{{L.st}}">{{L.code}}</button></sc-for>
+</div>
+<button type="button" class="ib" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" title="{{themeLabel}}" style="width:36px;height:36px;border:1px solid var(--btnb)"><sc-if value="{{isDark}}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if><sc-if value="{{isLight}}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"></path></svg></sc-if></button>
+<div style="display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:15px;background:rgba(46,211,160,.1);color:var(--ok-t);font-size:12.5px;font-weight:500;white-space:nowrap"><span style="width:7px;height:7px;border-radius:50%;background:#2ED3A0"></span>{{t.online}}</div>
+<div class="cal" aria-label="Admin" style="width:32px;height:32px;flex:none;border-radius:50%;background:#331654;color:#E7DDFF;display:grid;place-items:center;font-size:13px">AD</div>
+</header>
+
+<div style="flex:1;min-height:0;display:flex">
+<nav aria-label="{{t.settings}}" style="width:240px;flex:none;background:var(--side);border-inline-end:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;overflow:auto">
+<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text4);padding:4px 12px 10px">{{t.settings}}</div>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+<div>
+<button type="button" class="nav" onClick="{{n.go}}" style="{{n.style}}" aria-current="{{n.cur}}">
+<span style="{{n.icStyle}}">
+<sc-if value="{{n.i_user}}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"></path></svg></sc-if>
+<sc-if value="{{n.i_alarm}}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3z"></path><path d="M12 10v4M12 17.5v.01"></path></svg></sc-if>
+<sc-if value="{{n.i_track}}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg></sc-if>
+<sc-if value="{{n.i_radar}}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><path d="M12 12 18.5 5.5"></path></svg></sc-if>
+<sc-if value="{{n.i_sys}}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></sc-if>
+<sc-if value="{{n.i_eye}}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></sc-if>
+<sc-if value="{{n.i_integ}}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="13" width="8" height="8" rx="2"></rect><path d="M7 11v2a4 4 0 0 0 4 4h2M17 13v-2a4 4 0 0 0-4-4h-2"></path></svg></sc-if>
+</span>
+<span style="flex:1">{{n.label}}</span>
+<sc-if value="{{n.badge}}"><span style="min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:rgba(255,52,84,.16);color:var(--err-t);font-size:11.5px;font-weight:600;display:grid;place-items:center">{{n.badge}}</span></sc-if>
+<sc-if value="{{n.hasSubs}}"><svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="{{n.chev}}"><path d="m6 9 6 6 6-6"></path></svg></sc-if>
+</button>
+<sc-if value="{{n.showSubs}}">
+<div style="padding:2px 0 8px">
+<sc-for list="{{n.subs}}" as="s" hint-placeholder-count="2">
+<button type="button" class="sub" onClick="{{s.go}}" style="{{s.style}}">{{s.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</nav>
+
+<main style="flex:1;min-width:0;display:flex;flex-direction:column">
+<div id="scroller" style="flex:1;min-height:0;overflow:auto;padding:28px 40px 40px">
+<div style="max-width:880px">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:24px">
+<div>
+<div style="font-size:12.5px;color:var(--text4)">{{t.settings}} <span aria-hidden="true">›</span> {{secLabel}}</div>
+<h1 class="cal" style="margin:6px 0 6px;font-size:28px;color:var(--text0)">{{secLabel}}</h1>
+<p style="margin:0;font-size:14px;line-height:1.5;color:var(--text3);max-width:560px">{{secDesc}}</p>
+</div>
+<sc-if value="{{isInteg}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn bp" onClick="{{openAdd}}" style="flex:none"><svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{t.addInteg}}</button></sc-if>
+</div>
+
+<sc-if value="{{notInteg}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="2">
+<section id="{{c.id}}" class="card">
+<header style="padding:18px 22px 14px">
+<h2 style="margin:0;font-size:15px;font-weight:600;color:var(--text)">{{c.title}}</h2>
+<p style="margin:4px 0 0;font-size:13px;color:var(--text3)">{{c.desc}}</p>
+</header>
+<div style="padding:0 22px 8px">
+
+<sc-if value="{{c.isRows}}">
+<sc-for list="{{c.rows}}" as="r" hint-placeholder-count="3">
+<div class="row">
+<label for="{{r.k}}" style="font-size:14px;color:var(--text1)">{{r.label}}</label>
+<div style="display:flex;justify-content:flex-end">
+<sc-if value="{{r.isToggle}}"><button id="{{r.k}}" type="button" role="switch" aria-checked="{{r.onStr}}" onClick="{{r.toggle}}" style="{{r.track}}"><span style="{{r.knob}}"></span></button></sc-if>
+<sc-if value="{{r.isNum}}"><div dir="ltr" style="display:flex;align-items:center;width:100%;height:36px;background:var(--field);border:1px solid var(--fieldb);border-radius:8px"><button type="button" class="step" aria-label="−" onClick="{{r.dec}}">−</button><input id="{{r.k}}" value="{{r.val}}" onChange="{{r.onInput}}" inputMode="decimal" style="flex:1;min-width:0;border:0;background:transparent;text-align:center;font-size:14px;outline:none;font-variant-numeric:tabular-nums"><span style="font-size:12px;color:var(--text4);min-width:22px">{{r.unit}}</span><button type="button" class="step" aria-label="+" onClick="{{r.inc}}">+</button></div></sc-if>
+<sc-if value="{{r.isText}}"><input id="{{r.k}}" class="inp" dir="ltr" value="{{r.val}}" onChange="{{r.onInput}}" style="font-variant-numeric:tabular-nums"></sc-if>
+<sc-if value="{{r.isSel}}"><div style="position:relative;width:100%"><select id="{{r.k}}" class="inp" value="{{r.val}}" onChange="{{r.onInput}}" style="appearance:none;-webkit-appearance:none;padding-inline-end:32px;cursor:pointer"><sc-for list="{{r.opts}}" as="o"><option value="{{o.v}}">{{o.l}}</option></sc-for></select><svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;inset-inline-end:10px;top:10px;color:var(--text4);pointer-events:none"><path d="m6 9 6 6 6-6"></path></svg></div></sc-if>
+<sc-if value="{{r.isSeg}}"><div role="group" aria-label="{{r.label}}" style="display:flex;width:100%;padding:3px;background:var(--field);border:1px solid var(--fieldb);border-radius:8px"><button type="button" aria-pressed="{{r.aOn}}" onClick="{{r.pickA}}" style="{{r.aStyle}}">{{r.a}}</button><button type="button" aria-pressed="{{r.bOn}}" onClick="{{r.pickB}}" style="{{r.bStyle}}">{{r.b}}</button></div></sc-if>
+<sc-if value="{{r.isUpload}}"><div style="display:flex;align-items:center;gap:10px;width:100%;justify-content:space-between"><span style="font-size:12.5px;color:{{r.certColor}}">{{r.certText}}</span><button id="{{r.k}}" type="button" class="btn" onClick="{{r.upload}}" style="height:36px;padding:0 14px;font-size:13px">{{t.manage}}</button></div></sc-if>
+</div>
+<span title="{{r.hint}}" aria-label="{{r.hint}}" style="color:var(--icon);display:grid;place-items:center;cursor:help"><svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.01"></path></svg></span>
+</div>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{c.isGrid}}">
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;padding:6px 0 10px;border-top:1px solid var(--line2)">
+<sc-for list="{{c.rows}}" as="r" hint-placeholder-count="6">
+<div style="display:flex;align-items:center;justify-content:space-between;height:52px;border-bottom:1px solid var(--line3)"><label for="{{r.k}}" style="font-size:14px;color:var(--text1)">{{r.label}}</label><button id="{{r.k}}" type="button" role="switch" aria-checked="{{r.onStr}}" onClick="{{r.toggle}}" style="{{r.track}}"><span style="{{r.knob}}"></span></button></div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{c.isSev}}">
+<div style="border-top:1px solid var(--line2);padding:16px 0 10px">
+<div aria-hidden="true" style="display:flex;gap:4px"><sc-for list="{{c.levels}}" as="l"><div style="{{l.bar}}"></div></sc-for></div>
+<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text4);margin:6px 0 14px"><span>{{t.lowest}}</span><span>{{t.highest}}</span></div>
+<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 64px 130px 32px;gap:14px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text4);padding:0 0 8px"><span>{{t.color}}</span><span>{{t.label}}</span><span>{{t.level}}</span><span>{{t.def}}</span><span></span></div>
+<sc-for list="{{c.levels}}" as="l" hint-placeholder-count="5">
+<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 64px 130px 32px;gap:14px;align-items:center;height:52px;border-top:1px solid var(--line2)">
+<div style="position:relative">
+<button type="button" aria-label="{{t.changeColor}}: {{l.name}}" aria-expanded="{{l.pickStr}}" onClick="{{l.openPick}}" style="{{l.sw}}"></button>
+<sc-if value="{{l.picking}}"><div style="position:absolute;top:38px;inset-inline-start:0;z-index:5;display:grid;grid-template-columns:repeat(6,24px);gap:8px;padding:12px;background:var(--pop);border:1px solid var(--popb);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.35)"><sc-for list="{{l.pal}}" as="p"><button type="button" aria-label="{{p.c}}" onClick="{{p.pick}}" style="{{p.st}}"></button></sc-for></div></sc-if>
+</div>
+<input class="inp" value="{{l.name}}" onChange="{{l.rename}}" aria-label="{{t.label}} L{{l.n}}">
+<span style="justify-self:start;height:24px;padding:0 10px;border-radius:12px;background:var(--chip);color:var(--text2);font-size:12.5px;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums">L{{l.n}}</span>
+<button type="button" role="radio" aria-checked="{{l.defStr}}" onClick="{{l.makeDef}}" style="display:flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;color:{{l.defColor}};font-size:13px;padding:0"><span style="{{l.radio}}"></span>{{t.def}}</button>
+<button type="button" class="ib" aria-label="{{t.del}}: {{l.name}}" onClick="{{l.del}}"><svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button>
+</div>
+</sc-for>
+<button type="button" class="btn" onClick="{{c.addLevel}}" style="margin-top:12px;height:36px;font-size:13px"><svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{t.addLevel}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{c.isTgt}}">
+<div style="border-top:1px solid var(--line2);padding:14px 0 10px">
+<div style="display:flex;align-items:center;gap:16px;padding-bottom:14px"><label for="vis" style="font-size:14px;color:var(--text1);width:230px">{{t.vis}}</label><input id="vis" type="range" min="0" max="100" step="5" value="{{c.vis}}" onChange="{{c.onVis}}" style="flex:1;max-width:280px;accent-color:var(--acc)"><span dir="ltr" style="font-size:13px;color:var(--text);width:44px;font-variant-numeric:tabular-nums">{{c.vis}}%</span></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 140px 90px 90px;gap:14px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text4);padding:10px 0 8px;border-top:1px solid var(--line2)"><span>{{t.cls}}</span><span>{{t.preview}}</span><span>{{t.head}}</span><span>{{t.tail}}</span></div>
+<sc-for list="{{c.targets}}" as="tg" hint-placeholder-count="6">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 140px 90px 90px;gap:14px;align-items:center;height:50px;border-top:1px solid var(--line2)">
+<span style="font-size:14px;color:var(--text1)">{{tg.name}}</span>
+<svg class="fl" width="110" height="22" viewBox="0 0 110 22" aria-hidden="true"><path d="M4 16 C 24 4, 44 20, 66 11 S 92 8, 96 11" style="fill:none;stroke:{{tg.tail}};stroke-width:3;stroke-linecap:round;stroke-opacity:{{tg.op}}"></path><circle cx="97" cy="11" r="6" style="fill:{{tg.head}};stroke:var(--bg);stroke-width:2"></circle></svg>
+<div style="position:relative"><button type="button" aria-label="{{tg.name}}: {{t.head}}" onClick="{{tg.openHead}}" style="{{tg.headSw}}"></button><sc-if value="{{tg.pickHead}}"><div style="position:absolute;top:36px;inset-inline-start:0;z-index:5;display:grid;grid-template-columns:repeat(6,24px);gap:8px;padding:12px;background:var(--pop);border:1px solid var(--popb);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.35)"><sc-for list="{{tg.palH}}" as="p"><button type="button" aria-label="{{p.c}}" onClick="{{p.pick}}" style="{{p.st}}"></button></sc-for></div></sc-if></div>
+<div style="position:relative"><button type="button" aria-label="{{tg.name}}: {{t.tail}}" onClick="{{tg.openTail}}" style="{{tg.tailSw}}"></button><sc-if value="{{tg.pickTail}}"><div style="position:absolute;top:36px;inset-inline-end:0;z-index:5;display:grid;grid-template-columns:repeat(6,24px);gap:8px;padding:12px;background:var(--pop);border:1px solid var(--popb);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.35)"><sc-for list="{{tg.palT}}" as="p"><button type="button" aria-label="{{p.c}}" onClick="{{p.pick}}" style="{{p.st}}"></button></sc-for></div></sc-if></div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{c.isNotif}}">
+<div style="border-top:1px solid var(--line2);padding:4px 0 8px">
+<sc-for list="{{c.notif}}" as="q" hint-placeholder-count="3">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 104px 88px 190px 36px;gap:12px;align-items:center;height:60px;border-bottom:1px solid var(--line3)">
+<span style="font-size:14px;color:var(--text1)">{{q.name}}</span>
+<button type="button" role="checkbox" aria-checked="{{q.visStr}}" onClick="{{q.togVis}}" style="display:flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;font-size:13px;color:{{q.visColor}};padding:0"><span style="{{q.visBox}}"><sc-if value="{{q.visual}}"><svg class="i" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:3"><path d="m5 12 5 5 9-10"></path></svg></sc-if></span>{{t.visual}}</button>
+<button type="button" role="checkbox" aria-checked="{{q.sndStr}}" onClick="{{q.togSnd}}" style="display:flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;font-size:13px;color:{{q.sndColor}};padding:0"><span style="{{q.sndBox}}"><sc-if value="{{q.sound}}"><svg class="i" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:3"><path d="m5 12 5 5 9-10"></path></svg></sc-if></span>{{t.sound}}</button>
+<div style="position:relative"><select class="inp" aria-label="{{q.name}}: {{t.sound}}" value="{{q.tone}}" onChange="{{q.setTone}}" disabled="{{q.noSound}}" style="appearance:none;-webkit-appearance:none;padding-inline-end:32px;cursor:pointer;opacity:{{q.selOp}}"><sc-for list="{{tones}}" as="o"><option value="{{o.v}}">{{o.l}}</option></sc-for></select><svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;inset-inline-end:10px;top:10px;color:var(--text4);pointer-events:none"><path d="m6 9 6 6 6-6"></path></svg></div>
+<button type="button" class="ib" aria-label="{{t.playPrev}}" onClick="{{q.play}}" disabled="{{q.noSound}}" style="{{q.playStyle}}"><sc-if value="{{q.playing}}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if><sc-if value="{{q.notPlaying}}"><svg class="fl" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M8 5v14l11-7z"></path></svg></sc-if></button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+</div>
+</section>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isInteg}}" hint-placeholder-val="{{ false }}">
+<div style="margin-bottom:16px;font-size:13px;color:var(--text3)">{{integSummary}}</div>
+<sc-if value="{{hasInteg}}">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<sc-for list="{{integ}}" as="g" hint-placeholder-count="4">
+<article class="card" style="padding:18px 18px 0;display:flex;flex-direction:column">
+<div style="display:flex;gap:12px;align-items:flex-start">
+<div class="cal" aria-hidden="true" style="width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;background:{{g.tile}};color:#fff;font-size:16px">{{g.ini}}</div>
+<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{g.name}}</div><div style="font-size:12.5px;color:var(--text3);margin-top:3px">{{g.vendor}} · {{g.fn}}</div></div>
+<span style="{{g.chip}}"><span style="{{g.dot}}"></span>{{g.statusText}}</span>
+</div>
+<div style="display:flex;gap:18px;margin:14px 0;font-size:12.5px;color:var(--text3)"><span>{{t.host}} <span dir="ltr" style="color:var(--text1);font-variant-numeric:tabular-nums">{{g.host}}:{{g.port}}</span></span><span>{{t.events}} <span style="color:var(--text1)">{{g.evCount}}</span></span></div>
+<sc-if value="{{g.isErr}}"><div style="margin:0 0 14px;padding:8px 10px;border-radius:8px;background:rgba(255,52,84,.09);color:var(--err-t);font-size:12.5px;display:flex;justify-content:space-between;align-items:center">{{t.refused}} {{g.port}}<button type="button" onClick="{{g.retry}}" style="border:0;background:transparent;color:var(--err-t2);font-weight:600;cursor:pointer;font-size:12.5px">{{t.retry}}</button></div></sc-if>
+<div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line2);padding:10px 0">
+<div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2)"><button type="button" role="switch" aria-checked="{{g.onStr}}" aria-label="{{g.name}}" onClick="{{g.toggle}}" style="{{g.track}}"><span style="{{g.knob}}"></span></button>{{g.enLabel}}<sc-if value="{{g.pending}}"><span style="font-size:12px;color:var(--warn-t)">· {{t.notApplied}}</span></sc-if></div>
+<div><button type="button" class="ib" aria-label="{{g.editLabel}}" onClick="{{g.edit}}"><svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button><button type="button" class="ib" aria-label="{{t.del}}: {{g.name}}" onClick="{{g.del}}"><svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button></div>
+</div>
+</article>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{noInteg}}">
+<div class="card" style="padding:56px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px">
+<div style="width:56px;height:56px;border-radius:16px;background:rgba(111,71,255,.14);color:var(--acc-i);display:grid;place-items:center"><svg class="i" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="13" width="8" height="8" rx="2"></rect><path d="M7 11v2a4 4 0 0 0 4 4h2M17 13v-2a4 4 0 0 0-4-4h-2"></path></svg></div>
+<div class="cal" style="font-size:19px;color:var(--text0);margin-top:6px">{{t.emptyT}}</div>
+<p style="margin:0 0 8px;font-size:14px;color:var(--text3);max-width:400px;line-height:1.5">{{t.emptyD}}</p>
+<button type="button" class="btn bp" onClick="{{openAdd}}">{{t.addInteg}}</button>
+</div>
+</sc-if>
+</sc-if>
+
+</div>
+</div>
+
+<footer style="height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:var(--side);border-top:1px solid var(--line)">
+<div style="display:flex;align-items:center;gap:10px;font-size:13px;color:{{dirtyColor}}"><span style="width:8px;height:8px;border-radius:50%;background:{{dirtyDot}}"></span>{{dirtyText}}</div>
+<div style="display:flex;gap:12px"><button type="button" class="btn" onClick="{{cancel}}" disabled="{{clean}}" style="min-width:120px">{{t.discard}}</button><button type="button" class="btn bp" onClick="{{apply}}" disabled="{{clean}}" style="min-width:140px">{{t.apply}}</button></div>
+</footer>
+</main>
+</div>
+
+<sc-if value="{{toastOn}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:50%;bottom:84px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;background:var(--toast);border:1px solid var(--toastb);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.3);font-size:13.5px;color:var(--text);white-space:nowrap">
+<svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="color:#2ED3A0;stroke-width:2.4"><path d="m5 12 5 5 9-10"></path></svg>{{toastText}}
+<sc-if value="{{toastUndo}}"><button type="button" onClick="{{undo}}" style="border:0;background:transparent;color:var(--acc-l);font-weight:600;cursor:pointer;font-size:13.5px">{{t.undo}}</button></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:20;background:var(--overlay);backdrop-filter:blur(4px);display:grid;place-items:center">
+
+<sc-if value="{{mAdd}}">
+<div role="dialog" aria-modal="true" aria-label="{{t.addInteg}}" style="width:640px;background:var(--card);border:1px solid var(--fieldb);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;padding:20px 20px 0 24px;padding-inline:24px 20px"><div><div class="cal" style="font-size:20px;color:var(--text0)">{{t.addInteg}}</div><div style="font-size:13px;color:var(--text3);margin-top:4px">{{t.addSub}}</div></div><button type="button" class="ib" aria-label="{{t.close}}" onClick="{{closeModal}}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<div style="padding:16px 24px 10px;position:relative"><svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;inset-inline-start:36px;top:26px;color:var(--text4)"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input class="inp" type="search" placeholder="{{t.searchPl}}" aria-label="{{t.searchPl}}" value="{{q}}" onChange="{{onQ}}" style="padding-inline-start:36px"></div>
+<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 130px 20px;gap:14px;padding:6px 24px 8px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text4)"><span></span><span>{{t.platform}}</span><span>{{t.evTypes}}</span><span></span></div>
+<div style="max-height:340px;overflow:auto;padding:0 12px 12px">
+<sc-for list="{{catalog}}" as="v" hint-placeholder-count="6">
+<button type="button" class="hit" onClick="{{v.pick}}" style="display:grid;grid-template-columns:44px minmax(0,1fr) 130px 20px;gap:14px;align-items:center;width:100%;padding:10px 12px;border:0;border-radius:10px;background:transparent;cursor:pointer;text-align:start">
+<span class="cal" aria-hidden="true" style="width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:{{v.c}};color:#fff;font-size:15px">{{v.ini}}</span>
+<span><span style="display:block;font-size:14.5px;font-weight:600;color:var(--text)">{{v.vendor}}</span><span style="display:block;font-size:12.5px;color:var(--text3);margin-top:2px">{{v.fn}}</span></span>
+<span style="font-size:13px;color:var(--text2)">{{v.ev}}</span>
+<svg class="i fl" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--text4)"><path d="m9 6 6 6-6 6"></path></svg>
+</button>
+</sc-for>
+<sc-if value="{{noCatalog}}"><div style="padding:28px;text-align:center;font-size:13.5px;color:var(--text4)">{{t.noPl}} “{{q}}”</div></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{mCfg}}">
+<div role="dialog" aria-modal="true" aria-label="{{cfgTitle}}" style="width:580px;background:var(--card);border:1px solid var(--fieldb);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden">
+<div style="display:flex;align-items:center;gap:12px;padding:20px;border-bottom:1px solid var(--chip)">
+<sc-if value="{{cfgIsNew}}"><button type="button" class="ib" aria-label="{{t.back}}" onClick="{{openAdd}}"><svg class="i fl" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button></sc-if>
+<span class="cal" aria-hidden="true" style="width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:{{cfgTile}};color:#fff;font-size:15px">{{cfgIni}}</span>
+<div style="flex:1"><div class="cal" style="font-size:19px;color:var(--text0)">{{cfgTitle}}</div><div style="font-size:12.5px;color:var(--text3);margin-top:2px">{{cfgFn}}</div></div>
+<button type="button" class="ib" aria-label="{{t.close}}" onClick="{{closeModal}}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+<div style="padding:20px 24px;display:flex;flex-direction:column;gap:16px">
+<div><label for="cfgName" style="display:block;font-size:13px;color:var(--text2);margin-bottom:6px">{{t.iName}}</label><input id="cfgName" class="inp" value="{{cfgName}}" onChange="{{cfgSetName}}"></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:12px"><div><label for="cfgHost" style="display:block;font-size:13px;color:var(--text2);margin-bottom:6px">{{t.iHost}}</label><input id="cfgHost" class="inp" dir="ltr" value="{{cfgHost}}" onChange="{{cfgSetHost}}" placeholder="10.0.0.10"></div><div><label for="cfgPort" style="display:block;font-size:13px;color:var(--text2);margin-bottom:6px">{{t.iPort}}</label><input id="cfgPort" class="inp" dir="ltr" value="{{cfgPort}}" onChange="{{cfgSetPort}}" inputMode="numeric"></div></div>
+<div><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text2);margin-bottom:8px"><span>{{t.regEv}}</span><span style="color:var(--text4)">{{t.selected}}: {{cfgEvCount}}</span></div>
+<div role="group" aria-label="{{t.regEv}}" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{cfgEvents}}" as="e" hint-placeholder-count="6"><button type="button" aria-pressed="{{e.onStr}}" onClick="{{e.toggle}}" style="{{e.st}}">{{e.label}}</button></sc-for></div></div>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:12px;padding:16px 24px;border-top:1px solid var(--chip);background:var(--mfoot)"><button type="button" class="btn" onClick="{{closeModal}}">{{t.cancel}}</button><button type="button" class="btn bp" onClick="{{cfgSave}}" disabled="{{cfgInvalid}}">{{cfgCta}}</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{mCert}}">
+<div role="dialog" aria-modal="true" aria-label="{{t.certT}}" style="width:540px;background:var(--card);border:1px solid var(--fieldb);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;padding:20px 0 6px;padding-inline:24px 20px"><div><div class="cal" style="font-size:20px;color:var(--text0)">{{t.certT}}</div><div style="font-size:13px;color:var(--text3);margin-top:4px">{{t.certD}}</div></div><button type="button" class="ib" aria-label="{{t.close}}" onClick="{{closeModal}}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<div style="padding:12px 24px 20px">
+<sc-for list="{{certRows}}" as="z" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line2)">
+<span style="width:40px;height:40px;border-radius:10px;background:var(--chip);color:var(--text2);display:grid;place-items:center"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v4h4"></path></svg></span>
+<div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--text)">{{z.title}}</div><div style="font-size:12.5px;margin-top:3px;color:{{z.color}};display:flex;align-items:center;gap:6px"><sc-if value="{{z.loading}}"><span style="width:12px;height:12px;border-radius:50%;border:2px solid #6F47FF;border-top-color:transparent;animation:spin .8s linear infinite"></span></sc-if>{{z.status}}</div></div>
+<button type="button" class="btn" onClick="{{z.up}}" disabled="{{z.loading}}" style="height:36px;font-size:13px;padding:0 14px"><svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"></path></svg>{{z.btn}}</button>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;justify-content:flex-end;padding:16px 24px;border-top:1px solid var(--chip);background:var(--mfoot)"><button type="button" class="btn bp" onClick="{{closeModal}}">{{t.done}}</button></div>
+</div>
+</sc-if>
+
+</div>
+</sc-if>
+
+</div>
+</div>
+<div aria-hidden="true" style="width:1500px;height:24px;background:linear-gradient(#DCDDE2,#B2B4BB);border-radius:2px 2px 22px 22px;position:relative;box-shadow:0 18px 30px rgba(51,22,84,.16)"><div style="position:absolute;top:0;left:50%;width:200px;margin-left:-100px;height:9px;background:#A6A8AF;border-radius:0 0 10px 10px"></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"lang":{"editor":"enum","options":["en","ru","he"],"default":"en"},"$preview":{"width":1280,"height":800}}'>
+const PAL=['#4DA3FF','#2ED3A0','#B5D63A','#F5C024','#F59A24','#FF6B3D','#FF3454','#D4233F','#B8338F','#7B5CFF','#E8EAF0','#8A93A6'];
+const EVENTS=['zone','zoneOff','sysFault','sysRestore','senFault','senRestore'];
+const TONES=['mass','chime','siren','homing','ping'];
+const CATALOG=[
+{vendor:'Siemens',fn:'acc',ev:6,c:'#1F6F78'},{vendor:'Milestone',fn:'vms',ev:6,c:'#2B5797'},{vendor:'Genetec',fn:'psim',ev:6,c:'#4A5262'},
+{vendor:'Geutebruck',fn:'vms',ev:4,c:'#7A6326'},{vendor:'Digifort',fn:'vms',ev:4,c:'#8E2D3D'},{vendor:'Panasonic',fn:'cam',ev:3,c:'#2C4C9C'},
+{vendor:'Axxonext',fn:'vms',ev:4,c:'#4D3A9E'},{vendor:'Avigilon',fn:'vms',ev:4,c:'#1C6782'},{vendor:'Exacq',fn:'vms',ev:4,c:'#3D6331'}];
+const LANGS=[{v:'en',l:'English',code:'EN'},{v:'ru',l:'Русский',code:'RU'},{v:'he',l:'עברית',code:'HE'}];
+const S=[
+{id:'user',ic:'user',cards:[
+ {id:'locale',rows:[{k:'language',t:'sel'},{k:'units',t:'sel',o:['metric','imperial']},{k:'dateFmt',t:'sel',o:['MM/DD/YYYY','DD/MM/YYYY','YYYY-MM-DD'],raw:1},{k:'timeFmt',t:'sel',o:['24h','12h']}]},
+ {id:'display',rows:[{k:'theme',t:'seg',o:['dark','light']},{k:'viewReload',t:'seg',o:['home','fit']},{k:'panAlarm',t:'tog'},{k:'radarAnim',t:'tog'}]},
+ {id:'notifications',kind:'notif'}]},
+{id:'alarms',ic:'alarm',cards:[{id:'severity',kind:'sev'}]},
+{id:'tracking',ic:'track',cards:[
+ {id:'parameters',rows:[{k:'minDist',t:'num',u:'m'},{k:'minDet',t:'num'},{k:'preset',t:'sel',o:['fast','balanced','accurate']}]},
+ {id:'merging',rows:[{k:'merge',t:'tog'},{k:'mergeSame',t:'tog'},{k:'maxPos',t:'num',u:'m'},{k:'maxVel',t:'num',u:'ms',s:0.5},{k:'split',t:'num',u:'m'},{k:'radarClass',t:'tog'}]}]},
+{id:'sensors',ic:'radar',cards:[
+ {id:'camera',rows:[{k:'showProj',t:'tog'},{k:'manualTo',t:'num',u:'sec'},{k:'trackTime',t:'num',u:'sec'},{k:'ptzTo',t:'num',u:'sec'},{k:'intercept',t:'num',u:'m'},{k:'multiCam',t:'tog'},{k:'ignoreExt',t:'tog'},{k:'homeAI',t:'tog'}]},
+ {id:'gps',rows:[{k:'gpsUri',t:'txt'},{k:'gpsTo',t:'num',u:'sec'},{k:'invFriendly',t:'tog'},{k:'alarmFriendly',t:'tog'},{k:'tgtTo',t:'num',u:'sec'},{k:'accFactor',t:'num',u:'x',s:0.5},{k:'cooldown',t:'num',u:'sec'},{k:'refresh',t:'num',u:'sec'}]}]},
+{id:'system',ic:'sys',cards:[
+ {id:'security',rows:[{k:'access',t:'seg',o:['HTTP','HTTPS'],raw:1},{k:'port',t:'txt'},{k:'redirect',t:'tog'},{k:'cert',t:'up'},{k:'uiLang',t:'sel',o:['en','ru','he'],lang:1}]},
+ {id:'logging',rows:[{k:'logLevel',t:'sel',o:['error','warning','info','debug']},{k:'retention',t:'num',u:'days',s:5},{k:'logAlarms',t:'tog'}]}]},
+{id:'appearance',ic:'eye',cards:[
+ {id:'targetlist',kind:'tgt'},
+ {id:'history',rows:[{k:'histOp',t:'num',s:0.05},{k:'histTo',t:'num',u:'sec',s:10},{k:'histMax',t:'num',s:10}]},
+ {id:'targetinfo',kind:'grid',rows:['iSpeed','iRange','iPos','iConf','iSev','iTime','iDur','iRcs','iDist','iId'].map(k=>({k:k,t:'tog'}))}]},
+{id:'integrations',ic:'integ',cards:[]}];
+
+const I18N={
+en:{ui:{title:'MASS Configuration',search:'Search settings',noMatch:'No settings match',online:'System online',settings:'Settings',addInteg:'Add integration',lowest:'Lowest',highest:'Highest',color:'Color',label:'Label',level:'Level',def:'Default',addLevel:'Add level',changeColor:'Change color',del:'Delete',vis:'Filtered target visibility',cls:'Class',preview:'Preview',head:'Head',tail:'Tail',visual:'Visual',sound:'Sound',playPrev:'Preview sound',host:'Host',events:'Events',refused:'Connection refused on port',retry:'Retry',notApplied:'not applied',emptyT:'No integrations yet',emptyD:'Connect a VMS or access-control platform so MASS alarms open the right camera and reach your operators.',discard:'Discard',apply:'Apply changes',undo:'Undo',addSub:'Choose the platform MASS should exchange events with.',searchPl:'Search platforms',platform:'Platform',evTypes:'Event types',noPl:'No platforms match',close:'Close',back:'Back',iName:'Integration name',iHost:'Host / IP address',iPort:'Port',regEv:'Registered events',selected:'Selected',cancel:'Cancel',certT:'HTTPS certificates',certD:'Both files are required before clients can connect over HTTPS.',done:'Done',manage:'Manage',langLabel:'Language'},
+ tx:{toLight:'Switch to light theme',toDark:'Switch to dark theme',connected:'Connected',disabled:'Disabled',error:'Error',enabled:'Enabled',evReg:'{n} registered',summary:'{n} integrations · {e} connected',summaryErr:' · {x} with errors',evSup:'{n} supported',connect:'Connect {v}',edit:'Edit {v}',defName:'{v} integration',save:'Save changes',added:'{v} added',updated:'Integration updated',removed:'Removed “{v}”',restored:'Connection restored',applied:'Settings applied',discarded:'Changes discarded',unsaved:'Unsaved changes',saved:'All changes applied',certOk:'Uploaded · valid',certUp:'Uploading…',certNone:'Not uploaded · {s}',replace:'Replace',upload:'Upload',key:'Private key',keySub:'.key or .pem file',crt:'Certificate',crtSub:'.crt file signed by your CA',certAll:'Both files installed',certSome:'{n} of 2 files installed',newLevel:'New level'},
+ sec:{user:'User (Admin)',alarms:'Alarms',tracking:'Tracking',sensors:'Sensors',system:'System',appearance:'Appearance',integrations:'Integrations'},
+ secd:{user:'Personal preferences for language, units, map behavior and how alerts reach you.',alarms:'Define how alarm severity is named, colored and ranked across the system.',tracking:'Tune how radar detections become tracked targets and when tracks are merged.',sensors:'Camera slew-to-cue behavior and GPS feeds for friendly-target tracking.',system:'Server access, certificates and diagnostic logging.',appearance:'How targets and their trails are drawn on the map.',integrations:'Connect MASS to VMS, PSIM and access-control platforms to exchange alarms and events.'},
+ ct:{locale:'Locale',display:'Display',notifications:'Notifications',severity:'Severity levels',parameters:'Parameters',merging:'Target merging',camera:'Camera',gps:'GPS',security:'Security',logging:'Logging',targetlist:'Target classes',history:'Target history',targetinfo:'Target info'},
+ cd:{locale:'Language, units and date and time formats.',display:'Interface theme and how the map behaves on load and on alarms.',notifications:'Visual and audio cues for each event type.',severity:'Ordered from lowest to highest. New alarms use the default level.',parameters:'Thresholds for confirming a new track.',merging:'Combine detections of the same object from several sensors.',camera:'PTZ behavior while following radar targets.',gps:'Positions of friendly units and patrols.',security:'How clients connect to the MASS server.',logging:'Diagnostic logs kept on the server.',targetlist:'Head marks the live position, tail draws the trail.',history:'Trail persistence and limits.',targetinfo:'Fields shown in the target tooltip.'},
+ r:{language:'Language',units:'Units',dateFmt:'Date format',timeFmt:'Time format',theme:'Interface theme',viewReload:'View on reload',panAlarm:'Pan to new alarms',radarAnim:'Radar sweep animation',minDist:'Minimum distance',minDet:'Minimum detections',preset:'Tracker preset',merge:'Enable merging',mergeSame:'Merge from same radar',maxPos:'Max position difference',maxVel:'Max velocity difference',split:'Split threshold',radarClass:'Use radar classification',showProj:'Show camera projection',manualTo:'Manual move timeout',trackTime:'Target tracking time',ptzTo:'PTZ move timeout',intercept:'Intercept accuracy',multiCam:'Multi-camera tracking',ignoreExt:'Ignore external camera movements',homeAI:'Home in on AI detections',gpsUri:'Feed address',gpsTo:'Sensor timeout',invFriendly:'Investigate friendly targets',alarmFriendly:'Alarm on friendly targets',tgtTo:'Target timeout',accFactor:'Accuracy factor',cooldown:'Target cool-down',refresh:'Measurement refresh',access:'Server access',port:'Port',redirect:'Redirect unsecured traffic',cert:'TLS certificates',uiLang:'Default UI language',logLevel:'Log level',retention:'Retention',logAlarms:'Include alarm events',histOp:'Trail opacity',histTo:'Trail timeout',histMax:'Maximum targets shown',iSpeed:'Speed',iRange:'Range',iPos:'Position',iConf:'Confidence',iSev:'Severity',iTime:'Time',iDur:'Duration',iRcs:'RCS',iDist:'Distance',iId:'ID'},
+ h:{language:'Interface language for this account',units:'Distances, speeds and ranges',dateFmt:'Used in logs, alarms and exports',theme:'Also available from the top bar',viewReload:'Return to home position or fit all sensors',panAlarm:'Center the map on a new alarm automatically',minDist:'Ignore detections closer than this to the radar',minDet:'Hits required before a track is confirmed',preset:'Trade confirmation speed for fewer false tracks',showProj:'Draw each camera field of view on the map',manualTo:'Return to auto-tracking after manual control',gpsUri:'IP or URI of the GPS server',access:'HTTPS requires both certificate files',redirect:'Send HTTP requests to HTTPS',cert:'Private key and certificate files',uiLang:'Language for new users',histOp:'Also applied to the previews above'},
+ u:{m:'m',sec:'sec',ms:'m/s',days:'days',x:'×'},
+ o:{metric:'Metric',imperial:'Imperial','24h':'24-hour · 23:10:50','12h':'12-hour · 11:10:50 PM',fast:'Fast',balanced:'Balanced',accurate:'Accurate',error:'Error',warning:'Warning',info:'Info',debug:'Debug',dark:'Dark',light:'Light',home:'Home',fit:'Fit screen'},
+ ev:{zone:'Zone alarm',zoneOff:'Zone alarm off',sysFault:'System fault',sysRestore:'System restore',senFault:'Sensor fault',senRestore:'Sensor restore'},
+ tone:{mass:'MASS Alarm',chime:'Chime',siren:'Siren',homing:'Weapon homing',ping:'Soft ping'},
+ lv:{guarded:'Guarded',elevated:'Elevated',high:'High',severe:'Severe',breached:'Breached'},
+ tg:{unknown:'Unknown',person:'Person',bike:'Bike',vehicle:'Vehicle',animal:'Animal',friend:'Friend'},
+ nf:{zone:'Zone alarm',health:'System health',ext:'External intervention'},
+ fn:{acc:'Access control & intrusion',vms:'Video management (VMS)',psim:'Unified security platform',cam:'IP cameras'},
+ nm:{gate:'Main gate access control',digi:'Digifort VMS v1.03',ctrl:'Control room VMS',east:'East perimeter VMS'}},
+ru:{ui:{title:'Конфигурация MASS',search:'Поиск настроек',noMatch:'Ничего не найдено по запросу',online:'Система в сети',settings:'Настройки',addInteg:'Добавить интеграцию',lowest:'Низший',highest:'Высший',color:'Цвет',label:'Название',level:'Уровень',def:'По умолчанию',addLevel:'Добавить уровень',changeColor:'Изменить цвет',del:'Удалить',vis:'Видимость отфильтрованных целей',cls:'Класс',preview:'Превью',head:'Голова',tail:'Хвост',visual:'Визуально',sound:'Звук',playPrev:'Прослушать',host:'Хост',events:'События',refused:'Соединение отклонено на порту',retry:'Повторить',notApplied:'не применено',emptyT:'Интеграций пока нет',emptyD:'Подключите VMS или систему контроля доступа, чтобы тревоги MASS открывали нужную камеру и доходили до операторов.',discard:'Отменить',apply:'Применить',undo:'Вернуть',addSub:'Выберите платформу для обмена событиями с MASS.',searchPl:'Поиск платформ',platform:'Платформа',evTypes:'Типы событий',noPl:'Нет платформ по запросу',close:'Закрыть',back:'Назад',iName:'Название интеграции',iHost:'Хост / IP-адрес',iPort:'Порт',regEv:'Отслеживаемые события',selected:'Выбрано',cancel:'Отмена',certT:'Сертификаты HTTPS',certD:'Для подключения по HTTPS нужны оба файла.',done:'Готово',manage:'Управлять',langLabel:'Язык'},
+ tx:{toLight:'Светлая тема',toDark:'Тёмная тема',connected:'Подключено',disabled:'Отключено',error:'Ошибка',enabled:'Включено',evReg:'{n}',summary:'Интеграций: {n} · подключено: {e}',summaryErr:' · с ошибками: {x}',evSup:'Доступно: {n}',connect:'Подключение: {v}',edit:'Изменить: {v}',defName:'Интеграция {v}',save:'Сохранить',added:'{v}: интеграция добавлена',updated:'Интеграция обновлена',removed:'Удалено: «{v}»',restored:'Соединение восстановлено',applied:'Настройки применены',discarded:'Изменения отменены',unsaved:'Есть несохранённые изменения',saved:'Все изменения применены',certOk:'Загружен · действителен',certUp:'Загрузка…',certNone:'Не загружен · {s}',replace:'Заменить',upload:'Загрузить',key:'Закрытый ключ',keySub:'файл .key или .pem',crt:'Сертификат',crtSub:'файл .crt, подписанный вашим ЦС',certAll:'Оба файла установлены',certSome:'Установлено файлов: {n} из 2',newLevel:'Новый уровень'},
+ sec:{user:'Профиль (Админ)',alarms:'Тревоги',tracking:'Трекинг',sensors:'Сенсоры',system:'Система',appearance:'Отображение',integrations:'Интеграции'},
+ secd:{user:'Личные настройки: язык, единицы, поведение карты и способы оповещения.',alarms:'Названия, цвета и порядок уровней серьёзности тревог во всей системе.',tracking:'Как обнаружения радара превращаются в треки целей и когда треки объединяются.',sensors:'Наведение камер по радару и GPS-потоки для отслеживания своих.',system:'Доступ к серверу, сертификаты и диагностические логи.',appearance:'Как цели и их следы отображаются на карте.',integrations:'Подключите MASS к VMS, PSIM и системам контроля доступа для обмена тревогами и событиями.'},
+ ct:{locale:'Локализация',display:'Интерфейс',notifications:'Оповещения',severity:'Уровни серьёзности',parameters:'Параметры',merging:'Объединение целей',camera:'Камера',gps:'GPS',security:'Безопасность',logging:'Логирование',targetlist:'Классы целей',history:'История целей',targetinfo:'Информация о цели'},
+ cd:{locale:'Язык, единицы измерения, формат даты и времени.',display:'Тема интерфейса и поведение карты при загрузке и тревоге.',notifications:'Визуальные и звуковые сигналы для каждого типа событий.',severity:'От низшего к высшему. Новые тревоги получают уровень по умолчанию.',parameters:'Пороги подтверждения нового трека.',merging:'Объединение обнаружений одного объекта с разных сенсоров.',camera:'Поведение PTZ-камер при сопровождении целей радара.',gps:'Позиции своих подразделений и патрулей.',security:'Как клиенты подключаются к серверу MASS.',logging:'Диагностические логи на сервере.',targetlist:'Голова — текущая позиция, хвост — след.',history:'Длительность следа и лимиты.',targetinfo:'Поля во всплывающей подсказке цели.'},
+ r:{language:'Язык',units:'Единицы',dateFmt:'Формат даты',timeFmt:'Формат времени',theme:'Тема интерфейса',viewReload:'Вид при загрузке',panAlarm:'Переходить к новым тревогам',radarAnim:'Анимация обзора радара',minDist:'Минимальная дистанция',minDet:'Минимум обнаружений',preset:'Профиль трекера',merge:'Включить объединение',mergeSame:'Объединять с одного радара',maxPos:'Макс. разница позиций',maxVel:'Макс. разница скоростей',split:'Порог разделения',radarClass:'Использовать классификацию радара',showProj:'Показывать проекцию камеры',manualTo:'Тайм-аут ручного управления',trackTime:'Время сопровождения цели',ptzTo:'Тайм-аут поворота PTZ',intercept:'Точность перехвата',multiCam:'Сопровождение несколькими камерами',ignoreExt:'Игнорировать внешние повороты камеры',homeAI:'Наводиться на AI-обнаружения',gpsUri:'Адрес потока',gpsTo:'Тайм-аут сенсора',invFriendly:'Проверять свои цели',alarmFriendly:'Тревога по своим целям',tgtTo:'Тайм-аут цели',accFactor:'Коэффициент точности',cooldown:'Пауза для цели',refresh:'Обновление измерений',access:'Доступ к серверу',port:'Порт',redirect:'Перенаправлять незащищённый трафик',cert:'Сертификаты TLS',uiLang:'Язык по умолчанию',logLevel:'Уровень логов',retention:'Хранение',logAlarms:'Записывать тревоги',histOp:'Прозрачность следа',histTo:'Время жизни следа',histMax:'Макс. число целей',iSpeed:'Скорость',iRange:'Дальность',iPos:'Позиция',iConf:'Достоверность',iSev:'Серьёзность',iTime:'Время',iDur:'Длительность',iRcs:'ЭПР',iDist:'Расстояние',iId:'ID'},
+ h:{language:'Язык интерфейса для этой учётной записи',units:'Расстояния, скорости и дальности',dateFmt:'В логах, тревогах и экспорте',theme:'Также доступна в верхней панели',viewReload:'Вернуться к домашней позиции или показать все сенсоры',panAlarm:'Автоматически центрировать карту на новой тревоге',minDist:'Игнорировать обнаружения ближе этого расстояния',minDet:'Сколько обнаружений нужно для подтверждения трека',preset:'Баланс скорости подтверждения и числа ложных треков',showProj:'Показывать поле зрения каждой камеры на карте',manualTo:'Возврат к автосопровождению после ручного управления',gpsUri:'IP или URI GPS-сервера',access:'Для HTTPS нужны оба файла сертификатов',redirect:'Перенаправлять HTTP-запросы на HTTPS',cert:'Файлы закрытого ключа и сертификата',uiLang:'Язык для новых пользователей',histOp:'Применяется и к превью выше'},
+ u:{m:'м',sec:'с',ms:'м/с',days:'дн.',x:'×'},
+ o:{metric:'Метрические',imperial:'Имперские','24h':'24 ч · 23:10:50','12h':'12 ч · 11:10:50 PM',fast:'Быстрый',balanced:'Сбалансированный',accurate:'Точный',error:'Ошибки',warning:'Предупреждения',info:'Информация',debug:'Отладка',dark:'Тёмная',light:'Светлая',home:'Домой',fit:'Вписать'},
+ ev:{zone:'Тревога зоны',zoneOff:'Сброс тревоги зоны',sysFault:'Сбой системы',sysRestore:'Система восстановлена',senFault:'Сбой сенсора',senRestore:'Сенсор восстановлен'},
+ tone:{mass:'MASS Alarm',chime:'Колокольчик',siren:'Сирена',homing:'Наведение оружия',ping:'Мягкий сигнал'},
+ lv:{guarded:'Наблюдение',elevated:'Повышенный',high:'Высокий',severe:'Серьёзный',breached:'Прорыв'},
+ tg:{unknown:'Неизвестно',person:'Человек',bike:'Велосипед',vehicle:'Транспорт',animal:'Животное',friend:'Свой'},
+ nf:{zone:'Тревога зоны',health:'Состояние системы',ext:'Внешнее вмешательство'},
+ fn:{acc:'Контроль доступа и охрана',vms:'Видеоменеджмент (VMS)',psim:'Единая платформа безопасности',cam:'IP-камеры'},
+ nm:{gate:'Контроль доступа главных ворот',digi:'Digifort VMS v1.03',ctrl:'VMS диспетчерской',east:'VMS восточного периметра'}},
+he:{ui:{title:'הגדרות MASS',search:'חיפוש הגדרות',noMatch:'לא נמצאו הגדרות עבור',online:'המערכת מחוברת',settings:'הגדרות',addInteg:'הוספת אינטגרציה',lowest:'הנמוכה ביותר',highest:'הגבוהה ביותר',color:'צבע',label:'שם',level:'רמה',def:'ברירת מחדל',addLevel:'הוספת רמה',changeColor:'שינוי צבע',del:'מחיקה',vis:'נראות מטרות מסוננות',cls:'סוג',preview:'תצוגה מקדימה',head:'ראש',tail:'זנב',visual:'חזותי',sound:'צליל',playPrev:'השמעה',host:'כתובת',events:'אירועים',refused:'החיבור נדחה בפורט',retry:'נסה שוב',notApplied:'לא הוחל',emptyT:'אין עדיין אינטגרציות',emptyD:'חברו מערכת VMS או בקרת כניסה כדי שהתראות MASS יפתחו את המצלמה הנכונה ויגיעו למפעילים.',discard:'ביטול שינויים',apply:'החלת שינויים',undo:'ביטול',addSub:'בחרו את הפלטפורמה ש-MASS תחליף איתה אירועים.',searchPl:'חיפוש פלטפורמות',platform:'פלטפורמה',evTypes:'סוגי אירועים',noPl:'לא נמצאו פלטפורמות עבור',close:'סגירה',back:'חזרה',iName:'שם האינטגרציה',iHost:'כתובת / IP',iPort:'פורט',regEv:'אירועים רשומים',selected:'נבחרו',cancel:'ביטול',certT:'אישורי HTTPS',certD:'שני הקבצים נדרשים לפני שלקוחות יוכלו להתחבר ב-HTTPS.',done:'סיום',manage:'ניהול',langLabel:'שפה'},
+ tx:{toLight:'מעבר לערכת נושא בהירה',toDark:'מעבר לערכת נושא כהה',connected:'מחובר',disabled:'מושבת',error:'שגיאה',enabled:'פעיל',evReg:'{n}',summary:'אינטגרציות: {n} · מחוברות: {e}',summaryErr:' · עם שגיאות: {x}',evSup:'נתמכים: {n}',connect:'חיבור {v}',edit:'עריכת {v}',defName:'אינטגרציית {v}',save:'שמירת שינויים',added:'{v} נוספה',updated:'האינטגרציה עודכנה',removed:'הוסר: "{v}"',restored:'החיבור שוחזר',applied:'ההגדרות הוחלו',discarded:'השינויים בוטלו',unsaved:'יש שינויים שלא הוחלו',saved:'כל השינויים הוחלו',certOk:'הועלה · תקף',certUp:'מעלה…',certNone:'לא הועלה · {s}',replace:'החלפה',upload:'העלאה',key:'מפתח פרטי',keySub:'קובץ ‎.key או ‎.pem',crt:'אישור',crtSub:'קובץ ‎.crt חתום על ידי ה-CA שלכם',certAll:'שני הקבצים הותקנו',certSome:'הותקנו {n} מתוך 2 קבצים',newLevel:'רמה חדשה'},
+ sec:{user:'משתמש (מנהל)',alarms:'התראות',tracking:'מעקב',sensors:'חיישנים',system:'מערכת',appearance:'תצוגה',integrations:'אינטגרציות'},
+ secd:{user:'העדפות אישיות: שפה, יחידות, התנהגות המפה ואופן קבלת ההתראות.',alarms:'הגדרת השמות, הצבעים והדירוג של רמות החומרה בכל המערכת.',tracking:'כיצד גילויי מכ"ם הופכים למטרות במעקב ומתי מסלולים מתמזגים.',sensors:'הכוונת מצלמות לפי מכ"ם ומקורות GPS למעקב אחר כוחות ידידותיים.',system:'גישה לשרת, אישורים ויומני אבחון.',appearance:'כיצד מטרות והשובלים שלהן מוצגים במפה.',integrations:'חיבור MASS למערכות VMS, PSIM ובקרת כניסה להחלפת התראות ואירועים.'},
+ ct:{locale:'אזור ושפה',display:'ממשק',notifications:'הודעות',severity:'רמות חומרה',parameters:'פרמטרים',merging:'מיזוג מטרות',camera:'מצלמה',gps:'GPS',security:'אבטחה',logging:'רישום',targetlist:'סוגי מטרות',history:'היסטוריית מטרות',targetinfo:'מידע על מטרה'},
+ cd:{locale:'שפה, יחידות ופורמט תאריך ושעה.',display:'ערכת נושא והתנהגות המפה בטעינה ובהתראה.',notifications:'סימנים חזותיים וקוליים לכל סוג אירוע.',severity:'מסודרות מהנמוכה לגבוהה. התראות חדשות מקבלות את רמת ברירת המחדל.',parameters:'ספים לאישור מסלול חדש.',merging:'איחוד גילויים של אותו אובייקט מכמה חיישנים.',camera:'התנהגות מצלמות PTZ במעקב אחר מטרות מכ"ם.',gps:'מיקומי כוחות ידידותיים וסיורים.',security:'כיצד לקוחות מתחברים לשרת MASS.',logging:'יומני אבחון הנשמרים בשרת.',targetlist:'הראש מסמן את המיקום הנוכחי, הזנב משרטט את השובל.',history:'משך השובל ומגבלות.',targetinfo:'השדות שמוצגים בחלונית המטרה.'},
+ r:{language:'שפה',units:'יחידות',dateFmt:'פורמט תאריך',timeFmt:'פורמט שעה',theme:'ערכת נושא',viewReload:'תצוגה בטעינה',panAlarm:'מעבר להתראות חדשות',radarAnim:'הנפשת סריקת מכ"ם',minDist:'מרחק מינימלי',minDet:'מינימום גילויים',preset:'פרופיל מעקב',merge:'הפעלת מיזוג',mergeSame:'מיזוג מאותו מכ"ם',maxPos:'הפרש מיקום מרבי',maxVel:'הפרש מהירות מרבי',split:'סף פיצול',radarClass:'שימוש בסיווג המכ"ם',showProj:'הצגת היטל המצלמה',manualTo:'זמן קצוב לשליטה ידנית',trackTime:'זמן מעקב אחר מטרה',ptzTo:'זמן קצוב לתנועת PTZ',intercept:'דיוק יירוט',multiCam:'מעקב רב-מצלמות',ignoreExt:'התעלמות מתנועות מצלמה חיצוניות',homeAI:'התבייתות על גילויי AI',gpsUri:'כתובת המקור',gpsTo:'זמן קצוב לחיישן',invFriendly:'בדיקת מטרות ידידותיות',alarmFriendly:'התראה על מטרות ידידותיות',tgtTo:'זמן קצוב למטרה',accFactor:'מקדם דיוק',cooldown:'זמן צינון למטרה',refresh:'רענון מדידות',access:'גישה לשרת',port:'פורט',redirect:'הפניית תעבורה לא מאובטחת',cert:'אישורי TLS',uiLang:'שפת ממשק ברירת מחדל',logLevel:'רמת רישום',retention:'שמירה',logAlarms:'כולל אירועי התראה',histOp:'שקיפות השובל',histTo:'משך השובל',histMax:'מספר מטרות מרבי',iSpeed:'מהירות',iRange:'טווח',iPos:'מיקום',iConf:'ודאות',iSev:'חומרה',iTime:'זמן',iDur:'משך',iRcs:'RCS',iDist:'מרחק',iId:'מזהה'},
+ h:{language:'שפת הממשק בחשבון זה',units:'מרחקים, מהירויות וטווחים',dateFmt:'ביומנים, בהתראות ובייצוא',theme:'זמינה גם בסרגל העליון',viewReload:'חזרה למיקום הבית או הצגת כל החיישנים',panAlarm:'מרכוז המפה אוטומטית על התראה חדשה',minDist:'התעלמות מגילויים קרובים יותר למכ"ם',minDet:'מספר הגילויים הנדרש לאישור מסלול',preset:'איזון בין מהירות אישור למסלולי שווא',showProj:'הצגת שדה הראייה של כל מצלמה במפה',manualTo:'חזרה למעקב אוטומטי אחרי שליטה ידנית',gpsUri:'כתובת IP או URI של שרת ה-GPS',access:'HTTPS דורש את שני קובצי האישור',redirect:'הפניית בקשות HTTP ל-HTTPS',cert:'קובצי המפתח הפרטי והאישור',uiLang:'שפה למשתמשים חדשים',histOp:'חל גם על התצוגות המקדימות למעלה'},
+ u:{m:'מ׳',sec:'שנ׳',ms:'מ׳/ש',days:'ימים',x:'×'},
+ o:{metric:'מטרי',imperial:'אימפריאלי','24h':'24 שעות · 23:10:50','12h':'12 שעות · 11:10:50 PM',fast:'מהיר',balanced:'מאוזן',accurate:'מדויק',error:'שגיאה',warning:'אזהרה',info:'מידע',debug:'ניפוי באגים',dark:'כהה',light:'בהירה',home:'בית',fit:'התאמה למסך'},
+ ev:{zone:'התראת אזור',zoneOff:'ביטול התראת אזור',sysFault:'תקלת מערכת',sysRestore:'שחזור מערכת',senFault:'תקלת חיישן',senRestore:'שחזור חיישן'},
+ tone:{mass:'MASS Alarm',chime:'צלצול',siren:'צופר',homing:'נעילת נשק',ping:'צליל עדין'},
+ lv:{guarded:'משמר',elevated:'מוגבר',high:'גבוה',severe:'חמור',breached:'פריצה'},
+ tg:{unknown:'לא ידוע',person:'אדם',bike:'אופניים',vehicle:'רכב',animal:'בעל חיים',friend:'ידידותי'},
+ nf:{zone:'התראת אזור',health:'תקינות המערכת',ext:'התערבות חיצונית'},
+ fn:{acc:'בקרת כניסה ופריצה',vms:'ניהול וידאו (VMS)',psim:'פלטפורמת אבטחה מאוחדת',cam:'מצלמות IP'},
+ nm:{gate:'בקרת כניסה שער ראשי',digi:'Digifort VMS v1.03',ctrl:'VMS חדר בקרה',east:'VMS היקף מזרחי'}}};
+
+function clone(x){return JSON.parse(JSON.stringify(x));}
+function fmt(s,o){return String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]);}
+function defaults(){return {
+ vals:{units:'metric',dateFmt:'MM/DD/YYYY',timeFmt:'24h',viewReload:'home',panAlarm:false,radarAnim:true,
+  minDist:7,minDet:5,preset:'fast',merge:true,mergeSame:true,maxPos:7,maxVel:2,split:7,radarClass:true,
+  showProj:true,manualTo:7,trackTime:10,ptzTo:5,intercept:7,multiCam:true,ignoreExt:true,homeAI:true,
+  gpsUri:'192.168.1.143',gpsTo:20,invFriendly:true,alarmFriendly:false,tgtTo:20,accFactor:2,cooldown:10,refresh:2,
+  access:'HTTP',port:'3000',redirect:true,uiLang:'en',logLevel:'warning',retention:30,logAlarms:true,
+  histOp:0.35,histTo:300,histMax:300,
+  iSpeed:true,iRange:true,iPos:true,iConf:true,iSev:true,iTime:true,iDur:true,iRcs:true,iDist:true,iId:true},
+ levels:[{key:'guarded',c:'#4DA3FF'},{key:'elevated',c:'#B5D63A'},{key:'high',c:'#F59A24'},{key:'severe',c:'#FF3454'},{key:'breached',c:'#B8338F'}],
+ defLevel:0,vis:100,
+ targets:[{key:'unknown',head:'#E8EAF0',tail:'#4DA3FF'},{key:'person',head:'#FF3454',tail:'#B8338F'},{key:'bike',head:'#8A93A6',tail:'#8A93A6'},{key:'vehicle',head:'#2ED3A0',tail:'#B5D63A'},{key:'animal',head:'#F5C024',tail:'#F59A24'},{key:'friend',head:'#7B5CFF',tail:'#E8EAF0'}],
+ notif:[{key:'zone',visual:true,sound:true,tone:'mass'},{key:'health',visual:true,sound:false,tone:'chime'},{key:'ext',visual:false,sound:true,tone:'homing'}],
+ integ:[
+  {id:1,vendor:'Siemens',nk:'gate',host:'10.0.4.21',port:'7788',status:'enabled',events:['zone','zoneOff','sysFault']},
+  {id:2,vendor:'Digifort',nk:'digi',host:'10.0.4.30',port:'8601',status:'disabled',events:['zone','senFault']},
+  {id:3,vendor:'Milestone',nk:'ctrl',host:'10.0.2.10',port:'22331',status:'enabled',events:['zone','zoneOff','senFault','senRestore']},
+  {id:4,vendor:'Milestone',nk:'east',host:'10.0.6.12',port:'22331',status:'error',events:['zone','sysFault']}],
+ cert:{key:'none',crt:'done'}};}
+const KEYS=['vals','levels','defLevel','vis','targets','notif','integ','cert'];
+
+class Component extends DCLogic {
+ constructor(props){
+  super(props);
+  const d=defaults();
+  this.base=clone(d);
+  const lg=['en','ru','he'].indexOf(props.lang)>=0?props.lang:'en';
+  this.state=Object.assign({theme:props.theme==='light'?'light':'dark',lang:lg,sec:'integrations',sub:null,modal:null,picker:null,q:'',search:'',toast:null,dirty:0,cfg:null,playing:null},d);
+ }
+ get L(){return I18N[this.state.lang];}
+ set(p){this.setState(Object.assign({},p,{dirty:this.state.dirty+1}));}
+ setVal(k,v){this.set({vals:Object.assign({},this.state.vals,{[k]:v})});}
+ toast(text,undo){clearTimeout(this.tt);this.setState({toast:{text:text,undo:undo||null}});this.tt=setTimeout(()=>this.setState({toast:null}),3800);}
+ track(on){return 'width:40px;height:24px;flex:none;border-radius:12px;border:0;padding:0;position:relative;cursor:pointer;transition:background .15s;background:'+(on?'#6F47FF':'var(--off)');}
+ knob(on){return 'position:absolute;top:3px;inset-inline-start:'+(on?19:3)+'px;width:18px;height:18px;border-radius:50%;background:#fff;transition:inset-inline-start .15s;box-shadow:0 1px 3px rgba(0,0,0,.4)';}
+ segSt(on){return 'flex:1;height:28px;border:0;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;background:'+(on?'var(--seg)':'transparent')+';color:'+(on?'var(--text0)':'var(--text3)');}
+ sw(c,size){return 'width:'+size+'px;height:'+size+'px;border-radius:8px;border:2px solid var(--field);box-shadow:0 0 0 1px var(--swring);cursor:pointer;padding:0;background:'+c;}
+ pal(cur,fn){return PAL.map(c=>({c:c,pick:()=>fn(c),st:'width:24px;height:24px;border-radius:6px;cursor:pointer;padding:0;border:2px solid '+(c===cur?'var(--text0)':'transparent')+';background:'+c}));}
+ lvName(l){return l.name!=null?l.name:this.L.lv[l.key];}
+ igName(g){return g.name!=null?g.name:this.L.nm[g.nk];}
+ goto(sec,card){
+  this.setState({sec:sec,sub:card,search:'',picker:null});
+  setTimeout(()=>{const sc=document.getElementById('scroller');const el=card?document.getElementById('c-'+card):null;if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else if(sc)sc.scrollTop=0;},40);
+ }
+ mkRow(d){
+  const L=this.L,st=this.state;
+  const v=d.k==='theme'?st.theme:d.k==='language'?st.lang:st.vals[d.k];
+  const r={k:d.k,label:L.r[d.k],hint:L.h[d.k]||L.r[d.k],unit:d.u?L.u[d.u]:'',val:String(v),isToggle:d.t==='tog',isNum:d.t==='num',isText:d.t==='txt',isSel:d.t==='sel',isSeg:d.t==='seg',isUpload:d.t==='up'};
+  if(r.isToggle){r.onStr=v?'true':'false';r.track=this.track(v);r.knob=this.knob(v);r.toggle=()=>this.setVal(d.k,!this.state.vals[d.k]);}
+  if(r.isNum){const s=d.s||1;const f=x=>Math.round(x*100)/100;
+   r.inc=()=>this.setVal(d.k,f((parseFloat(this.state.vals[d.k])||0)+s));
+   r.dec=()=>this.setVal(d.k,f(Math.max(0,(parseFloat(this.state.vals[d.k])||0)-s)));}
+  if(r.isNum||r.isText||r.isSel)r.onInput=d.k==='language'?(e=>this.setState({lang:e.target.value})):(e=>this.setVal(d.k,e.target.value));
+  if(r.isSel)r.opts=d.k==='language'||d.lang?LANGS.map(x=>({v:x.v,l:x.l})):d.o.map(x=>({v:x,l:d.raw?x:L.o[x]}));
+  if(r.isSeg){const a=d.o[0],b=d.o[1];r.a=d.raw?a:L.o[a];r.b=d.raw?b:L.o[b];r.aOn=String(v===a);r.bOn=String(v===b);r.aStyle=this.segSt(v===a);r.bStyle=this.segSt(v===b);
+   if(d.k==='theme'){r.pickA=()=>this.setState({theme:'dark'});r.pickB=()=>this.setState({theme:'light'});}
+   else{r.pickA=()=>this.setVal(d.k,a);r.pickB=()=>this.setVal(d.k,b);}}
+  if(r.isUpload){const c=st.cert;const n=(c.key==='done'?1:0)+(c.crt==='done'?1:0);r.certText=n===2?L.tx.certAll:fmt(L.tx.certSome,{n:n});r.certColor=n===2?'var(--ok-t)':'var(--warn-t)';r.upload=()=>this.setState({modal:'cert'});}
+  return r;
+ }
+ renderVals(){
+  const st=this.state,L=this.L,T=L.tx,rtl=st.lang==='he';
+  const sec=S.find(s=>s.id===st.sec);
+  const errCount=st.integ.filter(g=>g.status==='error').length;
+  const nav=S.map(s=>{const act=s.id===st.sec;const o={label:L.sec[s.id],cur:act?'page':'false',hasSubs:s.cards.length>0,showSubs:act&&s.cards.length>0,badge:s.id==='integrations'&&errCount?String(errCount):'',
+   style:act?'background:rgba(111,71,255,.14);color:var(--acc-t)':'',icStyle:'display:grid;color:'+(act?'var(--acc-i)':'var(--text4)'),
+   chev:'color:var(--icon);transition:transform .15s;transform:rotate('+(act?180:0)+'deg)',go:()=>this.goto(s.id,null)};
+   o['i_'+s.ic]=true;
+   o.subs=s.cards.map(c=>{const on=st.sub===c.id;return {label:L.ct[c.id],go:()=>this.goto(s.id,c.id),style:on?'color:var(--text0);background:var(--hover);box-shadow:inset '+(rtl?-2:2)+'px 0 0 var(--acc)':''};});
+   return o;});
+  const self=this;
+  const cards=sec.cards.map(c=>{
+   const o={id:'c-'+c.id,title:L.ct[c.id],desc:L.cd[c.id],isRows:!c.kind,isGrid:c.kind==='grid',isSev:c.kind==='sev',isTgt:c.kind==='tgt',isNotif:c.kind==='notif'};
+   if(c.rows)o.rows=c.rows.map(r=>self.mkRow(r));
+   if(o.isSev){
+    const setL=(i,p)=>{const ls=self.state.levels.map((x,j)=>j===i?Object.assign({},x,p):x);self.set({levels:ls,picker:p.c?null:self.state.picker});};
+    o.levels=st.levels.map((lv,i)=>{const isDef=st.defLevel===i;const key='sev'+i;const nm=self.lvName(lv);return {n:i+1,name:nm,
+     sw:self.sw(lv.c,28),bar:'flex:1;height:8px;border-radius:4px;background:'+lv.c,picking:st.picker===key,pickStr:String(st.picker===key),
+     openPick:()=>self.setState({picker:self.state.picker===key?null:key}),pal:self.pal(lv.c,c2=>setL(i,{c:c2})),
+     rename:e=>setL(i,{name:e.target.value}),defStr:String(isDef),defColor:isDef?'var(--text)':'var(--text4)',
+     radio:'width:16px;height:16px;flex:none;border-radius:50%;box-sizing:border-box;border:'+(isDef?'5px solid var(--acc)':'2px solid var(--chk)'),
+     makeDef:()=>self.set({defLevel:i}),
+     del:()=>{if(self.state.levels.length<=1)return;const ls=self.state.levels.filter((x,j)=>j!==i);let dl=self.state.defLevel;if(dl===i)dl=0;else if(dl>i)dl--;self.set({levels:ls,defLevel:dl,picker:null});self.toast(fmt(T.removed,{v:nm}));}};});
+    o.addLevel=()=>{const ls=self.state.levels.concat([{key:null,name:self.L.tx.newLevel,c:PAL[(self.state.levels.length*3)%PAL.length]}]);self.set({levels:ls});};
+   }
+   if(o.isTgt){
+    o.vis=String(st.vis);o.onVis=e=>self.set({vis:parseInt(e.target.value,10)});
+    const op=String(Math.min(1,Math.max(0.1,parseFloat(st.vals.histOp)||0.35)));
+    const setT=(i,p)=>{const ts=self.state.targets.map((x,j)=>j===i?Object.assign({},x,p):x);self.set({targets:ts,picker:null});};
+    o.targets=st.targets.map((tg,i)=>{const kh='th'+i,kt='tt'+i;return {name:L.tg[tg.key],head:tg.head,tail:tg.tail,op:op,
+     headSw:self.sw(tg.head,26),tailSw:self.sw(tg.tail,26),pickHead:st.picker===kh,pickTail:st.picker===kt,
+     openHead:()=>self.setState({picker:self.state.picker===kh?null:kh}),openTail:()=>self.setState({picker:self.state.picker===kt?null:kt}),
+     palH:self.pal(tg.head,c2=>setT(i,{head:c2})),palT:self.pal(tg.tail,c2=>setT(i,{tail:c2}))};});
+   }
+   if(o.isNotif){
+    const setN=(i,p)=>{const ns=self.state.notif.map((x,j)=>j===i?Object.assign({},x,p):x);self.set({notif:ns});};
+    const box=on=>'width:18px;height:18px;flex:none;border-radius:5px;display:grid;place-items:center;color:#fff;box-sizing:border-box;'+(on?'background:#6F47FF;border:0':'border:2px solid var(--chk)');
+    o.notif=st.notif.map((q,i)=>{const pl=st.playing===i;return {name:L.nf[q.key],visual:q.visual,sound:q.sound,tone:q.tone,
+     visStr:String(q.visual),sndStr:String(q.sound),visBox:box(q.visual),sndBox:box(q.sound),visColor:q.visual?'var(--text)':'var(--text4)',sndColor:q.sound?'var(--text)':'var(--text4)',
+     togVis:()=>setN(i,{visual:!q.visual}),togSnd:()=>setN(i,{sound:!q.sound}),setTone:e=>setN(i,{tone:e.target.value}),
+     noSound:!q.sound,selOp:q.sound?'1':'.4',playing:pl,notPlaying:!pl,playStyle:pl?'color:var(--acc-l);background:rgba(111,71,255,.16)':'',
+     play:()=>{clearTimeout(self.pt);if(self.state.playing===i){self.setState({playing:null});return;}self.setState({playing:i});self.pt=setTimeout(()=>self.setState({playing:null}),2000);}};});
+   }
+   return o;});
+
+  const statusMap={enabled:[T.connected,'var(--ok-t)','rgba(46,211,160,.12)','#2ED3A0'],disabled:[T.disabled,'var(--text2)','var(--chip)','var(--icon)'],error:[T.error,'var(--err-t)','rgba(255,52,84,.12)','#FF3454']};
+  const integ=st.integ.map(g=>{const cat=CATALOG.find(v=>v.vendor===g.vendor)||CATALOG[0];const sm=statusMap[g.status];const on=g.status==='enabled';const nm=this.igName(g);
+   const b=this.base.integ.find(x=>x.id===g.id);
+   return {name:nm,vendor:g.vendor,fn:L.fn[cat.fn],host:g.host||'—',port:g.port,evCount:fmt(T.evReg,{n:g.events.length}),tile:cat.c,ini:g.vendor.slice(0,2),
+    statusText:sm[0],chip:'flex:none;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:600;color:'+sm[1]+';background:'+sm[2],
+    dot:'width:6px;height:6px;border-radius:50%;background:'+sm[3],isErr:g.status==='error',editLabel:fmt(T.edit,{v:nm}),
+    onStr:String(on),track:this.track(on),knob:this.knob(on),enLabel:on?T.enabled:T.disabled,pending:!b||b.status!==g.status,
+    toggle:()=>{const ns=on?'disabled':'enabled';this.set({integ:this.state.integ.map(x=>x.id===g.id?Object.assign({},x,{status:ns}):x)});},
+    retry:()=>{this.set({integ:this.state.integ.map(x=>x.id===g.id?Object.assign({},x,{status:'enabled'}):x)});this.toast(this.L.tx.restored);},
+    edit:()=>this.setState({modal:'cfg',cfg:{id:g.id,vendor:g.vendor,name:nm,host:g.host,port:g.port,events:g.events.slice()}}),
+    del:()=>{const idx=this.state.integ.findIndex(x=>x.id===g.id);this.set({integ:this.state.integ.filter(x=>x.id!==g.id)});
+     this.toast(fmt(this.L.tx.removed,{v:nm}),()=>{const arr=this.state.integ.slice();arr.splice(idx,0,g);this.set({integ:arr});this.setState({toast:null});});}};});
+  const en=st.integ.filter(g=>g.status==='enabled').length;
+
+  const ql=st.q.trim().toLowerCase();
+  const catalog=CATALOG.filter(v=>!ql||v.vendor.toLowerCase().includes(ql)||L.fn[v.fn].toLowerCase().includes(ql)).map(v=>({vendor:v.vendor,fn:L.fn[v.fn],ev:fmt(T.evSup,{n:v.ev}),c:v.c,ini:v.vendor.slice(0,2),
+   pick:()=>this.setState({modal:'cfg',cfg:{id:null,vendor:v.vendor,name:fmt(this.L.tx.defName,{v:v.vendor}),host:'',port:'7788',events:EVENTS.slice(0,2)}})}));
+
+  const cfg=st.cfg;let cfgV={};
+  if(cfg){const cat=CATALOG.find(v=>v.vendor===cfg.vendor)||CATALOG[0];
+   const setC=k=>e=>this.setState({cfg:Object.assign({},this.state.cfg,{[k]:e.target.value})});
+   cfgV={cfgIsNew:cfg.id===null,cfgTile:cat.c,cfgIni:cfg.vendor.slice(0,2),cfgTitle:fmt(cfg.id===null?T.connect:T.edit,{v:cfg.vendor}),cfgFn:L.fn[cat.fn],
+    cfgName:cfg.name,cfgHost:cfg.host,cfgPort:cfg.port,cfgSetName:setC('name'),cfgSetHost:setC('host'),cfgSetPort:setC('port'),
+    cfgEvCount:String(cfg.events.length),cfgCta:cfg.id===null?L.ui.addInteg:T.save,cfgInvalid:!cfg.name.trim()||!cfg.port.trim(),
+    cfgEvents:EVENTS.map(e=>{const on=cfg.events.indexOf(e)>=0;return {label:L.ev[e],onStr:String(on),
+     st:'height:34px;padding:0 14px;border-radius:17px;font-size:13px;cursor:pointer;border:1px solid '+(on?'var(--acc)':'var(--btnb)')+';background:'+(on?'rgba(111,71,255,.18)':'transparent')+';color:'+(on?'var(--acc-t)':'var(--text2)'),
+     toggle:()=>{const c2=this.state.cfg;const evs=on?c2.events.filter(x=>x!==e):c2.events.concat([e]);this.setState({cfg:Object.assign({},c2,{events:evs})});}};}),
+    cfgSave:()=>{const c2=this.state.cfg;let arr;
+     if(c2.id===null){arr=this.state.integ.concat([{id:Date.now(),vendor:c2.vendor,name:c2.name,host:c2.host,port:c2.port,status:'enabled',events:c2.events}]);}
+     else{arr=this.state.integ.map(x=>x.id===c2.id?Object.assign({},x,{name:c2.name,host:c2.host,port:c2.port,events:c2.events}):x);}
+     this.set({integ:arr,modal:null,cfg:null,q:''});this.toast(c2.id===null?fmt(this.L.tx.added,{v:c2.vendor}):this.L.tx.updated);}};}
+
+  const certRows=[{k:'key',title:T.key,sub:T.keySub},{k:'crt',title:T.crt,sub:T.crtSub}].map(d=>{const s=st.cert[d.k];return {title:d.title,loading:s==='loading',
+   status:s==='done'?T.certOk:s==='loading'?T.certUp:fmt(T.certNone,{s:d.sub}),color:s==='done'?'var(--ok-t)':s==='loading'?'var(--acc-l)':'var(--text4)',
+   btn:s==='done'?T.replace:T.upload,up:()=>{this.setState({cert:Object.assign({},this.state.cert,{[d.k]:'loading'})});setTimeout(()=>{this.set({cert:Object.assign({},this.state.cert,{[d.k]:'done'})});},1300);}};});
+
+  const sq=st.search.trim().toLowerCase();let results=[];
+  if(sq.length>=2){S.forEach(s=>s.cards.forEach(c=>{
+   const ctl=L.ct[c.id];
+   if(ctl.toLowerCase().includes(sq))results.push({label:ctl,path:L.sec[s.id],go:()=>this.goto(s.id,c.id)});
+   (c.rows||[]).forEach(r=>{const rl=L.r[r.k];if(rl.toLowerCase().includes(sq))results.push({label:rl,path:L.sec[s.id]+' › '+ctl,go:()=>this.goto(s.id,c.id)});});}));
+   results=results.slice(0,6);}
+
+  const langs=LANGS.map(x=>{const on=st.lang===x.v;return {code:x.code,name:x.l,on:String(on),pick:()=>this.setState({lang:x.v,picker:null}),
+   st:'height:28px;min-width:34px;padding:0 8px;border:0;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;background:'+(on?'var(--seg)':'transparent')+';color:'+(on?'var(--text0)':'var(--text3)')};});
+
+  const dirty=st.dirty>0,lt=st.theme==='light';
+  return Object.assign({
+   t:L.ui,dir:rtl?'rtl':'ltr',langCode:st.lang,rootClass:(lt?'lt ':'')+(st.lang!=='en'?'nl':''),langs:langs,
+   isDark:!lt,isLight:lt,themeLabel:lt?T.toDark:T.toLight,toggleTheme:()=>this.setState({theme:this.state.theme==='light'?'dark':'light'}),
+   nav:nav,cards:cards,secLabel:L.sec[sec.id],secDesc:L.secd[sec.id],isInteg:sec.id==='integrations',notInteg:sec.id!=='integrations',
+   integ:integ,hasInteg:integ.length>0,noInteg:integ.length===0,
+   integSummary:fmt(T.summary,{n:integ.length,e:en})+(errCount?fmt(T.summaryErr,{x:errCount}):''),
+   tones:TONES.map(x=>({v:x,l:L.tone[x]})),catalog:catalog,noCatalog:catalog.length===0,q:st.q,onQ:e=>this.setState({q:e.target.value}),
+   openAdd:()=>this.setState({modal:'add',cfg:null}),closeModal:()=>this.setState({modal:null,cfg:null,q:''}),
+   modalOpen:!!st.modal,mAdd:st.modal==='add',mCfg:st.modal==='cfg'&&!!cfg,mCert:st.modal==='cert',certRows:certRows,
+   search:st.search,onSearch:e=>this.setState({search:e.target.value}),results:results,showResults:sq.length>=2,noResults:sq.length>=2&&results.length===0,
+   clean:!dirty,dirtyText:dirty?T.unsaved:T.saved,dirtyColor:dirty?'var(--warn-t)':'var(--text4)',dirtyDot:dirty?'#F5A524':'#2ED3A0',
+   cancel:()=>{const b=clone(this.base);this.setState(Object.assign(b,{dirty:0,picker:null}));this.toast(this.L.tx.discarded);},
+   apply:()=>{const snap={};KEYS.forEach(k=>snap[k]=clone(this.state[k]));this.base=snap;this.setState({dirty:0,picker:null});this.toast(this.L.tx.applied);},
+   toastOn:!!st.toast,toastText:st.toast?st.toast.text:'',toastUndo:!!(st.toast&&st.toast.undo),undo:()=>{if(this.state.toast&&this.state.toast.undo)this.state.toast.undo();}
+  },cfgV);
+ }
+}
+</script>
+
+<!-- Splash screen: shown first, "Enter dashboard" reveals the configuration app -->
+<style>
+#splash{position:fixed;inset:0;z-index:9999;background:#060B1C url("magos-splash.jpg") center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:17vh;font-family:'Host Grotesk','Rubik',system-ui,sans-serif;transition:opacity .6s ease,visibility .6s;animation:spIn 1.2s ease both}
+#splash.out{opacity:0;visibility:hidden}
+#splash p{margin:0 0 22px;color:#B9C3DA;font-size:15px;letter-spacing:.02em;animation:spUp .8s .5s ease both}
+#splash button{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 26px;border:0;border-radius:999px;background:#D4233F;color:#fff;font:600 15px 'Host Grotesk','Rubik',system-ui,sans-serif;cursor:pointer;box-shadow:0 12px 30px -10px rgba(212,35,63,.7);transition:transform .2s,background .2s;animation:spUp .8s .7s ease both}
+#splash button:hover{background:#E0304B;transform:translateY(-1px)}
+#splash button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes spIn{from{opacity:0;transform:scale(1.04)}}
+@keyframes spUp{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){#splash,#splash p,#splash button{animation:none}}
+</style>
+<div id="splash"><p>MASS Configuration</p><button type="button" id="enter">Enter dashboard <span aria-hidden="true">&rarr;</span></button></div>
+<script>document.getElementById('enter').addEventListener('click',function(){document.getElementById('splash').classList.add('out');});</script>
+</body>
+</html>

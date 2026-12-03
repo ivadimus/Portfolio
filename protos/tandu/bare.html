@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tandu — Website Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: corporate, confident, security-grade calm
+   IDEA: the real Tandu site, running live inside a laptop on a presentation stage
+   PICTURE: laptop mockup; the site itself is the picture
+   COLOUR and TYPE: navy #021442, Tandu blue #0A8BEF, teal #0E8A80, purple #3B1E8F; Ubuntu (brand) + Inter (blog)
+   LAYOUT: 1280px desktop site, zoomed to fit the laptop screen; hash routing between pages */
+:root{color-scheme:dark;--navy:#021442;--navy2:#03173d;--blue:#0A8BEF;--mid:#0b4a8a;--teal:#0E8A80;--purple:#3B1E8F;--ink:#0d1b3e;--grey:#f0f0f2;--muted:#5b6478}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(1200px 700px at 50% 30%,#1a2440 0%,#0a0f1e 60%,#05070e 100%);font-family:Ubuntu,'Segoe UI',Helvetica,Arial,sans-serif;color:#e8ecf6;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage-top{display:flex;align-items:center;gap:14px;margin-bottom:14px;font-size:13px;color:#9aa6c4;letter-spacing:.01em}
+.stage-top b{color:#fff;font-weight:500}
+.stage-top .crumb{padding:5px 12px;border:1px solid #2a3556;border-radius:20px;color:#cfd8ef}
+/* laptop */
+.laptop{--w:min(94vw,calc((100vh - 110px) * 1.52));width:var(--w);position:relative}
+.lid{background:linear-gradient(#2b2e35,#1b1d22);border-radius:calc(var(--w)*.022) calc(var(--w)*.022) 6px 6px;padding:calc(var(--w)*.018) calc(var(--w)*.018) calc(var(--w)*.026);box-shadow:0 0 0 1px #3a3d45 inset,0 30px 80px rgba(0,0,0,.6);position:relative}
+.lid::before{content:"";position:absolute;top:calc(var(--w)*.0075);left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#0d0f14;box-shadow:0 0 0 2px #262931}
+.screen{aspect-ratio:16/10;background:#fff;border-radius:3px;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:thin;scrollbar-color:#b8bfd0 transparent;overscroll-behavior:contain}
+.base{height:calc(var(--w)*.028);margin:0 calc(var(--w)*-.055);background:linear-gradient(#d9dce2,#a9adb6 60%,#7f838c);border-radius:0 0 calc(var(--w)*.04) calc(var(--w)*.04)/0 0 calc(var(--w)*.016) calc(var(--w)*.016);position:relative;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.base::before{content:"";position:absolute;left:50%;top:0;width:16%;height:38%;transform:translateX(-50%);background:linear-gradient(#a3a7b0,#c4c7ce);border-radius:0 0 10px 10px}
+.hint{margin-top:16px;font-size:12px;color:#7c88a8}
+@media(max-width:700px){.stage-top .hide-s{display:none}}
+
+/* ===== SITE (designed at 1280) ===== */
+.site{position:relative;width:1280px;zoom:var(--z,1);color:var(--ink);font-family:Ubuntu,'Segoe UI',Helvetica,Arial,sans-serif;background:#fff;font-size:16px;line-height:1.5}
+.site a{color:inherit;text-decoration:none}
+.site button{font-family:inherit;cursor:pointer}
+.page{display:none}.page.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.page.on{animation:none}}
+/* nav */
+.navw{position:sticky;top:0;height:0;z-index:60}
+.nav{position:relative;top:22px;margin:0 70px;height:78px;background:#fff;border-radius:40px;display:flex;align-items:center;padding:0 44px 0 40px;box-shadow:0 6px 24px rgba(2,20,66,.12)}
+.logo{display:flex;flex-direction:column;align-items:flex-start;cursor:pointer}
+.logo img{display:block}
+.logo img{height:var(--h)}
+.logo span{margin:calc(var(--h)*-.3) 0 0 calc(var(--h)*.26);letter-spacing:-.055em;position:relative;font-family:Ubuntu,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:500;color:var(--blue);line-height:1;letter-spacing:-.01em}
+.nav .logo{--h:44px}.nav .logo span{font-size:21px}
+.menu{display:flex;gap:34px;margin-left:96px;font-size:16px}
+.menu>div{position:relative}
+.menu a{padding:28px 0;display:block;color:#1c2440;transition:color .15s}
+.menu a:hover{color:var(--blue)}
+.menu a.cur{font-weight:700;color:var(--navy)}
+.dd{position:absolute;top:70px;left:-20px;background:#fff;border-radius:14px;box-shadow:0 14px 40px rgba(2,20,66,.18);padding:16px 22px;display:grid;grid-template-columns:repeat(2,220px);gap:2px 18px;opacity:0;pointer-events:none;transform:translateY(6px);transition:.18s}
+.menu>div:hover .dd{opacity:1;pointer-events:auto;transform:none}
+.dd a{padding:9px 0;font-size:14px;color:#2a3352}
+.lang{margin-left:auto;position:relative;font-size:14px}
+.lang>button{border:0;background:none;display:flex;gap:6px;align-items:center;font-size:15px;color:#1c2440;padding:10px}
+.lang ul{position:absolute;right:0;top:40px;list-style:none;margin:0;padding:6px;background:#fff;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:none;min-width:90px}
+.lang.open ul{display:block}
+.lang li{padding:8px 12px;border-radius:6px;cursor:pointer}.lang li:hover{background:#eef3ff}
+/* common */
+.hero{position:relative;height:560px;background-size:cover;background-position:center;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:90px 110px 0}
+.hero::before{content:"";position:absolute;inset:0;background:var(--ov,linear-gradient(90deg,rgba(2,12,40,.55),rgba(2,12,40,0) 70%))}
+.hero>*{position:relative}
+.hero h1{font-weight:300;font-size:104px;line-height:1;margin:0 0 18px;letter-spacing:-.01em}
+.hero p{font-size:24px;font-weight:300;max-width:740px;margin:0;line-height:1.45}
+.sec{padding:90px 110px}
+.h2{font-size:38px;font-weight:400;text-align:center;margin:0 0 50px;line-height:1.15}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:30px;padding:12px 30px;font-size:15px;font-weight:500;background:var(--navy);color:#fff;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(2,20,66,.25)}
+.site .btn{color:#fff}.btn.w,.site .btn.w{background:#fff;color:var(--navy)}
+.btn.b{background:var(--mid)}
+.btn.t{background:var(--teal)}
+.grey{background:var(--grey)}
+.toast{position:absolute;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:14px 26px;border-radius:30px;font-size:16px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%)}
+/* footer */
+footer{padding:70px 110px 34px;background:#fff;color:var(--ink)}
+.ft{display:grid;grid-template-columns:300px 1fr 300px;gap:30px;align-items:center}
+footer .logo{--h:120px}footer .logo span{font-size:58px}
+.fl{display:grid;grid-template-columns:repeat(4,auto);gap:26px 38px;justify-content:center;font-size:20px;color:#1c2a55}
+.fl a{white-space:nowrap}.fl a:hover{color:var(--blue)}
+.fc{font-size:17px;line-height:1.5;display:grid;gap:10px}
+.fc div{display:flex;gap:10px}.fc svg{flex:none;margin-top:4px}
+.fb{display:flex;justify-content:space-between;margin-top:46px;font-size:16px}
+.fb a{text-decoration:underline!important}
+/* forms */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:20px 34px;max-width:860px;margin:0 auto}
+.form .col{display:grid;gap:20px;align-content:start}
+.inp{width:100%;border:0;background:#fff;border-radius:24px;padding:15px 24px;font:15px Ubuntu,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--ink);outline:2px solid transparent;transition:outline-color .15s}
+.inp:focus{outline-color:var(--blue)}
+textarea.inp{height:148px;resize:none;border-radius:18px}
+.grey .inp{background:#fff}.white .inp{background:#eef0f4}
+.form .btn{width:100%;padding:15px}
+.ok{display:none;text-align:center;padding:30px;font-size:20px}
+.sent .form{display:none}.sent .ok{display:block}
+.ok b{display:block;font-size:30px;font-weight:400;margin-bottom:8px}
+/* home */
+.hhero{height:560px;background:url(img/h_hero.jpg) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:80px}
+.hhero .logo{--h:200px}.hhero .logo span{font-size:100px;color:var(--navy)}
+.hhero .sub{font-size:21px;font-weight:300;color:var(--navy);line-height:1.15;margin:4px 0 0 calc(var(--h)*.26 + 112px);position:relative}
+.tag{background:rgba(255,255,255,.75);text-align:center;font-size:28px;color:#1b4f93;padding:18px}
+.stats{background:var(--navy2);color:#fff;display:flex;justify-content:center;padding:52px 0}
+.stats div{text-align:center;padding:0 72px;border-left:2px solid rgba(255,255,255,.4)}
+.stats div:first-child{border:0}
+.stats b{display:block;font-size:88px;font-weight:300;line-height:1}
+.stats b small{font-size:44px}
+.stats span{color:#0fb3a6;font-size:22px;line-height:1.2;display:block;margin-top:6px}
+.svc4{display:flex;justify-content:center;gap:70px}
+.ic{display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;font-size:19px;width:230px;line-height:1.3;transition:transform .2s}
+.ic:hover{transform:translateY(-4px)}
+.ic i{width:112px;height:112px;border-radius:50%;background:var(--navy);display:grid;place-items:center;box-shadow:0 8px 20px rgba(2,20,66,.2)}
+.ic i svg{width:62px;height:62px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ic.sel i{background:#0b5aa8}
+.know{display:grid;grid-template-columns:640px 1fr;background:var(--navy2);color:#fff}
+.know .ph{background:url(img/h_story.jpg) center/cover;min-height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.know .ph h3{font-size:36px;font-weight:400;margin:0}
+.know .tx{padding:56px 70px;font-size:19px;font-weight:300;line-height:1.45}
+.know .tx h3{font-size:32px;font-weight:400;margin:0 0 14px}
+.know .tx p{margin:0 0 22px}.know b{font-weight:700}
+.ms{display:flex;justify-content:center;gap:16px}
+.st{width:220px;text-align:center;font-size:19px;line-height:1.3}
+.ring{width:210px;height:210px;border-radius:50%;margin:0 auto 22px;border:1.5px solid #8f97ab;display:grid;place-items:center;position:relative}
+.ring::before,.ring::after{content:"";position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#fff;border:1.5px solid #8f97ab}
+.ring::before{left:-8px}.ring::after{right:-8px}
+.ring>div{width:180px;height:180px;border-radius:50%;background:var(--c);display:grid;place-items:center;box-shadow:inset 0 -6px 14px rgba(0,0,0,.2)}
+.ring>div>div{width:126px;height:126px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.18);color:var(--n,#0d1b3e)}
+.ring b{font-size:44px;line-height:1;font-weight:500}.ring small{font-size:14px;font-weight:700;color:#0d1b3e}
+.band{position:relative;background-size:cover;background-position:center;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.band h2{font-size:64px;font-weight:300;line-height:1.1;margin:0 0 14px}
+.band p{font-size:21px;font-weight:300;margin:0 0 26px}
+.partners{background:var(--navy2);color:#fff;text-align:center;padding:60px 40px 70px}
+.partners h2{font-size:34px;font-weight:400;margin:0 0 40px}
+.partners img{width:100%;max-width:1200px}
+/* about */
+.story{background:var(--navy2);color:#fff;display:grid;grid-template-columns:420px 1fr;padding:30px 110px 70px;align-items:center}
+.circle{width:250px;height:250px;border-radius:50%;background:#fff;display:grid;place-items:center;margin-left:60px}
+.circle .logo{--h:118px;margin:-10px 0 0 -18px}.circle .logo span{font-size:54px}
+.story h2{font-size:64px;font-weight:300;margin:0 0 20px}
+.story p{font-size:22px;font-weight:300;line-height:1.5;margin:0 0 26px}
+.ceo{background:#fff;border-radius:6px;max-width:880px;margin:0 auto 60px;display:grid;grid-template-columns:130px 1fr 290px;gap:26px;padding:28px 34px;box-shadow:0 4px 20px rgba(0,0,0,.04)}
+.av{width:120px;height:120px;border-radius:50%;object-fit:cover;display:block}
+.soc{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.soc a{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font:700 12px Ubuntu,'Segoe UI',Helvetica,Arial,sans-serif;display:grid;place-items:center}
+.soc a.in{background:#0b5aa8}
+.pn{font-size:18px}.pr{font-size:12px;font-weight:700;color:#3b4560;margin-bottom:8px}
+.pd{font-size:13px;line-height:1.45;color:#3b4560}
+.quote{font-style:italic;font-size:15px;color:#1c2a55;align-self:center;line-height:1.5}
+.quote span{display:block;text-align:right;font-style:normal;font-size:12px;margin-top:12px}
+.mgr{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;max-width:1080px;margin:0 auto}
+.mgr>div{display:grid;grid-template-columns:130px 1fr;gap:16px}
+.team{background:#ebebef;margin:0 0 0 125px;padding:40px 0 50px;display:grid;grid-template-columns:repeat(6,140px);gap:34px 0;justify-content:center;margin-left:125px}
+.tm{text-align:center}
+.tm img{width:104px;height:104px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 8px;transition:transform .2s}
+.tm:hover img{transform:scale(1.06)}
+.tm b{font-weight:400;font-size:16px;display:block}.tm span{font-size:12px;color:#3b4560}
+.vision{height:537px;background-image:url(img/a_vision2.jpg)}
+.vision p{font-size:34px;font-style:italic;font-weight:300;max-width:720px;line-height:1.25;margin:-120px 0 0}
+.jobs{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1100px;margin:0 auto}
+.job{background:#fff;border-radius:12px;padding:38px 40px 30px;display:flex;flex-direction:column;box-shadow:0 4px 24px rgba(2,20,66,.06)}
+.job h3{color:#0b5aa8;font-size:25px;line-height:1.15;margin:0 0 6px;font-weight:700}
+.job .loc{font-size:19px;margin-bottom:14px}
+.job h4{font-size:14px;margin:8px 0 2px;text-decoration:underline}
+.job p,.job li{font-size:14px;color:#3b4560;margin:0;line-height:1.55}
+.job ul{margin:0;padding-left:20px}
+.job .btn{align-self:flex-end;margin-top:auto;padding:8px 24px;font-size:13px}
+.job .sp{flex:1;min-height:20px}
+.upl{display:flex;gap:12px;align-items:center;background:#eef0f4;border-radius:24px;padding:6px 6px 6px 22px;font-size:14px;color:#3b4560}
+.upl span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upl label{background:var(--navy);color:#fff;border-radius:20px;padding:9px 26px;cursor:pointer}
+/* services */
+.sv{display:grid;grid-template-columns:repeat(4,250px);justify-content:center;gap:50px 30px}
+.sv .ic{width:250px;font-size:19px}
+.srow{display:grid;grid-template-columns:600px 1fr;gap:56px;align-items:start;padding:70px 110px}
+.srow:nth-child(even){background:var(--grey)}
+.srow img{width:100%;border-radius:18px;display:block;aspect-ratio:16/10;object-fit:cover}
+.srow h3{font-size:42px;font-weight:400;line-height:1.1;margin:0 0 16px}
+.srow p{font-size:18px;color:#3b4560;line-height:1.55;margin:0 0 24px}
+.srow .btn{float:right;background:#0b5aa8;padding:10px 26px;font-size:14px}
+/* smart cities */
+.sc-stage{display:grid;grid-template-columns:repeat(4,250px);justify-content:center;gap:30px;text-align:center}
+.sc-stage .ring{--n:var(--purple)}
+.sc-stage .ring svg{width:64px;height:64px;stroke:var(--sc,#3B1E8F);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.sc-stage h4{font-size:22px;font-weight:400;margin:0 0 10px;line-height:1.25}
+.sc-stage p{font-size:16px;color:#3b4560;margin:0;line-height:1.4}
+.pur{color:var(--purple)}
+.ccb{background:#f0f0f0;padding:70px 110px;position:relative}
+.ccb::before,.wheelsec::before{content:"";position:absolute;top:0;left:50%;margin-left:-40px;border:40px solid transparent;border-top:36px solid #fff;border-bottom:0}
+.wheelsec::before{border-top-color:#f0f0f0}
+.cc1{display:grid;grid-template-columns:740px 1fr;gap:40px;align-items:center}
+.cc1 img,.cc2 img{width:100%;border-radius:16px;display:block}
+.cc2{display:grid;grid-template-columns:1fr 720px;gap:40px;align-items:center;margin-top:36px}
+.ccb h3{font-size:42px;font-weight:400;line-height:1.1;margin:0 0 20px;color:var(--purple)}
+.ccb p,.ccb li{font-size:19px;color:#3b4560;line-height:1.5}
+.ccb ul{padding-left:22px}
+.wheelsec{position:relative;text-align:center;padding:90px 0 0}
+.wheelsec h2{font-size:60px;font-weight:400;line-height:1.1;margin:0 0 20px;color:var(--purple)}
+.wheelsec p.l{font-size:20px;color:#3b4560;margin:0 auto 50px;max-width:820px}
+.wheelw{position:relative;width:820px;margin:0 auto 40px}.wheelw img{width:100%;display:block}.hot{position:absolute;left:62%;top:18%;width:38%;height:34%;border:0;background:none;border-radius:40px;transition:background .2s}.hot:hover{background:rgba(255,255,255,.08)}
+#wheel{width:860px;height:860px;display:block;margin:0 auto -40px}
+#wheel path{cursor:pointer;transition:transform .25s;transform-origin:430px 430px}
+#wheel g:hover path{transform:scale(1.04)}
+.sky{display:block;width:100%}
+.safe{background:url(img/sc_safe2.jpg) top/100% auto no-repeat #1c0f6b;height:915px;position:relative;color:#fff}.safe .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.safe .btn{position:absolute;left:50%;bottom:70px;transform:translateX(-50%)}.safe .btn:hover{transform:translateX(-50%) translateY(-1px)}
+.safe h2{font-size:58px;font-weight:400;margin:0 0 24px}
+.safe>p{font-size:25px;max-width:940px;margin:0 auto 300px;line-height:1.45}
+.safe .four{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;font-size:17px;line-height:1.45;margin-bottom:60px}
+/* innovation */
+.slider{display:grid;grid-template-columns:680px 1fr;gap:40px;align-items:center;max-width:1180px;margin:0 auto}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px;position:relative}
+.track::-webkit-scrollbar{display:none}
+.track img{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:17/10;object-fit:cover;display:block}
+.sl{position:relative}
+.dots{position:absolute;left:28px;bottom:24px;display:flex;gap:9px}
+.dots button{width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:none;padding:0}
+.dots button.on{background:#fff}
+.play{position:absolute;right:26px;bottom:20px;border:0;background:none;color:#fff;font-size:26px}
+.slt h3{font-size:34px;font-weight:400;margin:0 0 12px;color:#123a36}
+.slt p{font-size:19px;color:#3b4560;line-height:1.55;margin:0}
+.slnav{display:flex;gap:10px;margin-top:24px}
+.slnav button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--teal);background:#fff;color:var(--teal);font-size:20px}
+.slnav button:hover{background:var(--teal);color:#fff}
+.exp{height:600px;background:url(img/i_exp.jpg) center/cover;color:#fff;padding:120px 150px}
+.exp h2{font-size:72px;font-weight:300;margin:0 0 28px}
+.exp p{font-size:20px;font-weight:300;max-width:640px;line-height:1.5;margin:0 0 28px}
+.cards4{display:grid;grid-template-columns:repeat(4,300px);justify-content:center;gap:24px}
+.card4{background:#fff;border-radius:16px;padding:30px 22px 34px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.04);transition:transform .2s,box-shadow .2s}
+.card4:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(14,138,128,.15)}
+.card4 img{width:140px;height:140px;display:block;margin:0 auto 22px}
+.card4 h4{font-size:22px;margin:0 0 6px;line-height:1.25;color:var(--ink)}
+.card4 p{font-size:18px;margin:0;line-height:1.5;color:#333}.card4 p em{font-style:normal;color:var(--teal)}
+.ibot{height:670px;background:url(img/i_bot.jpg) center/cover;color:#fff;display:flex;align-items:center;padding:0 150px}
+.ibot p{font-size:21px;font-weight:300;line-height:1.7;max-width:640px;margin:0}
+/* projects */
+.ptitle{background:#0b4f97;color:#fff;text-align:center;padding:16px;font-size:20px}
+.pblk{padding:46px 110px;border-bottom:1px dashed #b9c0cf}
+.pblk:last-child{border:0}
+.lgs{display:flex;gap:14px;margin-bottom:18px}
+.lg{width:66px;height:66px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.12);display:grid;place-items:center;font:700 13px Ubuntu,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--navy);text-align:center;line-height:1.05}
+.pblk h3{font-size:26px;margin:0 0 12px;line-height:1.25}
+.pblk p{font-size:17px;color:#3b4560;margin:0 0 14px;line-height:1.55;max-width:1000px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--navy);color:#fff;border-radius:20px;padding:7px 18px;font-size:13px;border:0}
+.chip:hover{background:#0b5aa8}
+.psec{background:var(--grey)}
+.psec:nth-of-type(even){background:#fff}
+.hl{animation:hl 1.6s ease}
+@keyframes hl{0%,40%{box-shadow:inset 6px 0 0 var(--blue)}100%{box-shadow:inset 0 0 0 transparent}}
+/* clients */
+.clh2{color:var(--teal);font-size:40px;font-weight:400;text-align:center;margin:0 0 40px}
+.logos{display:block;margin:0 auto;width:1000px;mix-blend-mode:multiply}
+.muni{display:flex;align-items:center;gap:20px;color:var(--teal);font-size:26px;margin:60px 0 40px}
+.muni::before,.muni::after{content:"";flex:1;height:1.5px;background:linear-gradient(90deg,transparent,var(--teal))}
+.muni::after{background:linear-gradient(90deg,var(--teal),transparent)}
+.testi{overflow:hidden}
+.tt{display:flex;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.tpage{flex:0 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.tc{background:#fff;border-radius:6px;padding:40px 44px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+.tc q{display:block;font-style:italic;font-size:24px;color:#333;line-height:1.45;margin-bottom:34px}
+.tc b{font-size:19px;display:block;font-weight:500}.tc span{font-size:17px;color:#3b4560;line-height:1.35;display:block}
+.tdots{display:flex;justify-content:center;gap:14px;margin:34px 0 60px}
+.tdots button{width:22px;height:22px;border-radius:50%;border:2px solid var(--teal);background:none;padding:0}
+.tdots button.on{background:var(--teal);box-shadow:inset 0 0 0 4px #fff}
+/* blog */
+.bl{display:grid;grid-template-columns:620px 1fr;gap:70px;padding:60px 90px 80px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif}
+.lab{color:var(--teal);font-family:Ubuntu,'Segoe UI',Helvetica,Arial,sans-serif;font-size:22px;display:flex;gap:10px;align-items:center}
+.post{display:block;margin:24px 0 0;cursor:pointer}
+.post h3{font-family:Ubuntu,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:400;font-size:42px;line-height:1.15;margin:0 0 12px;letter-spacing:-.02em;transition:color .15s}
+.post:hover h3{color:var(--teal)}
+.post .ex{font-size:15px;color:#6b7280;margin:0 0 20px}
+.meta{display:flex;align-items:center;gap:22px;font-size:12px;color:#8b93a3;text-transform:uppercase;margin-bottom:24px}
+.au{display:flex;align-items:center;gap:8px;border:1px solid #e3e6eb;border-radius:20px;padding:4px 12px 4px 5px;text-transform:none;color:#111;font-size:15px}
+.au i{width:26px;height:26px;border-radius:50%;background:#d1d5db}
+.post img{width:100%;border-radius:24px;display:block;aspect-ratio:2.1/1;object-fit:cover}
+.share{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:15px;color:#111}
+.share a{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:#fff;font:700 12px Ubuntu,'Segoe UI',Helvetica,Arial,sans-serif}
+.feat{display:grid;gap:30px;margin-top:28px}
+.fi{display:grid;grid-template-columns:190px 1fr;gap:22px;cursor:pointer}
+.fi img{width:100%;aspect-ratio:1.66;object-fit:cover;border-radius:16px;display:block;transition:transform .2s}
+.fi:hover img{transform:scale(1.03)}
+.fi small{font-size:12px;color:#9ca3af;text-transform:uppercase}
+.fi h4{font-size:18px;line-height:1.25;margin:6px 0;font-weight:600;color:#111}
+.fi:hover h4{color:var(--teal)}
+.fi p{font-size:14px;color:#9ca3af;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* article */
+.art{padding:50px 150px 60px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif}
+.art .top{display:flex;justify-content:flex-end;gap:8px;margin-bottom:24px}
+.art .img{width:100%;border-radius:20px;aspect-ratio:2/1;object-fit:cover;display:block}
+.art .hd{display:flex;justify-content:space-between;gap:30px;align-items:flex-start;margin:34px 0 30px}
+.art h1{font-family:Ubuntu,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:400;font-size:40px;line-height:1.2;margin:0}
+.art .body{columns:2;column-gap:56px;font-size:16px;color:#555;line-height:1.6}
+.art .body p{margin:0 0 18px;break-inside:avoid-column}
+.art .back{display:inline-flex;gap:8px;color:var(--teal);font-family:Ubuntu,'Segoe UI',Helvetica,Arial,sans-serif;font-size:17px;margin-bottom:26px;cursor:pointer}
+.more{background:#f0f0f0;padding:40px 150px 60px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif}
+.more .g{display:grid;grid-template-columns:repeat(4,1fr);gap:56px;margin-top:20px}
+.more .fi{grid-template-columns:1fr;gap:14px}
+.totop{position:sticky;bottom:30px;margin-left:auto;margin-right:40px;width:52px;height:52px;border-radius:50%;background:var(--teal);color:#fff;border:0;font-size:22px;display:grid;place-items:center;float:right;z-index:5}
+/* contact page / legal */
+.cgrid{display:grid;grid-template-columns:1fr 380px;gap:60px;max-width:1080px;margin:0 auto;align-items:start}
+.cinfo{background:var(--navy2);color:#fff;border-radius:18px;padding:40px;display:grid;gap:18px;font-size:17px}
+.cinfo h3{margin:0;font-weight:400;font-size:26px}
+.legal{max-width:860px;margin:0 auto;font-size:17px;color:#3b4560;line-height:1.7}
+.legal h2{color:var(--ink);font-weight:400}
+</style>
+<style>
+body{display:block;background:#fff;overflow:hidden}
+.stage-top,.hint,.base{display:none!important}
+.laptop{width:100%!important;height:100vh}
+.lid{padding:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+.lid::before{display:none}
+.screen{aspect-ratio:auto!important;height:100vh;border-radius:0}
+</style>
+</head>
+<body>
+<div class="stage-top"><b>Tandu Technologies</b><span class="hide-s">Website prototype</span><span class="crumb" id="crumb">Home</span></div>
+<div class="laptop">
+  <div class="lid"><div class="screen" id="scr">
+  <div class="site" id="site">
+
+  <div class="navw"><nav class="nav">
+    <a class="logo" href="#home"><img src="img/mark.png" alt=""><span>Tandu</span></a>
+    <div class="menu">
+      <div><a href="#about" data-r="about">About</a></div>
+      <div><a href="#services" data-r="services">Services</a>
+        <div class="dd" id="dd"></div></div>
+      <div><a href="#smart-cities" data-r="smart-cities">Safe &amp; Smart Cities</a></div>
+      <div><a href="#innovation" data-r="innovation">Innovation</a></div>
+      <div><a href="#projects" data-r="projects">Projects</a></div>
+      <div><a href="#clients" data-r="clients">Clients</a></div>
+      <div><a href="#blog" data-r="blog">Blog</a></div>
+      <div><a href="#contact" data-r="contact">Contact</a></div>
+    </div>
+    <div class="lang" id="lang"><button type="button" aria-haspopup="true">En <svg width="14" height="9" viewBox="0 0 14 9"><path d="M1 1l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+      <ul><li data-l="en">English</li><li data-l="he">עברית</li></ul></div>
+  </nav></div>
+
+  <!-- HOME -->
+  <section class="page" id="p-home">
+    <div class="hhero">
+      <div class="logo"><img src="img/mark.png" alt="Tandu"><span>Tandu</span><div class="sub">Technologies and<br>Security Systems</div></div>
+    </div>
+    <div class="tag">Trusted Consulting for Smart Cities &amp; Security Infrastructure</div>
+    <div class="stats">
+      <div><b data-n="220">220</b><span>Satisfied<br>Clients</span></div>
+      <div><b data-n="35">35<small>+</small></b><span>Years of<br>Experience</span></div>
+      <div><b data-n="1500">1500<small>+</small></b><span>Successful<br>Projects</span></div>
+    </div>
+    <div class="sec grey"><h2 class="h2">Main Services</h2><div class="svc4" id="svc4"></div></div>
+    <div class="know">
+      <div class="ph"><h3>Our Story</h3><a class="btn w" href="#about" style="padding:8px 22px;font-size:13px">Read more</a></div>
+      <div class="tx"><h3>Get to know us</h3>
+        <p><b>TANDU Technologies &amp; Security Systems Ltd.</b> is a privately owned consulting and project management firm specialising in security, infrastructure, and advanced technologies.</p>
+        <p>With <b>decades of experience</b>, TANDU supports government ministries, municipal authorities, public sector bodies, private companies, and large-scale infrastructure projects both in Israel and internationally.</p>
+        <p style="margin:0">Our vision is to deliver integrated solutions that combine <b>expertise</b>, <b>technology</b> and <b>management</b> — strengthening critical systems in a dynamic environment.</p></div>
+    </div>
+    <div class="sec grey"><h2 class="h2">Our Technological Projects Milestones</h2><div class="ms" data-ms></div></div>
+    <div class="band" style="height:500px;background-image:url(img/h_city.jpg)"><h2>How does a “smart city”<br>come to life?</h2><p>From strategy to implementation - integrating AI &amp; technologies<br>to improve safety, mobility, services, and infrastructure</p><a class="btn w" href="#smart-cities">Read more</a></div>
+    <div class="band" style="height:560px;background-image:url(img/h_proj.jpg);color:var(--ink)"><p style="margin:0 0 10px">How our solutions take shape on the ground?</p><h2>Discover our selected<br><b style="font-weight:700">projects</b> in action</h2><a class="btn" href="#projects">Learn more</a></div>
+    <div class="partners"><h2>Working With the Best Clients and Partners</h2><a href="#clients"><img src="img/h_logos.jpg" alt="Client logos"></a></div>
+    <div class="band" style="height:570px;background-image:url(img/h_join.jpg)"><h2>Join Our Team</h2><a class="btn w" href="#about" data-t="apply">Join Us</a></div>
+    <div class="sec grey"><h2 class="h2">Contact Us</h2><div data-form="contact"></div></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="page" id="p-about">
+    <div class="hero" style="height:500px;background-image:url(img/a_hero.jpg);--ov:linear-gradient(90deg,rgba(2,12,40,.35),transparent 70%)"><h1 style="font-size:96px">Technologies.</h1><p style="font-size:38px">Shaping Smarter Cities &amp; infrastructure.</p></div>
+    <div class="story">
+      <div class="circle"><div class="logo"><img src="img/mark.png" alt=""><span>Tandu</span></div></div>
+      <div><h2>Our story</h2>
+        <p>TANDU Technologies &amp; Security Systems Ltd. is a privately owned consulting and project management firm specializing in security, infrastructure, and advanced technologies.</p>
+        <p>The company was founded in 1988 by Colonel (res.) Dr. Eyal Dotan, a business entrepreneur. Since 1994, TANDU has been part of the TANDU Group, owned by Dr. Dotan, which includes companies active in the fields of security, agriculture, and real estate.</p>
+        <div style="text-align:right"><button class="btn w" data-toast="Info page (PDF) — available on the live site" style="padding:8px 22px;font-size:13px">Download Info Page</button></div></div>
+    </div>
+    <div class="sec" style="background:#f7f7f8"><h2 class="h2">Management</h2><div id="mgmt"></div>
+      <h2 class="h2" style="margin-top:90px">Our Team</h2></div>
+    <div style="background:#f7f7f8;padding-bottom:70px"><div class="team" id="team"></div></div>
+    <div class="band vision" role="img" aria-label="Our vision is to deliver integrated solutions that combine expertise, technology, and management - strengthening critical systems in a dynamic environment."></div>
+    <div class="sec grey" id="apply"><h2 class="h2">Apply &amp; Join Our Team</h2><div class="jobs" id="jobs"></div>
+      <h2 class="h2" style="margin-top:80px">Apply Now!</h2><div data-form="apply"></div>
+      <p style="text-align:center;margin:40px 0 0;font-size:17px">We value diversity and warmly invite candidates of all genders to apply</p></div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="page" id="p-services">
+    <div class="hero" style="background-image:url(img/s_hero.jpg);--ov:none"><h1>Services</h1><p>Advanced solutions in security, infrastructure, cyber, and tech consulting<br>tailored to your operational needs</p></div>
+    <div class="sec grey"><h2 class="h2">Our Main Services</h2><div class="sv" id="sv"></div></div>
+    <div id="srows"></div>
+  </section>
+
+  <!-- SMART CITIES -->
+  <section class="page" id="p-smart-cities">
+    <div class="hero" style="background-image:url(img/sc_hero.jpg);--ov:linear-gradient(90deg,rgba(35,20,110,.7),rgba(35,20,110,.1) 75%)"><h1>Safe &amp; Smart Cities</h1><p>How does a city become smart?<br>From strategy to implementation - integrating AI &amp; technologies<br>to improve safety, mobility, services, and infrastructure</p></div>
+    <div class="sec" style="padding-bottom:100px"><h2 class="h2 pur" style="margin:0">Smart City Strategy</h2><p style="text-align:center;font-size:22px;color:var(--purple);margin:4px 0 40px">Key Stages</p><div class="sc-stage" id="scst"></div></div>
+    <div class="ccb">
+      <div class="cc1"><img src="img/sc_cc.jpg" alt="Command and control center"><div><h3>Command &amp;<br>Control Center</h3><p>Real-time coordination, effective response to routine and emergency events, and full smart city operations - all take place from a center staffed by top professionals and powered by state-of-the-art technologies.</p></div></div>
+      <div class="cc2"><div><h3>AI Command &amp;<br>Control System</h3><p>An AI-powered smart command system - the city’s analytical and control layer - sees the big picture and acts on the details.</p><ul><li>Urban <b>Data Lake</b></li><li>Collects <b>real-time</b> data from diverse systems</li><li>Surfaces <b>insights</b> for smart, fast action</li><li><b>Connects</b> domains, systems, and city zones</li></ul></div><img src="img/sc_ai.jpg" alt="Highway at night"></div>
+    </div>
+    <div class="wheelsec"><h2>A full end-to-end<br>smart city process</h2><p class="l">From strategic planning and identifying technological solutions, through establishing an AI-driven command and control center, to continuous data flow and analysis — enabling effective city management and service optimization</p>
+      <div class="wheelw"><img src="img/sc_wheel.png" alt="Smart City domains wheel"><button class="hot" data-k="safecity" aria-label="Safe City"></button></div>
+      <img class="sky" src="img/sc_sky.jpg" alt=""></div>
+    <div class="safe" id="safecity"><div class="vh"><h2>Safe City</h2><p>A "Safe City" serves as the foundation for a Smart City – aiming to enhance personal security and strengthen municipal management capabilities in both routine and emergency situations. From this base, the system can expand into additional urban domains, turning the Smart City into an integrated platform for optimal resident services.</p>
+      <div class="four"><div>A central security hub for real-time monitoring, decision-making, and issuing directives to field teams</div><div>Cameras, alert sensors, electronic fences, fire detection and extinguishing systems, access control, and more</div><div>Lighting, public address systems, and response equipment operating over planned communication and power infrastructure</div><div>Professional command and response teams trained under a defined security concept, procedures and ongoing instruction</div></div></div>
+      <a class="btn w" href="#projects" data-t="pj-0">Safe &amp; Smart City Projects &gt;</a></div>
+  </section>
+
+  <!-- INNOVATION -->
+  <section class="page" id="p-innovation">
+    <div class="hero" style="background-image:url(img/i_hero.jpg);--ov:linear-gradient(90deg,rgba(0,20,22,.6),transparent 70%)"><h1>Innovation</h1><p style="font-size:20px;max-width:800px">We specialize in leading innovative projects and applying advanced technologies across various fields of smart transportation. Our comprehensive process includes regulatory guidance, pilot programs, technology implementation, and managing tenders, in collaboration with municipal authorities, cities, and government entities such as Netivei Ayalon, Netivei Israel, NTA, and Israel Railways.</p></div>
+    <div class="sec" style="background:#f7f8f8"><h2 class="h2" style="color:#123a36">Examples of Projects and Areas of Expertise</h2>
+      <div class="slider"><div class="sl"><div class="track" id="track"></div><div class="dots" id="sdots"></div><button class="play" id="play" aria-label="Autoplay">▶</button></div>
+      <div class="slt"><h3 id="slh"></h3><p id="slp"></p><div class="slnav"><button id="sprev" aria-label="Previous">‹</button><button id="snext" aria-label="Next">›</button></div></div></div></div>
+    <div class="exp"><h2>Our Expertise</h2><p>We work closely with municipalities, municipal authorities, and leading government entities in transportation, providing tailored solutions for every stage of the process—from planning to execution.</p><p>Our approach focuses on delivering solutions that integrate innovation, advanced technology, and professional management to improve transportation efficiency and quality of life across Israel.</p></div>
+    <div style="background:#f7f8f8;text-align:center;padding:90px 0 0"><h2 class="h2" style="margin:0 0 14px;color:#123a36">Embedding a Culture of Innovation in Organizations</h2><p style="font-size:19px;color:#3b4560;margin:0 auto;max-width:900px">We excel in fostering a culture of innovation within organizations by creating methodological processes and enhancing organizational frameworks to tackle complex challenges.</p><img class="sky" src="img/i_sky.jpg" alt="" style="margin-top:30px"></div>
+    <div class="sec" style="background:#f7f8f8;padding-top:60px"><h2 class="h2">How Do We Drive Innovation in Organizations?</h2><div class="cards4">
+      <div class="card4"><img src="img/i_ic0.png" alt=""><h4>Vision and Goals Realization</h4><p>Developing a strategic process from vision building to measurable goal setting. <em>Customizing solutions to the specific needs and fields of each organization.</em></p></div>
+      <div class="card4"><img src="img/i_ic1.png" alt=""><h4>Team Engagement</h4><p>Guiding and supporting working groups throughout the project lifecycle. <em>Creating a space for innovative, creative, and solution-oriented thinking.</em></p></div>
+      <div class="card4"><img src="img/i_ic2.png" alt=""><h4>Developing Innovative Outputs and Products</h4><p>Integrating new technologies to enhance internal &amp; external processes. <em>Developing practical tools for daily use that encourage out-of-the-box thinking.</em></p></div>
+      <div class="card4"><img src="img/i_ic3.png" alt=""><h4>Solving Organizational Challenges</h4><p>We specialize in identifying and understanding the unique challenges of each organization and delivering tailored, innovative solutions.</p></div></div></div>
+    <div class="ibot"><p>Embedding a culture of innovation empowers organizations to lead in their fields, improve operational efficiency, and strengthen their market position. We believe innovation starts with people and continues through technology. That’s why our process incorporates all aspects of change - from human elements to implementing advanced technological systems.</p></div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="page" id="p-projects">
+    <div class="hero" style="height:480px;background-image:url(img/p_hero.jpg);--ov:linear-gradient(90deg,rgba(2,12,40,.45),transparent 70%)"><h1>Projects</h1><p>From vision to reality - leading smart, multidisciplinary projects<br>for local and worldwide clients with advanced system integration</p></div>
+    <div id="pj"></div>
+  </section>
+
+  <!-- CLIENTS -->
+  <section class="page" id="p-clients">
+    <div class="hero" style="background-image:url(img/c_hero.jpg);--ov:linear-gradient(90deg,rgba(4,40,40,.45),transparent 60%)"><h1>Clients</h1></div>
+    <div class="sec" style="background:#f0f0f0"><h2 class="clh2">Our clients</h2><img class="logos" src="img/c_logos.jpg" alt="Client logos">
+      <div class="muni">Municipal Authorities</div><img class="logos" src="img/c_muni.jpg" alt="Municipal authority logos">
+      <h2 class="clh2" style="margin-top:100px">Our Customers Speak for Us</h2>
+      <div class="testi"><div class="tt" id="tt"></div></div><div class="tdots" id="tdots"></div>
+      <div style="text-align:center"><a class="btn t" href="#contact" style="padding:12px 50px">Contact Us</a></div></div>
+  </section>
+
+  <!-- BLOG -->
+  <section class="page" id="p-blog">
+    <div class="hero" style="background-image:url(img/b_hero.jpg);--ov:none"><h1 style="font-size:130px">Blog</h1></div>
+    <div class="bl"><div><div class="lab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7L12 17.6 5.7 21.3l1.6-7L2 9.6 9 9z"/></svg>Trending</div><div id="trend"></div></div>
+      <div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:40px"><div class="lab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z M14 2v6h6 M9 13h8 M9 17h8"/></svg>Featured</div><a class="btn t" href="#post-3" style="font-family:Inter;font-weight:500">Read more</a></div><div class="feat" id="feat"></div></div></div>
+  </section>
+
+  <!-- POST -->
+  <section class="page" id="p-post">
+    <div class="hero" style="height:440px;background-image:url(img/b_hero.jpg);--ov:none"><h1 style="font-size:120px">Blog</h1></div>
+    <div class="art"><div style="display:flex;justify-content:space-between"><a class="back" href="#blog">← Back to blog</a><div class="top" id="ashare"></div></div><img class="img" id="aimg" alt=""><div class="hd"><h1 id="ah"></h1><div class="meta" style="margin:8px 0 0;flex:none">Wednesday 12, March 2024 <span class="au"><i></i>John Doe</span></div></div><div class="body" id="abody"></div></div>
+    <button class="totop" id="totop" aria-label="Back to top">↑</button>
+    <div class="more"><div class="lab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z M14 2v6h6 M9 13h8 M9 17h8"/></svg>Featured</div><div class="g" id="more"></div></div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="page" id="p-contact">
+    <div class="hero" style="height:440px;background-image:url(img/a_vision.jpg);--ov:none"><h1>Contact</h1><p>Let’s talk about your security, infrastructure or smart city project</p></div>
+    <div class="sec grey"><div class="cgrid"><div><h2 class="h2" style="text-align:left">Send us a message</h2><div data-form="contact"></div></div>
+      <div class="cinfo"><h3>TANDU Technologies &amp; Security Systems Ltd.</h3><div>✉&nbsp; tandu@tandu.co.il</div><div>☎&nbsp; 972-3-9230667</div><div>⌖&nbsp; 21c Yageea street, P.O Box 43963<br>&nbsp;&nbsp;&nbsp;&nbsp;Petach Tikva 491320, Israel</div><div>in&nbsp; Tandu Technologies</div></div></div></div>
+  </section>
+
+  <!-- LEGAL -->
+  <section class="page" id="p-legal">
+    <div class="hero" style="height:400px;background-image:url(img/a_hero.jpg)"><h1 id="lgt" style="font-size:80px"></h1></div>
+    <div class="sec"><div class="legal"><h2>General</h2><p>This page is a placeholder in the prototype. The approved legal text is published on the live Tandu website.</p><p><a href="#home" style="color:var(--blue)">← Back to home</a></p></div></div>
+  </section>
+
+  <footer>
+    <div class="ft">
+      <a class="logo" href="#home"><img src="img/mark.png" alt="Tandu"><span>Tandu</span></a>
+      <div class="fl"><a href="#home">Home</a><a href="#about">About</a><a href="#services">Services</a><a href="#projects">Projects</a><a href="#smart-cities" style="grid-column:span 2">Safe &amp; Smart Cities</a><a href="#clients">Clients</a><a href="#blog">Blog</a></div>
+      <div class="fc">
+        <div><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="#1c2a55" stroke-width="1.5"><rect x="1" y="1" width="16" height="12" rx="1.5"/><path d="M1 2l8 6 8-6"/></svg>tandu@tandu.co.il</div>
+        <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1c2a55" stroke-width="1.6"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 005 5L15 12l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z"/></svg>972-3-9230667</div>
+        <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1c2a55" stroke-width="1.6"><path d="M12 22s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>21c Yageea street<br>P.O Box 43963<br>Petach Tikva 491320, Israel</span></div>
+        <div><b style="width:18px">in</b>Tandu Technologies</div>
+      </div>
+    </div>
+    <div class="fb"><span>©2025&nbsp; Tandu Technologies &amp; Security Systems Ltd. All rights reserved</span><span><a href="#terms">Terms and Conditions</a> | <a href="#privacy">Privacy Policy</a></span></div>
+  </footer>
+  <div class="toast" id="toast"></div>
+  </div></div></div>
+  <div class="base"></div>
+</div>
+<div class="hint">Click through the site inside the laptop · every menu item, button and card is linked</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const scr=$('#scr'), site=$('#site');
+const fit=()=>site.style.setProperty('--z',scr.clientWidth/1280);
+const ro=new ResizeObserver(fit); ro.observe(scr); fit();
+
+/* ICONS */
+const IC={
+consult:'<circle cx="26" cy="26" r="13"/><path d="M36 36l12 12"/><path d="M26 18l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8v-5z"/><path d="M23 26l2 2 4-4"/>',
+engineer:'<circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="4"/><path d="M24 10v4M24 34v4M10 24h4M34 24h4M14 14l3 3M31 31l3 3M14 34l3-3M31 17l3-3"/><rect x="34" y="34" width="16" height="13" rx="2"/><path d="M37 34v-4a5 5 0 0110 0v4"/>',
+cyber:'<rect x="21" y="24" width="18" height="14" rx="2"/><path d="M24 24v-4a6 6 0 0112 0v4"/><circle cx="30" cy="31" r="2"/><path d="M8 18h8l4 4M8 42h8l4-4M52 18h-8l-4 4M52 42h-8l-4-4M30 8v8M30 44v8"/><circle cx="8" cy="18" r="2"/><circle cx="8" cy="42" r="2"/><circle cx="52" cy="18" r="2"/><circle cx="52" cy="42" r="2"/>',
+command:'<rect x="8" y="12" width="44" height="28" rx="2"/><path d="M22 48h16M30 40v8"/><rect x="13" y="17" width="12" height="9"/><circle cx="40" cy="22" r="5"/><path d="M13 32h16M33 32h14"/>',
+infra:'<circle cx="30" cy="30" r="9"/><path d="M21 30h18M30 21c4 5 4 13 0 18M30 21c-4 5-4 13 0 18"/><path d="M30 21V10M30 39v11M21 30H10M39 30h11M24 24l-8-8M36 36l8 8M36 24l8-8M24 36l-8 8"/><circle cx="30" cy="8" r="2"/><circle cx="30" cy="52" r="2"/><circle cx="8" cy="30" r="2"/><circle cx="52" cy="30" r="2"/>',
+its:'<rect x="20" y="10" width="20" height="40" rx="4"/><circle cx="30" cy="19" r="4"/><circle cx="30" cy="30" r="4"/><circle cx="30" cy="41" r="4"/><path d="M20 18h-6M20 30h-6M20 42h-6M40 18h6M40 30h6M40 42h6"/>',
+emergency:'<rect x="10" y="20" width="40" height="28" rx="3"/><path d="M22 20v-6h16v6"/><path d="M30 27v14M23 34h14"/>',
+strategy:'<rect x="15" y="10" width="30" height="42" rx="3"/><path d="M24 10V7h12v3"/><path d="M21 22l2 2 4-4M21 32l2 2 4-4M21 42l2 2 4-4M31 22h8M31 32h8M31 42h8"/>',
+city:'<path d="M10 50h40M14 50V30h10v20M28 50V18h10v32M42 50V34h6v16"/><path d="M33 18V8M17 34h4M17 40h4M31 24h4M31 30h4M31 36h4"/><path d="M40 12a6 6 0 0112 0h-12z"/>',
+target:'<path d="M14 10h22l8 8v12M14 10v42h18"/><path d="M19 20h10M19 26h14M19 32h8"/><circle cx="42" cy="42" r="10"/><circle cx="42" cy="42" r="5"/><path d="M42 42l10-10M48 30h5v5"/>',
+clip:'<rect x="14" y="12" width="32" height="42" rx="3"/><path d="M23 12v-4h14v4"/><circle cx="24" cy="30" r="2"/><circle cx="36" cy="38" r="2"/><path d="M24 32v8h10M26 30h8"/><path d="M20 22h20"/>',
+gear:'<circle cx="30" cy="30" r="8"/><path d="M30 14v5M30 41v5M14 30h5M41 30h5M19 19l3 3M38 38l3 3M19 41l3-3M38 22l3-3"/><circle cx="30" cy="30" r="20" stroke-dasharray="3 5"/>',
+rocket:'<path d="M30 8c8 6 10 16 6 28H24c-4-12-2-22 6-28z"/><circle cx="30" cy="22" r="4"/><path d="M24 36l-6 6 3-12M36 36l6 6-3-12M27 42v8M33 42v8M30 42v12"/>'};
+const svg=k=>`<svg viewBox="0 0 60 60">${IC[k]}</svg>`;
+
+/* DATA */
+const SV=[
+['consulting','Security Consulting','consult','TANDU’s security consulting group specializes in risk surveys, threat assessment, defining operational needs, developing integrated security and command concepts, writing procedures, and implementing security systems (technology, personnel, and protocols). Services also include disaster management consulting and security systems for public and private sectors.'],
+['engineering','Security Engineering','engineer','TANDU’s security engineering group designs security master plans & technologies, conducts cost-effectiveness analysis, prepares detailed plans & budget estimates, performs technology surveys, writes technical specifications for security systems and control centers, supports RFIs/RFPs, provides system engineering and integration, manages projects, & develops and executes acceptance test procedures.'],
+['cybersecurity','Cybersecurity &amp; Consulting','cyber','This field focuses on protecting security infrastructures, building control systems, and other physical components. Services include system requirements definition, information security planning, implementation, and training. Additional offerings include policy development, risk analysis, readiness reviews, penetration testing, vulnerability assessments, SOC design, and information security master planning.'],
+['command','Command &amp; Control Centres','command','Our team specialises in the specification, planning, and establishment of advanced centers for operational management. Services include defining the concept of operations, designing command and control systems, integrating technological systems, developing procedures, and supporting the setup and operation of centers tailored to specific needs.'],
+['infrastructure','Infrastructure Design','infra','Infrastructure Design at TANDU focuses on infrastructure planning for passive communication systems and electrical systems. Services include requirements analysis, architecture design, preparation of technical specifications, procurement management, supervision, and acceptance testing - emphasizing full system integration and customization to the specific needs of each project.'],
+['its','ITS Consulting','its','The ITS consulting field focuses on planning and supporting the implementation of intelligent transportation systems, including adaptive traffic signals, electronic signage, traffic monitoring and control systems, and inter-system communication. Services include needs assessment, architecture design, preparation of tenders and technical specifications, procurement support, integration, and supervision, all in accordance with client requirements and international standards.'],
+['emergency','Emergency &amp; Business Continuity Planning','emergency','TANDU’s specialisation in this field including defining reference scenarios, objectives and service levels, assessing current infrastructure, systems, procedures and capabilities. We define operational and organisational requirements, plan the transition from routine to emergency mode, and ensure business continuity (BCP). Services also include defining responsibilities, conducting master plans, training, exercises and writing emergency procedures.'],
+['strategy','Strategy &amp; Innovation Consulting','strategy','TANDU provides strategic consulting in technology and tech-driven business development for leading companies. Services include technology and market surveys, partner identification, business network development, and tailored initiatives aligned with client needs and market trends. We lead processes for implementing technological innovation - from strategic planning to practical execution.']];
+const PJ_OF={consulting:1,engineering:2,cybersecurity:3,infrastructure:4,emergency:5,its:6,strategy:7,command:8};
+
+$('#dd').innerHTML=SV.map(s=>`<a href="#services" data-t="sv-${s[0]}">${s[1]}</a>`).join('');
+$('#svc4').innerHTML=[['Security Consulting<br>&amp; Engineering Solutions','consult','sv-consulting'],['Safe &amp; Smart Cities<br>Implementation','city',null],['Strategy &amp;<br>Innovation Consulting','strategy','sv-strategy'],['Infrastructure<br>Design &amp; Engineering','infra','sv-infrastructure']]
+ .map(([t,i,tg])=>`<a class="ic" href="${tg?'#services':'#smart-cities'}" ${tg?`data-t="${tg}"`:''}><i>${svg(i)}</i>${t}</a>`).join('');
+$('#sv').innerHTML=SV.map((s,i)=>`<a class="ic ${i?'':'sel'}" href="#services" data-t="sv-${s[0]}"><i>${svg(s[2])}</i>${s[1]}</a>`).join('');
+const MS=[['Defining vision','& Objectives','#140f5c'],['Specification of Concept','& Requirements','#2b55b0'],['Detailed Design','& Procurement','#3f7be0'],['Management','& supervision','#5d8ee0'],['Assimilation','& Training','#7fb0f0']];
+const msHTML=MS.map((m,i)=>`<div class="st"><div class="ring"><div style="--c:${m[2]}"><div style="--n:${m[2]}"><b>${i+1}</b><small>STEP</small></div></div></div>${m[0]}<br>${m[1]}</div>`).join('');
+$$('[data-ms]').forEach(e=>e.innerHTML=msHTML);
+$('#srows').innerHTML=SV.map((s,i)=>`<div class="srow" id="sv-${s[0]}"><img src="img/s_${i}.jpg" alt="${s[1].replace('&amp;','and')}"><div><h3>${s[1]}</h3><p>${s[3]}</p><a class="btn" href="#projects" data-t="pj-${PJ_OF[s[0]]}">To the projects &gt;</a></div></div>`).join('').replace('<div class="srow" id="sv-consulting">','<div class="srow" id="sv-consulting">')
+  .replace(/(<div class="srow" id="sv-engineering">)/,`<div class="sec" style="padding:50px 110px 70px"><h2 class="h2">Our Technological Projects Milestones</h2><div class="ms">${msHTML}</div></div>$1`);
+$('#scst').innerHTML=[['Defining Vision,<br>Key Values &amp; Goals','Reviewing the current state of city audiences, needs, infrastructure &amp; formulating the goals and objectives','target','#160c4a'],['Worldwide Analysis<br>of Technological Opportunities','Conducting a market and technology review aligned with the vision','clip','#3c22a8'],['In-depth<br>Data Analysis','In-depth analysis of relevant technologies in terms of cost-benefit, alignment with requirements','gear','#8a74d4'],['Selection &amp;<br>Implementation of Smart City Components','Implementation of technologies essential to smart city development','rocket','#b6a2f2']]
+ .map(([h,p,ic,c])=>`<div><div class="ring"><div style="--c:${c}"><div style="--sc:${c}">${svg(ic)}</div></div></div><h4>${h}</h4><p>${p}</p></div>`).join('');
+
+/* management & team */
+const M=[['Eran Yarkoni','CTO','CTO at Tandu since 2002. Extensive experience in the various engineering and technical aspects of security, communication, multimedia and various electronic systems. Graduate of the Amal-Holtz Technical College and the IAF electro-optics technician course.'],['Shahar Dotan','Technical Department Director','Director of the Technical Department and “City Without Violence” project in dozens of global authorities since 2010. Holds BA in Political Science, and accomplished multiple management and mediation courses. Has extensive experience in management, operational and technological consulting for security projects.'],['Nir Korman','Sales & BizDev Director','Has over 20 years of experience in marketing and business development in a variety of fields, including security, technology and innovation.']];
+const soc='<div class="soc"><a class="in" href="#about" data-toast="LinkedIn profile opens in a new tab on the live site">in</a><a href="#about" data-toast="CV opens as PDF on the live site">cv</a></div>';
+$('#mgmt').innerHTML=`<div class="ceo"><div><img class="av" src="img/p_ceo.jpg" alt="Dr. Eyal Dotan">${soc}</div><div><div class="pn">Dr. Eyal Dotan</div><div class="pr">Owner &amp; CEO</div><div class="pd">CEO and Owner of TANDU since 1989, bringing over three decades of leadership to the company. An accomplished electronics engineer by education, he holds a Master’s degree in Business Administration and a Ph.D. in Homeland Security. With extensive experience managing hundreds of projects, he has played a pivotal role in shaping and implementing innovative solutions across private sector, government and public systems in Israel and internationally, driving TANDU’s success and reputation as a leader in its field.</div></div><div class="quote">“Driving innovation and excellence, leveraging proven planning and methodologies - to create secure, smarter solutions for a better tomorrow.”<span>Dr. Eyal Dotan</span></div></div>
+<div class="mgr">${M.map((m,i)=>`<div><div><img class="av" src="img/p_m${i}.jpg" alt="${m[0]}">${soc}</div><div><div class="pn">${m[0]}</div><div class="pr">${m[1]}</div><div class="pd">${m[2]}</div></div></div>`).join('')}</div>`;
+const T=[['Tal Senior','Senior Consultant'],['Omer Dotan','Senior Consultant'],['Liat Zehavi','Operation Manager'],['Yelena Gilman','Accountment Manager'],['Yael Avidan','Innovation Team Lead'],['Sahar Shalom','Senior Consultant'],['Tandu','Office Manager'],['Dani Shahar','Senior Consultant'],['Shira Rozantzig','Technical Draftperson'],['Tal Todres','Senior Consultant'],['Ophir Malkin','Senior Consultant'],['Gideon Alon','Senior Consultant, C4I']];
+$('#team').innerHTML=T.map((t,i)=>`<div class="tm"><img src="img/p_t${i}.jpg" alt="${t[0]}"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+const J=[['Technology Consultant for Security Systems and Communication Infrastructure','Full time, Petah Tikva, with work across the country','We are seeking a technology consultant/designer specializing in low-voltage (ELV) systems, including control and monitoring systems, CCTV, and access control systems.',['Designing technological solutions based on requirements.','Planning the deployment of systems.','Providing guidance and supervision.'],['Background and experience in low-voltage systems and/or passive communication infrastructure design.','Advantage: Academic degree (Technician/Practical Engineer/Engineer).','Advantage: Knowledge/experience with drafting software such as AutoCAD or Revit.']],
+['Project Manager – Security and Low-Voltage Systems','Full/Part time, Be’er Sheva area','We are seeking a project manager for the planning, management, and supervision of security and communication system installation and maintenance projects.',['Designing technological solutions based on requirements.','Project planning the deployment of systems.','Providing guidance and supervision.'],['Background and experience in planning and supervising security and communication system installation and maintenance work.','Advantage: Project management experience.']],
+['Electrical Designer','Full time, Central Israel','We are looking for a full-time electrical engineer for a position in central Israel.','The position involves planning and designing electrical systems, ensuring high-quality standards and compliance with regulations.',['Registered electrical engineer.','Listed in the Engineers’ Registry.','Mandatory: At least two years of experience in electrical design for public buildings and/or campuses (experience working in a design office).','Knowledge in preparing master plans and electrical design.']],
+['Technical Writer','Full time, Ashdod area','We are looking for a full-time technical writer.','Creating and Managing complex documentation in the fields of security, technology, and aviation. The position also offers opportunities to contribute to marketing content and collaborate on innovative projects.',['Native-level English proficiency.','Experience working with complex documents in the fields of security, technology, and aviation.','Mandatory: At least two years of experience in technical writing.','Advantage: Experience in marketing writing and/or prior experience in the aviation industry.']]];
+const li=a=>Array.isArray(a)?`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`:`<p>${a}</p>`;
+$('#jobs').innerHTML=J.map(j=>`<div class="job"><h3>${j[0]}</h3><div class="loc">${j[1]}</div><h4>Role overview:</h4><p>${j[2]}</p><h4>Responsibilities:</h4>${li(j[3])}<h4>Requirements:</h4>${li(j[4])}<div class="sp"></div><button class="btn" data-apply="${j[0]}">Apply Now</button></div>`).join('');
+
+/* forms */
+const FORMS={contact:`<form class="form"><div class="col"><input class="inp" required placeholder="First Name*"><input class="inp" required placeholder="Last Name*"><input class="inp" type="email" required placeholder="E-mail*"><input class="inp" placeholder="Subject"></div><div class="col"><textarea class="inp" placeholder="Message"></textarea><button class="btn">Submit</button></div></form><div class="ok"><b>Thank you!</b>Your message has been received — our team will get back to you shortly.<br><br><button class="btn" data-reset>Send another message</button></div>`,
+apply:`<form class="form"><div class="col"><input class="inp" required placeholder="Full Name*"><input class="inp" required placeholder="Phone*"><input class="inp" type="email" required placeholder="E-mail*"><input class="inp" name="pos" placeholder="Position"></div><div class="col"><textarea class="inp" placeholder="Message:" style="height:92px"></textarea><div class="upl"><span>Upload resume (.doc/PDF up to 5Mb)</span><label>Upload<input type="file" accept=".pdf,.doc,.docx" hidden></label></div><button class="btn">Apply</button></div></form><div class="ok"><b>Application sent</b>Thank you for your interest in joining TANDU.<br><br><button class="btn" data-reset>Submit another application</button></div>`};
+$$('[data-form]').forEach(d=>{d.innerHTML=FORMS[d.dataset.form];d.className='fwrap';});
+site.addEventListener('submit',e=>{e.preventDefault();e.target.parentNode.classList.add('sent');});
+site.addEventListener('change',e=>{if(e.target.type==='file'&&e.target.files[0]){const f=e.target.files[0];e.target.closest('.upl').querySelector('span').textContent=f.name+(f.size>5e6?' — file is over 5Mb':'');}});
+
+/* wheel */
+$('.hot').onclick=()=>scrollTo2('safecity');
+
+/* innovation slider (titles from Tandu's ITS project list) */
+const SL=[['i_park','Smart Parking','Identification and guidance for blue-and-white parking spaces. Solutions for managing enforcement of prohibited parking'],['i_s2','Traffic Enforcement & Monitoring','Needs definition, technological response design, tender and procurement support, and system piloting for municipalities and Israel Police'],['i_s3','BRT, HOV Lanes & Public Transport','Business strategy, pilot planning, procurement and implementation support for next-generation lanes and public transport systems']];
+const tr=$('#track');tr.innerHTML=SL.map(s=>`<img src="img/${s[0]}.jpg" alt="${s[1]}">`).join('');
+$('#sdots').innerHTML=SL.map((_,i)=>`<button aria-label="Slide ${i+1}"></button>`).join('');
+let si=0,auto=null;const setS=(i,scroll=true)=>{si=(i+SL.length)%SL.length;$('#slh').textContent=SL[si][1];$('#slp').textContent=SL[si][2];$$('#sdots button').forEach((b,k)=>b.classList.toggle('on',k===si));if(scroll)tr.scrollTo({left:tr.clientWidth*si,behavior:'smooth'});};
+$$('#sdots button').forEach((b,k)=>b.onclick=()=>setS(k));$('#sprev').onclick=()=>setS(si-1);$('#snext').onclick=()=>setS(si+1);
+tr.addEventListener('scroll',()=>{const k=Math.round(tr.scrollLeft/tr.clientWidth);if(k!==si)setS(k,false);});
+$('#play').onclick=()=>{if(auto){clearInterval(auto);auto=null;$('#play').textContent='▶';}else{auto=setInterval(()=>setS(si+1),2800);$('#play').textContent='❚❚';}};
+setS(0,false);
+
+/* projects */
+const PJ=[['Safe & Smart Cities',[['Jerusalem, Hod HaSharon, Ra’anana, Hadera, Lod, Nazareth, Ramla, Modi’in, Even Yehuda, Karmiel, South Sharon Regional Council, Jordan Valley Regional Council, and over 150 other municipalities and local authorities in Israel and worldwide','The projects encompassed the full lifecycle of planning, procurement, engineering support, and high-level supervision for the implementation of advanced technological systems — from needs assessment and a high-level technological concept, through tender documents, technical specifications and bills of quantities, to oversight of design reviews and acceptance testing (FAT/SAT), with quality assurance through final delivery. The projects also provided ongoing support to the Security and IT departments, and included command-and-control systems, CCTV with virtual matrix switching, video analytics, intrusion detection, public address, video walls, structured cabling, data networks and server rooms.',[],['JLM','HOD','RAA','HDR','LOD','NZR','MOD','KRM']]]],
+['Security Consulting',[['Israel Museum, Jerusalem, 2019','Definition of the museum’s integrated security concept, with an emphasis on reducing overall security costs and optimizing the balance between physical and technological security systems.',['Security Engineering','Infrastructure Design','Strategy & Innovation Consulting','Command & Control Centers'],['IMJ']],['Military Camps and Installations, 2015-2023','Threat and vulnerability risk assessment (TVRA) and the development of security concepts for various IDF facilities and camps, emphasizing the integration of innovation in physical security systems and the optimal use of advanced technologies. Dozens of sites nationwide.',['Security Engineering','Infrastructure Design','Emergency & Business Continuity Planning','Command & Control Centers'],['IDF']],['Airports - Nigeria, 2017-2018, Myanmar, 2020','TVRA and security concept design for airports in Nigeria and Myanmar, in accordance with international standards. Definition of operational and Command & Control concepts.',['Security Engineering','Infrastructure Design','Command & Control Centers'],['FAAN','MYA']]]],
+['Security Engineering',[['Railway and Light Rail Projects, 2019 - Present','Definition, design and implementation support for security systems in stations, operational and command and control centers, and maintenance depots. Projects include Blue Line, JNET, Nofit, and Israel Railways.',['Security Consulting','Cybersecurity & Consulting','Strategy & Innovation Consulting','Command & Control Centers'],['IR','NTA']],['Israel Electric Corporation, 2010 - Present','Definition, planning, and implementation support for security systems across IEC sites and national command centers. Includes operational requirements, technological specifications, tenders, and oversight of implementation.',['Security Consulting','Strategy & Innovation Consulting','Command & Control Centers','Emergency & Business Continuity Planning'],['IEC']]]],
+['Cybersecurity & Consulting',[['Ministry of Defense','Policy definition, risk assessments, development of cybersecurity tools, penetration testing, and procedure writing for the Ministry of Defense and the IDF (both operational and IT systems).',['Emergency & Business Continuity Planning'],['MOD']],['Ministry of Justice, 2020 - Present','Policy definition, risk assessments, cybersecurity tool development, penetration testing, and procedure writing for the Ministry of Justice, including operational, building management systems (BMS) & IT systems.',['Emergency & Business Continuity Planning'],['MOJ']]]],
+['Infrastructure Design',[['Ministry of Defense and IDF, 2010 - Present','Definition, design, management, and supervision of infrastructure and communication systems, power supply, low voltage, and BMS across hundreds of sites nationwide.',[],['MOD','IDF']],['Israel Electric Corporation Sites, 2020','Definition, design, management, and supervision of infrastructure and systems for communication, power supply, low voltage, and BMS at IEC sites, including the company’s central site in Gan Sorek.',[],['IEC']]]],
+['Emergency & Business Continuity Planning',[['Israel Postal Company, 2020 - 2024','Threat and scenario definition, service level and target setting, gap analysis of current conditions, development of emergency master plans, preparation of operational and business continuity plans, and procedures.',['Command & Control Centers'],['POST']],['Government Ministries - Justice, Transportation, Absorption, Finance, Foreign Affairs, Energy, and others, 2015 - Present','Custom emergency preparedness plans for various ministries, including threat definition, reference scenarios, target and service level setting, gap analysis, emergency master plans, work plans, continuity planning, and procedures.',['Command & Control Centers'],['MOJ','MOT','MOF','MFA','IAEA']]]],
+['ITS Consulting',[['Ministry of Transportation, Ayalon Highways, Netivei Israel, Yefe Nof, 2020 - Present','Definition of operational needs, design of technological responses (with a focus on innovation), business strategy, pilot planning, procurement and implementation support. Project examples: adaptive traffic lights, traffic counts, height barriers, BRT, bike lanes, V2X, HOV lanes, vehicles as sensors, WIM (Weight in Motion), MTMS.',['Command & Control Centers','Strategy & Innovation Consulting'],['MOT','AYL','NTV']],['Israel Police and Municipalities - Hod Hasharon, Bnei Brak, Be’er Sheva, Haifa, Tel Aviv, 2020 - Present','Traffic enforcement, monitoring, and control, including needs definition, technological response design, tender and procurement support, system piloting and implementation. Examples: smart parking enforcement, illegal public lane parking, urban parking monitoring, and command & control systems for traffic and mobility.',['Command & Control Centers','Strategy & Innovation Consulting'],['POL','HOD','BB','B7','HFA','TLV']]]],
+['Strategy & Innovation Consulting',[['Israel Aerospace Industries, ELTA, and MAFAT, 2018 - Present','Business strategy development, support for entering new business verticals, international market and technology surveys, and innovation culture implementation processes.',[],['IAI','ELTA']],['ALFA Group (Pelephone, Bezeq International, Bezeq), 2019 - 2025','Business strategy development and support for market expansion into new business verticals.',['ITS Consulting'],['BZQ','PLP']],['Malam Team, 2024 - Present','Business strategy development and support for entering new business verticals.',['ITS Consulting'],['MLM']]]],
+['Command & Control Centers',[['Municipalities - Tel Aviv, Lod, Ramla, Nazareth, Netivot, Sderot, Netanya, and over 190 municipalities in Israel and worldwide','Definition, design, and establishment of command & control centers for operational and emergency management. Includes defining operational concepts, technology selection, system integration, procedure development, and tailored implementation and operation.',[],['TLV','LOD','RML','NZR','NTV','SDR']],['Netivei Israel, Ayalon Highways','Definition, design, and establishment of command & control centers for operational and emergency management. Includes defining operational concepts, technology integration, and procedure development.',[],['NTV','AYL']]]]];
+const SVID={'Security Consulting':'consulting','Security Engineering':'engineering','Cybersecurity & Consulting':'cybersecurity','Command & Control Centers':'command','Infrastructure Design':'infrastructure','ITS Consulting':'its','Emergency & Business Continuity Planning':'emergency','Strategy & Innovation Consulting':'strategy'};
+const esc=s=>s.replace(/&/g,'&amp;');
+$('#pj').innerHTML=PJ.map(([t,items],k)=>`<div class="psec" id="pj-${k}"><div class="ptitle">${esc(t)}</div>${items.map(p=>`<div class="pblk"><div class="lgs">${p[3].map(l=>`<span class="lg">${l}</span>`).join('')}</div><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p><div class="chips">${p[2].map(c=>`<a class="chip" href="#services" data-t="sv-${SVID[c]}">${esc(c)}</a>`).join('')}</div></div>`).join('')}</div>`).join('');
+
+/* testimonials */
+const TS=[['The team executing the task is professional, efficient, courteous, and readily available as needed. The work is performed to the highest standards, within budget, and according to the planned schedule.','Oshrat Salomon','Municipal Hotline Manager<br>Hadera Municipality<br>Safe City, 2024'],['The company’s team demonstrates excellent professional capability and deep technical and operational expertise, enabling a thorough assessment of needs and the optimal adaptation of solutions to requirements.','Itzik Ben Shalosh','Deputy National Security Officer<br>Israel Electric Corporation<br>Nationwide Security and Protection Systems, 2022'],['Tandu employs expert consultants in the fields of security and emergency preparedness, and we fully trust their ability to define, recommend, and plan protection systems for water facilities on local, national, and international levels.','Danny Laker','Head of the Water Security Unit<br>Israel Water Authority<br>Water Facilities Protection, 2016'],['The company’s team includes professional consultants with extensive knowledge and experience. They are available, flexible in their operations, and possess a comprehensive view of all project aspects, including technology, procedures, and personnel.','Shai Zaid','Head of Security, Safety &amp; Emergency Services Department<br>Kfar Saba Municipality<br>Safe City, 2018']];
+const pages=[];for(let i=0;i<TS.length;i+=2)pages.push(TS.slice(i,i+2));
+$('#tt').innerHTML=pages.map(p=>`<div class="tpage">${p.map(t=>`<div class="tc"><q>${t[0]}</q><b>${t[1]}</b><span>${t[2]}</span></div>`).join('')}</div>`).join('');
+$('#tdots').innerHTML=pages.map((_,i)=>`<button aria-label="Page ${i+1}"></button>`).join('');
+let ti=0;const setT=i=>{ti=i;$('#tt').style.transform=`translateX(-${i*100}%)`;$$('#tdots button').forEach((b,k)=>b.classList.toggle('on',k===i));};
+$$('#tdots button').forEach((b,k)=>b.onclick=()=>setT(k));setT(0);
+
+/* blog */
+const P=[['Comprehensive Work Plan for the Safe City','b_t1','Building Urban Safety Through Smart Planning'],['How We Plan and Implement Technological Systems?','b_t2'],['Smart City Strategy: From Vision to Implementation','b_f0'],['AI in the Command Center: Seeing the Big Picture','b_f1'],['Intelligent Transportation: Lessons from Israel’s Highways','b_f2'],['Physical Cybersecurity for Critical Infrastructure','b_f3'],['Planning for Emergency and Business Continuity','b_f4'],['Inside a Modern Command & Control Center','b_f5']];
+const EX='Leaders from around the world gathered for a global climate summit, emphasizing the urgent need for coordinated action to address climate change.';
+const shareB=`<a href="#blog" data-toast="Share to LinkedIn" style="background:#0b5aa8">in</a><a href="#blog" data-toast="Share to X" style="background:#111">X</a><a href="#blog" data-toast="Share to Facebook" style="background:#1877f2">f</a>`;
+$('#trend').innerHTML=P.slice(0,2).map((p,i)=>`<a class="post" href="#post-${i+1}"><h3>${p[0]}</h3><p class="ex">${EX}</p><div class="meta">Wednesday 12, March 2024<span class="au"><i></i>John Doe</span></div><img src="img/${p[1]}.jpg" alt=""></a><div class="share" style="margin:0 0 64px">Share to ${shareB}</div>`).join('');
+const fi=(p,i)=>`<a class="fi" href="#post-${i+1}"><img src="img/${p[1]}.jpg" alt=""><div><small>Wednesday 12, March 2024</small><h4>${p[0]}</h4><p>Exploring breakthrough innovations, from planning to execution</p></div></a>`;
+$('#feat').innerHTML=P.slice(2,7).map((p,i)=>fi(p,i+2)).join('');
+const BODY1=['In an increasingly urbanized and interconnected world, the safety of a city is no longer just a matter of patrolling the streets or installing a few surveillance cameras. Today, a truly Safe City is one that integrates advanced technology, resilient infrastructure, efficient governance, and engaged communities into a holistic and sustainable approach to public safety.','The foundation of a Safe City begins with a clear and inclusive vision. This vision must prioritize the protection of its citizens across physical, digital, and social domains. The Safe City should not be a surveillance state, but a well-balanced ecosystem where safety, freedom, and livability coexist.','At the core of the work plan lies the transformation of urban infrastructure: well-lit streets, secure public transportation systems, clearly marked pedestrian zones, and urban layouts that discourage criminal activity through natural surveillance and smart design (CPTED).','Technology plays a pivotal role. Centralized command and control centers, equipped with real-time data streams from traffic cameras, drones, emergency call systems, and environmental sensors, allow city officials to monitor events as they unfold and respond with precision. Yet technology alone is not enough — a Safe City requires a well-coordinated emergency preparedness and response framework.','Community engagement stands as the final but most human pillar of the Safe City: neighborhood programs, mobile apps for anonymous tip submissions, and public forums that give residents a voice in their own safety.','The implementation must be phased and strategic — starting with a thorough assessment of current risks and vulnerabilities, followed by the gradual rollout of infrastructure upgrades and technology systems in high-priority areas, with clear metrics such as response times, citizen satisfaction and system reliability.','Ultimately, a Safe City is not just a technological achievement — it is a cultural and civic one. With a comprehensive, people-centered work plan, the Safe City can become a model not just of urban security, but of how we choose to live together in the future.'];
+const BODY2=['Every technological project at TANDU follows five milestones: defining vision and objectives; specification of concept and requirements; detailed design and procurement; management and supervision; and finally assimilation and training.','We begin by understanding the organization — its threats, operational routines and the goals it wants to reach. From there we write the operational concept and the requirements that every later decision will be measured against.','Detailed design turns the concept into specifications, bills of quantities and tender documents. During implementation we supervise integrators, run design reviews and lead factory and site acceptance tests (FAT/SAT).','The project is complete only when the people who operate the system are confident using it — which is why assimilation, procedures and training are part of every delivery.'];
+const BODYX=t=>[`${t} is one of the areas where TANDU combines consulting, engineering and project management experience gathered over more than 35 years and 1,500 projects.`,'Each engagement starts with needs assessment and a clear operational concept, continues through specification, procurement and supervision, and ends with assimilation and training for the teams who will operate the system.','This article is a placeholder in the prototype — the full text is published on the live Tandu blog.'];
+const showPost=n=>{const p=P[n-1]||P[0];$('#aimg').src=`img/${n===1?'b_art1':p[1]}.jpg`;$('#ah').innerHTML=p[0]+(p[2]?':<br>'+p[2]:'');$('#abody').innerHTML=(n===1?BODY1:n===2?BODY2:BODYX(p[0])).map(x=>`<p>${x}</p>`).join('');$('#more').innerHTML=P.map((q,i)=>[q,i]).filter(x=>x[1]!==n-1).slice(0,4).map(([q,i])=>fi(q,i)).join('');};
+$('#ashare').innerHTML=shareB;$('#ashare').className='top share';
+$('#totop').onclick=()=>scr.scrollTo({top:0,behavior:'smooth'});
+
+/* toast */
+let tt0;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.top=(scr.scrollTop/parseFloat(getComputedStyle(site).getPropertyValue('--z')||1)+scr.clientHeight/parseFloat(getComputedStyle(site).getPropertyValue('--z')||1)-110)+'px';t.style.bottom='auto';t.classList.add('on');clearTimeout(tt0);tt0=setTimeout(()=>t.classList.remove('on'),2200);};
+
+/* language */
+$('#lang button').onclick=e=>{e.stopPropagation();$('#lang').classList.toggle('open');};
+$$('#lang li').forEach(l=>l.onclick=()=>{$('#lang').classList.remove('open');if(l.dataset.l==='he')toast('Hebrew (RTL) version — not included in this prototype');});
+document.addEventListener('click',()=>$('#lang').classList.remove('open'));
+
+/* stats count-up */
+let counted=false;const count=()=>{if(counted)return;counted=true;$$('.stats b').forEach(b=>{const n=+b.dataset.n,sm=b.querySelector('small'),t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1200),v=Math.round(n*(1-Math.pow(1-k,3)));b.firstChild.textContent=v;if(k<1)requestAnimationFrame(f);};if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(f);});};
+
+/* ROUTER */
+const NAMES={home:'Home',about:'About',services:'Services','smart-cities':'Safe & Smart Cities',innovation:'Innovation',projects:'Projects',clients:'Clients',blog:'Blog',post:'Blog article',contact:'Contact',legal:'Legal'};
+let target=null;
+const zoom=()=>parseFloat(getComputedStyle(site).getPropertyValue('--z'))||1;
+function scrollTo2(id){const el=document.getElementById(id);if(!el)return;const y=el.getBoundingClientRect().top-scr.getBoundingClientRect().top+scr.scrollTop-(id.startsWith('pj-')||id.startsWith('sv-')?110*zoom():0);scr.scrollTo({top:y,behavior:'smooth'});if(id.startsWith('pj-')||id.startsWith('sv-')){el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl');}}
+function render(){let h=(location.hash||'#home').slice(1);let r=h,lt='';
+ if(/^post-\d+$/.test(h)){r='post';showPost(+h.split('-')[1]);}
+ if(h==='terms'||h==='privacy'){r='legal';$('#lgt').textContent=h==='terms'?'Terms and Conditions':'Privacy Policy';}
+ if(!NAMES[r])r='home';
+ $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+r));
+ $$('.menu a').forEach(a=>a.classList.toggle('cur',a.dataset.r===r||(r==='post'&&a.dataset.r==='blog')));
+ $('#crumb').textContent=NAMES[r];
+ if(target){const t=target;target=null;scr.scrollTo({top:0});requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo2(t)));}else scr.scrollTo({top:0});
+ if(r==='home'){counted=false;count();}}
+site.addEventListener('click',e=>{
+ const ts=e.target.closest('[data-toast]');if(ts){e.preventDefault();toast(ts.dataset.toast);return;}
+ const ap=e.target.closest('[data-apply]');if(ap){const f=$('#p-about [name=pos]');const w=f.closest('.fwrap');w.classList.remove('sent');f.value=ap.dataset.apply;scr.scrollTo({top:w.getBoundingClientRect().top-scr.getBoundingClientRect().top+scr.scrollTop-180*zoom(),behavior:'smooth'});return;}
+ const rs=e.target.closest('[data-reset]');if(rs){const w=rs.closest('.fwrap');w.classList.remove('sent');w.querySelector('form').reset();return;}
+ const a=e.target.closest('a[href^="#"],[data-t]');if(!a)return;
+ const t=a.dataset.t;const href=a.getAttribute('href');
+ if(t&&!href){scrollTo2(t);return;}
+ if(t)target=t;
+ if(href&&href===(location.hash||'#home')){e.preventDefault();render();}
+});
+addEventListener('hashchange',render);render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PMG Redesign — Process</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: designer's case-study notebook — calm, precise, annotated
+   IDEA: a drafting table — blueprint grid paper, grey low-fi frames, cyan pins that explain each decision
+   PICTURE: the wireframes themselves, large, with numbered pins tied to notes beside them
+   COLOUR and TYPE: paper white + grid, graphite greys for frames, PMG cyan for annotation, orange only for the CTA; Montserrat heads, Inter body
+   LAYOUT: process strip → audit → sitemap before/after → flows → annotated frames → decisions → link to prototype */
+:root{color-scheme:light;--c:#00B9FF;--c2:#0092D6;--o:#F15A2C;--ink:#0F1C28;--mut:#5A6B79;--g1:#F3F5F7;--g2:#E3E8EC;--g3:#C9D2D9;--g4:#9AA7B2;--line:#DCE6EE;--paper:#FBFCFD}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(#EEF3F7 1px,transparent 1px),linear-gradient(90deg,#EEF3F7 1px,transparent 1px);background-size:24px 24px}
+h1,h2,h3{font-family:Montserrat,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,56px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3vw,38px);font-weight:700;letter-spacing:-.01em}
+h3{font-size:18px;font-weight:700}
+p{margin:0 0 1em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,18px)}
+.band{padding:clamp(48px,7vw,96px) 0}
+.lead{font-size:18px;color:var(--mut);max-width:66ch}
+.sh{margin-bottom:36px}.sh p{margin-top:12px}
+.toc{position:sticky;top:0;z-index:5;background:rgba(251,252,253,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:10px}
+.toc a{flex:none;padding:8px 14px;border-radius:99px;text-decoration:none;color:var(--mut);font-weight:500;font-size:14px}
+.toc a:hover{background:#fff;color:var(--c2)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 24px;border-radius:99px;background:var(--o);color:#fff;font:600 16px Montserrat,sans-serif;text-decoration:none;box-shadow:0 10px 20px -10px rgba(241,90,44,.8)}
+.btn.s{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+/* hero */
+.hero{padding:clamp(48px,7vw,88px) 0 40px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:28px;font-size:14px;color:var(--mut)}
+.hero .meta b{display:block;color:var(--ink);font-size:15px}
+/* process */
+.proc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.proc>div{padding:24px 22px;border-left:1px dashed var(--line);position:relative}
+.proc>div:first-child{border:0}
+.proc .k{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#E6F7FF;color:var(--c2);font:700 15px Montserrat;margin-bottom:14px}
+.proc>div.on .k{background:var(--c);color:#fff}
+.proc h3{margin-bottom:6px}.proc p{font-size:14px;color:var(--mut);margin:0}
+.proc small{display:block;margin-top:12px;font-size:12px;font-weight:600;color:var(--c2)}
+@media(max-width:900px){.proc{grid-template-columns:1fr}.proc>div{border-left:0;border-top:1px dashed var(--line)}}
+/* audit */
+.audit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ac{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.ac b{display:block;font:800 40px/1 Montserrat;color:var(--ink)}
+.ac b.o{color:var(--o)}
+.ac span{display:block;margin-top:8px;font-size:14px;color:var(--mut)}
+@media(max-width:900px){.audit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.issues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.issue{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:grid;grid-template-columns:auto 1fr;gap:14px}
+.issue i{width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--o)}
+.issue i.m{background:#F5B33D}.issue i.l{background:var(--g4)}
+.issue h3{font-size:16px;margin-bottom:4px}.issue p{margin:0;font-size:14px;color:var(--mut)}
+.issue p em{font-style:normal;color:var(--c2);font-weight:600}
+@media(max-width:760px){.issues{grid-template-columns:1fr}}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--mut);margin-top:14px;flex-wrap:wrap}.legend span{display:flex;gap:6px;align-items:center}.legend i{width:9px;height:9px;border-radius:50%;display:block}
+/* sitemap */
+.maps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px}
+@media(max-width:960px){.maps{grid-template-columns:1fr}}
+.mapc{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px}
+.mapc h3{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.pill{font:600 12px Inter;padding:4px 10px;border-radius:99px;background:var(--g1);color:var(--mut)}
+.pill.c{background:#E6F7FF;color:var(--c2)}
+.tree{display:grid;gap:10px}
+.node{border:1.5px solid var(--g3);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;background:#fff;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.node.root{background:var(--ink);color:#fff;border-color:var(--ink);justify-self:start}
+.kids{display:grid;gap:6px;padding-left:22px;border-left:1.5px dashed var(--g3);margin-left:14px}
+.kids .node{font-weight:500;font-size:13px}
+.node.dead{border-style:dashed;color:var(--o);border-color:#F8B9A5}
+.node.dup{background:#FFF7E8;border-color:#F5C66E}
+.node.new{border-color:var(--c);background:#F0FAFF}
+.node.soon{color:var(--g4);border-style:dashed}
+.node em{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--g1);color:var(--mut);white-space:nowrap}
+.node.new em{background:var(--c);color:#fff}.node.dead em{background:#FFE5DC;color:var(--o)}.node.dup em{background:#FCE3B0;color:#8A5A00}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:620px){.cols{grid-template-columns:1fr}}
+/* flows */
+.flows{display:grid;gap:18px}
+.flow{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 24px}
+.flow h3{margin-bottom:4px}.flow>p{font-size:14px;color:var(--mut)}
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.st{padding:10px 14px;border-radius:12px;background:var(--g1);font-size:14px;font-weight:600;border:1px solid var(--g2)}
+.st small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.st.goal{background:#FFF1EC;border-color:#FAC9B8;color:#B5401A}
+.ar{color:var(--c);font-weight:700}
+/* wireframes */
+.wfrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start;margin-bottom:72px}
+.wfrow.m{grid-template-columns:minmax(0,.7fr) minmax(0,1fr)}
+@media(max-width:960px){.wfrow,.wfrow.m{grid-template-columns:1fr}}
+.frame{background:#fff;border:1.5px solid var(--g3);border-radius:14px;overflow:hidden;box-shadow:0 24px 50px -30px rgba(15,28,40,.35);position:relative}
+.frame .chrome{height:30px;background:var(--g1);border-bottom:1px solid var(--g2);display:flex;align-items:center;gap:6px;padding:0 12px}
+.frame .chrome i{width:9px;height:9px;border-radius:50%;background:var(--g3)}
+.frame .chrome span{margin-left:10px;font-size:11px;color:var(--g4);background:#fff;border-radius:6px;padding:2px 10px;flex:1;max-width:260px}
+.frame.phone{max-width:300px;margin:0 auto;border-radius:32px;border-width:6px;border-color:#2A3540}
+.frame.phone .chrome{display:none}
+.wf{padding:14px;display:grid;gap:12px;position:relative}
+.r{display:flex;gap:10px;align-items:center}
+.r.sb{justify-content:space-between}
+.g{display:grid;gap:10px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ln{height:8px;border-radius:4px;background:var(--g2)}
+.ln.d{background:var(--g3)}.ln.h{height:16px;background:#4B5865}.ln.h2{height:12px;background:#6C7884}
+.box{border-radius:10px;background:var(--g1);border:1.5px solid var(--g2);padding:12px;display:grid;gap:7px;align-content:start}
+.ph{border-radius:10px;background:var(--g1) linear-gradient(to top right,transparent calc(50% - 1px),var(--g3) 50%,transparent calc(50% + 1px)),linear-gradient(to bottom right,transparent calc(50% - 1px),var(--g3) 50%,transparent calc(50% + 1px));border:1.5px solid var(--g2)}
+.circ{border-radius:50%;aspect-ratio:1;background:var(--g1);border:1.5px solid var(--g3)}
+.b{height:22px;border-radius:99px;background:#6C7884;width:80px;flex:none}
+.b.o{background:var(--o)}.b.s{background:#fff;border:1.5px solid var(--g3)}
+.ic{width:24px;height:24px;border-radius:7px;background:var(--g3);flex:none}
+.nav{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--g2)}
+.nav .lg{width:28px;height:28px;border-radius:6px;background:#4B5865}
+.nav .it{height:7px;width:44px;border-radius:4px;background:var(--g3)}
+.wave{height:100%;background:repeating-linear-gradient(180deg,transparent 0 9px,var(--g2) 9px 10px)}
+.foot{background:#6C7884;padding:14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.foot .ln{background:#9AA7B2}
+.pin{position:absolute;z-index:2;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font:700 12px Montserrat;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(0,185,255,.2)}
+.notes{display:grid;gap:12px;counter-reset:n}
+.note{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.note .pin{position:static;box-shadow:none}
+.note h3{font-size:15px;margin-bottom:2px}.note p{margin:0;font-size:14px;color:var(--mut)}
+.wfh{margin-bottom:16px}.wfh p{font-size:15px;color:var(--mut);margin:8px 0 0}
+.dd{position:absolute;background:#fff;border:1.5px solid var(--c);border-radius:10px;padding:10px;box-shadow:0 16px 30px -16px rgba(0,120,190,.5);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;z-index:1}
+.dd .box{background:#fff}
+.soonb{font-size:9px;font-weight:700;color:var(--c2);background:#E6F7FF;border-radius:99px;padding:1px 6px;align-self:start;justify-self:start}
+.smwrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px 24px}
+.sm{min-width:1040px}
+.sm .home{display:flex;justify-content:center;position:relative;padding-bottom:28px}
+.sm .home::after{content:"";position:absolute;left:50%;bottom:0;height:28px;border-left:2px solid var(--g3)}
+.sm .l1{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;position:relative;padding-top:24px}
+.sm .l1::before{content:"";position:absolute;top:0;left:8.3%;right:8.3%;border-top:2px solid var(--g3)}
+.sm .col{position:relative;display:grid;gap:8px;align-content:start}
+.sm .col::before{content:"";position:absolute;top:-24px;left:50%;height:24px;border-left:2px solid var(--g3)}
+.sm .sub{display:grid;gap:6px;margin-left:12px;padding-left:12px;border-left:2px solid var(--g2)}
+.sm .sub .sub{margin-top:2px}
+.sn{position:relative;border:1.5px solid var(--g3);background:#fff;border-radius:10px;padding:7px 22px 7px 10px;font-size:13px;font-weight:600;display:grid;gap:1px}
+.sn small{font:500 11px Inter;color:var(--g4)}
+.sn::before{content:"";position:absolute;left:-14px;top:50%;width:12px;border-top:2px solid var(--g2)}
+.col>.sn::before,.home .sn::before{display:none}
+.sn.l1n{background:var(--ink);border-color:var(--ink);color:#fff}.sn.l1n small{color:#9AA7B2}
+.sn.root{background:var(--c);border-color:var(--c);color:#fff;padding:10px 22px;font-size:15px}.sn.root small{color:#DFF6FF}
+.sn.soon{border-style:dashed;color:var(--g4)}
+.sn.anc{border-style:dotted}
+.sn i{position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:3px}
+.t1{background:var(--c)}.t2{background:#6C5CE7}.t3{background:#00B894}.t4{background:#F5B33D}.t5{background:#E17055}.t6{background:#0984E3}.t7{background:#636E72}
+.smleg{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:18px;font-size:13px;color:var(--mut)}.smleg span{display:flex;gap:6px;align-items:center}.smleg i{width:10px;height:10px;border-radius:3px;display:block}
+.util{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px dashed var(--line);align-items:center;font-size:13px;color:var(--mut)}
+/* decisions */
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 13px Inter;color:var(--mut);background:var(--g1)}
+td b{font-family:Montserrat}
+td:last-child{color:var(--mut)}
+@media(max-width:700px){table{font-size:13px}thead{display:none}tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:4px 16px}}
+.kit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.kit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kit .frame{padding:16px}.kit h3{font-size:14px;margin:12px 0 2px}.kit p{font-size:13px;color:var(--mut);margin:0}
+.end{background:var(--ink);color:#fff;border-radius:28px;padding:clamp(32px,5vw,56px);display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.end p{color:#B9C6D1;margin:10px 0 0}
+@media(max-width:700px){.end{grid-template-columns:1fr}}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<p style="font:600 14px Inter;color:var(--c2);margin-bottom:14px">Case study · UX/UI redesign · B2B website</p>
+<h1>PMG website: from 18 loose pages to one connected prototype</h1>
+<p class="lead" style="margin-top:20px">I redesigned the site I originally made for Pravda Media Group (PMG), a B2B go-to-market consultancy, about ten years ago. The goal: keep the brand’s light, nautical character, fix the broken information architecture, update the content to the company’s current AI-driven positioning, and ship a fully clickable prototype.</p>
+<div class="meta"><div><b>Role</b>UX/UI designer</div><div><b>Scope</b>Audit, IA, wireframes, UI, prototype</div><div><b>Output</b>25 views, desktop and mobile</div><div><b>Sources</b>18 original mockups + current pmg.team</div></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px"><a class="btn" href="pmg.html">Open the prototype</a><a class="btn s" href="#wireframes">Jump to wireframes</a></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#process">Process</a><a href="#audit">Audit</a><a href="#ia">Information architecture</a><a href="#sitemap">Site map</a><a href="#flows">User flows</a><a href="#wireframes">Wireframes</a><a href="#kit">Components</a><a href="#decisions">Decisions</a></div></nav>
+
+<section class="band" id="process"><div class="wrap">
+<div class="sh"><h2>Process</h2><p class="lead">Five steps, each one producing an artifact the next step builds on.</p></div>
+<div class="proc">
+<div><div class="k">1</div><h3>Audit</h3><p>Reviewed all 18 original mockups and 3 menu states against the live site.</p><small>→ issue list</small></div>
+<div><div class="k">2</div><h3>Content mapping</h3><p>Matched old page copy with current positioning, clients, outcomes and resources from pmg.team.</p><small>→ content inventory</small></div>
+<div><div class="k">3</div><h3>IA &amp; flows</h3><p>Merged duplicates, closed dead ends, defined three primary user journeys.</p><small>→ sitemap, flows</small></div>
+<div class="on"><div class="k">4</div><h3>Wireframes</h3><p>Low-fi layouts for each page template, annotated with the reasoning.</p><small>→ 7 templates</small></div>
+<div><div class="k">5</div><h3>UI &amp; prototype</h3><p>Applied the refreshed visual system and wired every link, menu and form.</p><small>→ clickable prototype</small></div>
+</div></div></section>
+
+<section class="band" id="audit" style="padding-top:0"><div class="wrap">
+<div class="sh"><h2>Audit: what the original site got wrong</h2><p class="lead">The visual language held up. The structure didn’t: the menu promised pages that didn’t exist, and several pages repeated each other.</p></div>
+<div class="audit"><div class="ac"><b>18</b><span>Original page mockups</span></div><div class="ac"><b class="o">9</b><span>Menu and footer links with no destination</span></div><div class="ac"><b class="o">3</b><span>Pairs of near-duplicate pages</span></div><div class="ac"><b class="o">6</b><span>Different labels for the same contact action</span></div></div>
+<div class="issues">
+<div class="issue"><i></i><div><h3>Client Successes had no page</h3><p>A top-level nav item and 4 footer links pointed nowhere, and the menu showed 3 case studies while the footer showed 4. <em>→ New clients page + case template</em></p></div></div>
+<div class="issue"><i></i><div><h3>Services menu led to dead ends</h3><p>Online Events, Content/Video, Sales Training/Onboarding and Raise LTV had no pages. <em>→ “Soon” states, merged pages, anchor section</em></p></div></div>
+<div class="issue"><i class="m"></i><div><h3>Duplicated content</h3><p>Account Penetration and ABM repeated the same “ABM since 2015” copy, and the two Stack pages shared one template and partner list. <em>→ Split by audience: sales vs marketing</em></p></div></div>
+<div class="issue"><i class="m"></i><div><h3>Empty or placeholder content</h3><p>Lorem ipsum testimonials, a blank diagram area on The PMG Method, and “[link to buyer engagement page]” left in the copy. <em>→ Real quotes, two-phase diagram</em></p></div></div>
+<div class="issue"><i class="m"></i><div><h3>Mega menu hard to read</h3><p>A semi-transparent panel over the photo made disabled items nearly invisible. <em>→ Solid panel, explicit “Soon” badges</em></p></div></div>
+<div class="issue"><i class="l"></i><div><h3>Outdated positioning</h3><p>The site predates the company’s AI platform (Graphene), and some partners have since merged (Drift into Salesloft). <em>→ AI layer added, partner list updated</em></p></div></div>
+</div>
+<div class="legend"><span><i style="background:var(--o)"></i>High severity</span><span><i style="background:#F5B33D"></i>Medium</span><span><i style="background:var(--g4)"></i>Low</span></div>
+</div></section>
+
+<section class="band" id="ia" style="padding-top:0"><div class="wrap">
+<div class="sh"><h2>Information architecture: before and after</h2><p class="lead">The navigation labels stayed the same, so returning visitors still recognize the site. Everything under them was rebuilt so every item leads somewhere.</p></div>
+<div class="maps">
+<div class="mapc"><h3>Before <span class="pill">18 pages, 9 dead links</span></h3><div class="tree">
+<div class="node root">Home</div>
+<div class="kids"><div class="node">Company</div><div class="kids"><div class="node">About</div><div class="node">Partners</div><div class="node dead">Careers <em>no page</em></div></div>
+<div class="node">Services</div><div class="kids"><div class="node dup">Account Penetration <em>duplicate</em></div><div class="node dup">ABM <em>duplicate</em></div><div class="node dup">Sales Stack <em>duplicate</em></div><div class="node dup">Marketing Stack <em>duplicate</em></div><div class="node dead">Online Events <em>no page</em></div><div class="node dead">Content / Video <em>no page</em></div><div class="node dead">Sales Training <em>no page</em></div><div class="node dead">Raise LTV <em>no page</em></div></div>
+<div class="node">How we do it</div><div class="node dead">Client Successes <em>no page</em></div><div class="node">What’s New</div><div class="kids"><div class="node dead">Webinars / Press <em>no page</em></div></div></div>
+</div></div>
+<div class="mapc"><h3>After <span class="pill c">25 views, 0 dead links</span></h3><div class="tree"><div class="node root">Home</div></div>
+<div class="cols" style="margin-top:14px">
+<div class="tree"><div class="node">Company</div><div class="kids"><div class="node">About PMG</div><div class="node">Technology partners</div><div class="node new">Careers <em>new</em></div><div class="node">Contact</div></div><div class="node">Buyer Engagement</div><div class="node">How we do it</div><div class="kids"><div class="node">PMG Method</div><div class="node new">Graphene AI <em>new</em></div></div></div>
+<div class="tree"><div class="node">Services</div><div class="kids"><div class="node">Accelerate Marketing</div><div class="kids"><div class="node">Campaigns</div><div class="node">ABM</div><div class="node">Automation</div><div class="node">Whitepaper</div><div class="node">Mktg stack</div><div class="node soon">Events <em>soon</em></div><div class="node soon">Video <em>soon</em></div></div><div class="node">Accelerate Sales</div><div class="kids"><div class="node">Account penetration</div><div class="node new">Tools &amp; training <em>merged</em></div></div><div class="node">Accelerate Revenue</div><div class="kids"><div class="node new">Raise LTV <em>section</em></div></div></div></div>
+<div class="tree"><div class="node new">Client Successes <em>new</em></div><div class="kids"><div class="node new">Clients &amp; outcomes</div><div class="node new">Case study ×3</div></div><div class="node">What’s New</div><div class="kids"><div class="node new">Feed + filters <em>new</em></div><div class="node">#B2BTalks</div></div><div class="node new">Privacy · Accessibility</div></div>
+</div></div>
+</div><div class="sh" style="margin-top:56px" id="sitemap"><h2>Site map</h2><p class="lead">Every view in the prototype, by level, with its URL and the page template it uses. Dotted boxes are sections inside a page; dashed boxes are planned pages.</p></div>
+<div class="smwrap"><div class="sm"><div class="home"><div class="sn root">Home<small>#home</small></div></div><div class="l1"><div class="col"><div class="sn l1n">Company<small>#about</small></div><div class="sub"><div class="sn ">About PMG<small>#about</small><i class="t2"></i></div><div class="sn ">Technology partners<small>#partners</small><i class="t7"></i></div><div class="sn ">Careers<small>#careers</small><i class="t2"></i></div><div class="sn ">Contact<small>#contact</small><i class="t7"></i></div></div></div><div class="col"><div class="sn l1n">Buyer Engagement<small>#buyer-engagement</small><i class="t4"></i></div></div><div class="col"><div class="sn l1n">Services<small>#accelerate-marketing</small></div><div class="sub"><div class="sn ">Accelerate Marketing<small>#accelerate-marketing</small><i class="t2"></i></div><div class="sub"><div class="sn ">Campaign management<small>#campaign-management</small><i class="t3"></i></div><div class="sn ">Account-based marketing<small>#abm</small><i class="t3"></i></div><div class="sn ">Marketing automation<small>#marketing-automation</small><i class="t3"></i></div><div class="sub"><div class="sn ">Whitepaper landing<small>#whitepaper</small><i class="t7"></i></div></div><div class="sn ">Marketing stack<small>#marketing-stack</small><i class="t3"></i></div><div class="sn soon">Online events<small>coming soon</small></div><div class="sn soon">Content &amp; video<small>coming soon</small></div></div><div class="sn ">Accelerate Sales<small>#accelerate-sales</small><i class="t2"></i></div><div class="sub"><div class="sn ">Account penetration<small>#account-penetration</small><i class="t3"></i></div><div class="sn ">Tools, training &amp; onboarding<small>#sales-training</small><i class="t3"></i></div></div><div class="sn ">Accelerate Revenue<small>#accelerate-revenue</small><i class="t2"></i></div><div class="sub"><div class="sn anc">Raise LTV<small>#ltv</small></div></div></div></div><div class="col"><div class="sn l1n">How we do it<small>#method</small></div><div class="sub"><div class="sn ">The PMG Method<small>#method</small><i class="t2"></i></div><div class="sub"><div class="sn anc">Graphene AI<small>#graphene</small></div></div></div></div><div class="col"><div class="sn l1n">Client Successes<small>#clients</small></div><div class="sub"><div class="sn ">Clients &amp; outcomes<small>#clients</small><i class="t2"></i></div><div class="sub"><div class="sn ">Cybersecurity ABM<small>#case-cyber</small><i class="t5"></i></div><div class="sn ">Signal-led SDR<small>#case-saas</small><i class="t5"></i></div><div class="sn ">Content to pipeline<small>#case-fintech</small><i class="t5"></i></div></div></div></div><div class="col"><div class="sn l1n">What’s New<small>#whats-new</small></div><div class="sub"><div class="sn ">Feed: all<small>#whats-new</small><i class="t6"></i></div><div class="sub"><div class="sn ">Blog<small>#news-blog</small><i class="t6"></i></div><div class="sn ">Webinars<small>#news-webinars</small><i class="t6"></i></div><div class="sn ">Podcast<small>#news-podcast</small><i class="t6"></i></div><div class="sn anc">External blog<small>blog.pmg.team</small></div></div><div class="sn ">#B2BTalks<small>#b2btalks</small><i class="t7"></i></div></div></div></div>
+<div class="util"><b style="color:var(--ink)">Global, in header and footer:</b><div class="sn ">Contact us CTA<small>#contact</small><i class="t7"></i></div><div class="sn ">Privacy policy<small>#privacy</small><i class="t7"></i></div><div class="sn ">Accessibility<small>#accessibility</small><i class="t7"></i></div></div></div></div>
+<div class="smleg"><span><i class="t2"></i>Hub / content page</span><span><i class="t3"></i>Service page</span><span><i class="t4"></i>Interactive journey</span><span><i class="t5"></i>Case study</span><span><i class="t6"></i>Content feed</span><span><i class="t7"></i>Form / utility</span></div></div></section>
+
+<section class="band" id="flows" style="padding-top:0"><div class="wrap">
+<div class="sh"><h2>Primary user flows</h2><p class="lead">Every page ends in one of three conversions: talk to sales, download content, or join the community. Each flow is designed to reach its goal in three clicks or fewer.</p></div>
+<div class="flows">
+<div class="flow"><h3>The evaluator: “Can PMG solve my problem?”</h3><p>VP Marketing comparing agencies. Needs relevance, proof, then a low-friction contact.</p><div class="steps"><div class="st">Home<small>3 engines</small></div><span class="ar">→</span><div class="st">Service hub<small>Accelerate Marketing</small></div><span class="ar">→</span><div class="st">Service page<small>ABM</small></div><span class="ar">→</span><div class="st goal">Inline form<small>Let’s talk</small></div></div></div>
+<div class="flow"><h3>The skeptic: “Show me results”</h3><p>Sales leader who trusts proof over promises. Starts from outcomes, not services.</p><div class="steps"><div class="st">Home<small>Outcome stats</small></div><span class="ar">→</span><div class="st">Client Successes<small>Logos + outcomes</small></div><span class="ar">→</span><div class="st">Case study<small>Challenge → approach</small></div><span class="ar">→</span><div class="st goal">Contact<small>CTA band</small></div></div></div>
+<div class="flow"><h3>The learner: “I’m not ready to buy”</h3><p>Marketer researching a topic. The site earns their contact details with value, then nurtures them.</p><div class="steps"><div class="st">Blog / search<small>Entry</small></div><span class="ar">→</span><div class="st">What’s New<small>Filtered feed</small></div><span class="ar">→</span><div class="st goal">Whitepaper<small>Gated form</small></div><span class="ar">or</span><div class="st goal">#B2BTalks<small>Join community</small></div></div></div>
+</div></div></section>
+
+<section class="band" id="wireframes" style="padding-top:0"><div class="wrap">
+<div class="sh"><h2>Wireframes</h2><p class="lead">Seven templates cover all 25 views. Low fidelity on purpose: grey blocks keep the review on hierarchy and flow, not colour. Numbered pins match the notes beside each frame.</p></div>
+
+<div class="wfrow"><div><div class="wfh"><h3>Home</h3><p>Sells the outcome first, then routes to the right service.</p></div>
+<div class="frame"><div class="chrome"><i></i><i></i><i></i><span>pmg.team/#home</span></div>
+<div class="nav"><div class="lg"></div><div style="flex:1"></div><div class="it"></div><div class="it"></div><div class="it"></div><div class="it"></div><div class="it"></div><div class="it"></div><div class="b o" style="width:60px"></div></div>
+<div class="wf">
+<span class="pin" style="left:22px;top:22px">1</span>
+<div class="g g2" style="border-radius:12px;background:#E9EEF2;padding:22px;min-height:180px"><div class="g" style="align-content:center"><div class="ln" style="width:40%"></div><div class="ln h" style="width:85%"></div><div class="ln h" style="width:60%"></div><div class="ln d" style="width:75%"></div><div class="r"><div class="b o"></div><div class="b s"></div></div></div><div class="ph"></div></div>
+<span class="pin" style="left:2px;top:204px">2</span>
+<div class="r" style="justify-content:space-around;padding:6px 0"><div class="ln" style="width:9%"></div><div class="ln" style="width:9%"></div><div class="ln" style="width:9%"></div><div class="ln" style="width:9%"></div><div class="ln" style="width:9%"></div><div class="ln" style="width:9%"></div><div class="ln" style="width:9%"></div></div>
+<span class="pin" style="left:2px;top:236px">3</span>
+<div class="g g2" style="align-items:center"><div class="g"><div class="ln h2" style="width:60%"></div><div class="box"><div class="r"><div class="ic"></div><div class="ln d" style="width:50%"></div></div><div class="ln" style="width:80%"></div></div><div class="box"><div class="r"><div class="ic"></div><div class="ln d" style="width:50%"></div></div><div class="ln" style="width:80%"></div></div><div class="box"><div class="r"><div class="ic"></div><div class="ln d" style="width:50%"></div></div><div class="ln" style="width:80%"></div></div></div><div class="circ" style="width:70%;justify-self:center"></div></div>
+<span class="pin" style="left:22px;top:470px">4</span>
+<div class="g g4" style="background:#4B5865;border-radius:12px;padding:16px"><div class="g"><div class="ln" style="background:#9AA7B2;height:14px;width:50%"></div><div class="ln" style="background:#6C7884;width:80%"></div></div><div class="g"><div class="ln" style="background:#9AA7B2;height:14px;width:50%"></div><div class="ln" style="background:#6C7884;width:80%"></div></div><div class="g"><div class="ln" style="background:#9AA7B2;height:14px;width:50%"></div><div class="ln" style="background:#6C7884;width:80%"></div></div><div class="g"><div class="ln" style="background:#9AA7B2;height:14px;width:50%"></div><div class="ln" style="background:#6C7884;width:80%"></div></div></div>
+<div class="g g3"><div class="box"><div class="ln d" style="width:40%"></div><div class="ln" style="width:90%"></div></div><div class="box"><div class="ln d" style="width:40%"></div><div class="ln" style="width:90%"></div></div><div class="box"><div class="ln d" style="width:40%"></div><div class="ln" style="width:90%"></div></div></div>
+<span class="pin" style="left:22px;top:620px">5</span>
+<div class="box" style="background:#E9EEF2;min-height:80px"><div class="ln d" style="width:30%"></div><div class="g g2"><div class="ln" style="height:40px"></div><div class="ln" style="height:40px"></div></div></div>
+<div class="g g2"><div class="box"><div class="r"><div class="circ" style="width:28px"></div><div class="ln" style="flex:1"></div></div><div class="ln" style="width:70%"></div></div><div class="box"><div class="r"><div class="circ" style="width:28px"></div><div class="ln" style="flex:1"></div></div><div class="ln" style="width:70%"></div></div></div>
+<span class="pin" style="right:2px;bottom:28px">6</span>
+<div class="r sb" style="background:#9AA7B2;border-radius:12px;padding:16px"><div class="ln" style="background:#fff;width:40%;height:12px"></div><div class="b o"></div></div>
+</div><div class="foot"><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div></div></div>
+<div class="notes" style="margin-top:62px">
+<div class="note"><span class="pin">1</span><div><h3>Hero keeps the boat photo</h3><p>The wake is the brand metaphor for “propel your pipeline”. Text sits on a gradient, so the headline stays readable on any crop.</p></div></div>
+<div class="note"><span class="pin">2</span><div><h3>Proof before pitch</h3><p>Client logos sit directly under the fold, so trust comes before any claim.</p></div></div>
+<div class="note"><span class="pin">3</span><div><h3>Three engines + propeller</h3><p>The original propeller illustration becomes navigation: hovering a service highlights its blade. The metaphor now does a job.</p></div></div>
+<div class="note"><span class="pin">4</span><div><h3>Outcomes band</h3><p>PMG’s published typical outcomes (2X pipeline, 30% velocity) replace vague promises.</p></div></div>
+<div class="note"><span class="pin">5</span><div><h3>AI layer, not a rebrand</h3><p>Graphene / Lift is introduced as one dark band. It reflects the current positioning without breaking the light visual system.</p></div></div>
+<div class="note"><span class="pin">6</span><div><h3>One CTA pattern everywhere</h3><p>The same closing band on every page: one headline and one orange button.</p></div></div>
+</div></div>
+
+<div class="wfrow"><div><div class="wfh"><h3>Navigation: mega menu</h3><p>Same labels as the original, a different behaviour.</p></div>
+<div class="frame"><div class="chrome"><i></i><i></i><i></i><span>hover: Services</span></div>
+<div class="nav"><div class="lg"></div><div style="flex:1"></div><div class="it"></div><div class="it"></div><div class="it" style="background:var(--c)"></div><div class="it"></div><div class="it"></div><div class="it"></div><div class="b o" style="width:60px"></div></div>
+<div class="wf" style="min-height:300px"><div class="ph" style="height:270px;opacity:.5"></div>
+<div class="dd" style="left:28%;right:3%;top:6px"><span class="pin" style="left:-12px;top:-12px">1</span>
+<div class="g"><div class="ln h2" style="width:80%;background:#2A3540"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:65%"></div><div class="ln" style="width:75%"></div><div class="r"><div class="ln" style="width:55%;background:var(--g1)"></div><span class="soonb">Soon</span></div><div class="r"><div class="ln" style="width:55%;background:var(--g1)"></div><span class="soonb">Soon</span></div></div>
+<div class="g"><div class="ln h2" style="width:70%;background:#2A3540"></div><div class="ln" style="width:75%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:60%"></div></div>
+<div class="g"><div class="ln h2" style="width:75%;background:#2A3540"></div><div class="ln" style="width:50%"></div></div>
+<span class="pin" style="right:30%;bottom:-12px">2</span></div>
+</div></div></div>
+<div class="notes" style="margin-top:62px">
+<div class="note"><span class="pin">1</span><div><h3>Column headers are links too</h3><p>Accelerate Marketing / Sales / Revenue open hub pages. Before, they were only labels.</p></div></div>
+<div class="note"><span class="pin">2</span><div><h3>Honest “Soon” state</h3><p>Planned services stay visible to show scope, but they’re marked and non-clickable instead of greyed-out dead links.</p></div></div>
+<div class="note"><span class="pin">3</span><div><h3>Solid panel, active state</h3><p>A white panel replaces the translucent one over the photo, and the current section stays highlighted in the top bar.</p></div></div>
+</div></div>
+
+<div class="wfrow"><div><div class="wfh"><h3>Service page template</h3><p>One template for 9 service pages, so content can grow without new design work.</p></div>
+<div class="frame"><div class="chrome"><i></i><i></i><i></i><span>pmg.team/#abm</span></div>
+<div class="nav"><div class="lg"></div><div style="flex:1"></div><div class="it"></div><div class="it"></div><div class="it"></div><div class="it"></div><div class="it"></div><div class="it"></div><div class="b o" style="width:60px"></div></div>
+<div class="wf">
+<div class="g" style="grid-template-columns:1.5fr 1fr;align-items:center;padding:12px;border-radius:12px;position:relative;overflow:hidden"><div class="wave" style="position:absolute;inset:40% 0 0;opacity:.8"></div>
+<span class="pin" style="left:4px;top:4px">1</span>
+<div class="g" style="position:relative"><div class="ln" style="width:30%;background:#B5E9FF"></div><div class="ln h" style="width:85%"></div><div class="ln h" style="width:55%"></div><div class="ln d" style="width:70%"></div><div class="b o"></div></div><div class="circ" style="width:62%;justify-self:center;position:relative;border-style:dashed"><span class="pin" style="right:-6px;top:-6px">2</span></div></div>
+<div class="g" style="grid-template-columns:1fr 1fr"><div class="ln h2" style="width:80%"></div><div class="g"><div class="ln"></div><div class="ln" style="width:90%"></div><div class="ln" style="width:70%"></div></div></div>
+<span class="pin" style="left:22px;top:270px">3</span>
+<div class="g g2"><div class="g"><div class="ln d" style="width:50%"></div><div class="box"><div class="r"><div class="ic"></div><div class="ln" style="flex:1"></div></div></div><div class="box"><div class="r"><div class="ic"></div><div class="ln" style="flex:1"></div></div></div><div class="box"><div class="r"><div class="ic"></div><div class="ln" style="flex:1"></div></div></div></div><div class="g"><div class="ln d" style="width:50%"></div><div class="box"><div class="r"><div class="ic"></div><div class="ln" style="flex:1"></div></div></div><div class="box"><div class="r"><div class="ic"></div><div class="ln" style="flex:1"></div></div></div><div class="box"><div class="r"><div class="ic"></div><div class="ln" style="flex:1"></div></div></div></div></div>
+<div class="g g2"><div class="box"><div class="ln d" style="width:40%"></div><div class="ln"></div></div><div class="box"><div class="ln d" style="width:40%"></div><div class="ln"></div></div></div>
+<span class="pin" style="left:22px;bottom:30px">4</span>
+<div class="box" style="background:#fff;border-color:var(--g3)"><div class="ln h2" style="width:40%"></div><div class="g g3"><div class="ln" style="height:24px;background:#fff;border:1.5px solid var(--g3)"></div><div class="ln" style="height:24px;background:#fff;border:1.5px solid var(--g3)"></div><div class="ln" style="height:54px;background:#fff;border:1.5px solid var(--g3);grid-row:span 2"></div><div class="ln" style="height:24px;background:#fff;border:1.5px solid var(--g3)"></div><div class="ln" style="height:24px;background:#fff;border:1.5px solid var(--g3)"></div></div><div class="r sb"><div class="ln" style="width:40%"></div><div class="b o"></div></div></div>
+</div></div></div>
+<div class="notes" style="margin-top:62px">
+<div class="note"><span class="pin">1</span><div><h3>Breadcrumbs</h3><p>Service pages sit three levels deep. Breadcrumbs show where you are and give a one-click way back to the hub.</p></div></div>
+<div class="note"><span class="pin">2</span><div><h3>Nautical icon in a “porthole”</h3><p>Every original page had its own instrument: compass, anchor, lighthouse. I kept all of them and framed each in one consistent medallion.</p></div></div>
+<div class="note"><span class="pin">3</span><div><h3>Scannable process rows</h3><p>Icon, title and one sentence per row. ABM is split into Planning and Orchestration, so the two phases read at a glance.</p></div></div>
+<div class="note"><span class="pin">4</span><div><h3>Form in context</h3><p>The form sits on the page, right after the argument, instead of a jump to a separate Contact page. Validation and a success state are built in.</p></div></div>
+</div></div>
+
+<div class="wfrow"><div><div class="wfh"><h3>Buyer Engagement: interactive journey</h3><p>The static 3D staircase becomes a control.</p></div>
+<div class="frame"><div class="chrome"><i></i><i></i><i></i><span>pmg.team/#buyer-engagement</span></div>
+<div class="wf" style="padding:22px">
+<span class="pin" style="left:8px;top:8px">1</span>
+<div class="g g6" style="align-items:end;min-height:180px">
+<div class="box" style="height:70px;background:#BFEBFF;border-color:var(--c)"><div class="ln" style="background:#fff;width:70%"></div></div><div class="box" style="height:90px"><div class="ln d" style="width:70%"></div></div><div class="box" style="height:110px"><div class="ln d" style="width:70%"></div></div><div class="box" style="height:130px"><div class="ln d" style="width:70%"></div></div><div class="box" style="height:150px"><div class="ln d" style="width:70%"></div></div><div class="box" style="height:170px"><div class="ln d" style="width:70%"></div></div></div>
+<div class="r"><div class="ln" style="flex:1;height:3px;background:var(--c)"></div><div class="ln d" style="width:20%"></div></div>
+<span class="pin" style="left:8px;top:250px">2</span>
+<div class="box" style="background:#fff;border-color:var(--g3);grid-template-columns:auto 1fr;gap:12px"><div class="ic" style="width:40px;height:40px;background:#BFEBFF"></div><div class="g"><div class="ln h2" style="width:40%"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div><div class="ln" style="width:65%"></div></div></div>
+</div></div></div>
+<div class="notes" style="margin-top:62px">
+<div class="note"><span class="pin">1</span><div><h3>Steps as buttons</h3><p>Each of the 6 stages is clickable. Height still says “trust grows over time”, so the original idea survives.</p></div></div>
+<div class="note"><span class="pin">2</span><div><h3>Detail panel</h3><p>Shows the goal and PMG’s tactics for the selected stage. The six stage cards on the home page deep-link into it.</p></div></div>
+</div></div>
+
+<div class="wfrow"><div><div class="wfh"><h3>Client Successes &amp; case study</h3><p>New: the biggest gap in the original site.</p></div>
+<div class="frame"><div class="chrome"><i></i><i></i><i></i><span>pmg.team/#clients → #case-cyber</span></div>
+<div class="wf">
+<span class="pin" style="left:22px;top:22px">1</span>
+<div class="g g4" style="background:#4B5865;border-radius:12px;padding:16px"><div class="ln" style="background:#9AA7B2;height:18px;width:60%"></div><div class="ln" style="background:#9AA7B2;height:18px;width:60%"></div><div class="ln" style="background:#9AA7B2;height:18px;width:60%"></div><div class="ln" style="background:#9AA7B2;height:18px;width:60%"></div></div>
+<div class="g g6"><div class="box" style="height:34px"></div><div class="box" style="height:34px"></div><div class="box" style="height:34px"></div><div class="box" style="height:34px"></div><div class="box" style="height:34px"></div><div class="box" style="height:34px"></div></div>
+<span class="pin" style="left:22px;top:140px">2</span>
+<div class="g g3"><div class="box"><div class="ic"></div><div class="ln" style="width:50%;background:#B5E9FF"></div><div class="ln d"></div><div class="ln" style="width:80%"></div></div><div class="box"><div class="ic"></div><div class="ln" style="width:50%;background:#B5E9FF"></div><div class="ln d"></div><div class="ln" style="width:80%"></div></div><div class="box"><div class="ic"></div><div class="ln" style="width:50%;background:#B5E9FF"></div><div class="ln d"></div><div class="ln" style="width:80%"></div></div></div>
+<div style="border-top:2px dashed var(--g3);margin:6px 0"></div>
+<span class="pin" style="left:22px;bottom:74px">3</span>
+<div class="g g2"><div class="g"><div class="ln h2" style="width:50%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:75%"></div><div class="ln" style="width:80%"></div></div><div class="g"><div class="ln h2" style="width:50%"></div><div class="box" style="padding:8px"><div class="ln"></div></div><div class="box" style="padding:8px"><div class="ln"></div></div><div class="box" style="padding:8px"><div class="ln"></div></div></div></div>
+<div class="r"><div class="b s"></div><div class="b s"></div></div>
+</div></div></div>
+<div class="notes" style="margin-top:62px">
+<div class="note"><span class="pin">1</span><div><h3>Aggregate proof first</h3><p>Outcomes, then the 18 client names. A skeptic gets the answer before reading a single case.</p></div></div>
+<div class="note"><span class="pin">2</span><div><h3>Cases tagged by industry</h3><p>Visitors pick the case closest to their own situation: security, SaaS or fintech.</p></div></div>
+<div class="note"><span class="pin">3</span><div><h3>Challenge → Approach → Services</h3><p>One fixed narrative, then links to the services used, so each case leads back into the funnel. Client names are anonymized until stories are approved.</p></div></div>
+</div></div>
+
+<div class="wfrow m"><div><div class="wfh"><h3>Mobile</h3><p>Designed alongside desktop, not after it.</p></div>
+<div class="frame phone"><div class="nav" style="justify-content:space-between"><div class="lg"></div><div class="ic" style="border-radius:8px;width:30px;height:30px;position:relative"><span class="pin" style="right:-10px;top:-10px">1</span></div></div>
+<div class="wf">
+<div class="g" style="border-radius:12px;background:#E9EEF2;padding:12px"><div class="ph" style="height:110px"></div><div class="ln h" style="width:80%"></div><div class="ln d" style="width:90%"></div><div class="b o" style="width:100%"></div></div>
+<div class="g"><div class="ln h2" style="width:60%"></div><div class="box"><div class="r"><div class="ic"></div><div class="ln" style="flex:1"></div></div></div><div class="box"><div class="r"><div class="ic"></div><div class="ln" style="flex:1"></div></div></div></div>
+<span class="pin" style="left:6px;top:310px">2</span>
+<div class="g g2" style="background:#4B5865;border-radius:12px;padding:12px"><div class="ln" style="background:#9AA7B2;height:14px"></div><div class="ln" style="background:#9AA7B2;height:14px"></div><div class="ln" style="background:#9AA7B2;height:14px"></div><div class="ln" style="background:#9AA7B2;height:14px"></div></div>
+<span class="pin" style="left:6px;bottom:40px">3</span>
+<div class="g"><div class="ln" style="height:30px;background:#fff;border:1.5px solid var(--g3)"></div><div class="ln" style="height:30px;background:#fff;border:1.5px solid var(--g3)"></div><div class="b o" style="width:100%;height:30px"></div></div>
+</div></div></div>
+<div class="notes" style="margin-top:62px">
+<div class="note"><span class="pin">1</span><div><h3>Accordion menu</h3><p>The mega menu becomes a full-screen accordion, with column headers kept as group labels and “Contact us” pinned at the bottom.</p></div></div>
+<div class="note"><span class="pin">2</span><div><h3>Grids collapse to 2 columns, not 1</h3><p>Stats and team photos stay in pairs, which halves the scroll length compared with a single column.</p></div></div>
+<div class="note"><span class="pin">3</span><div><h3>Thumb-friendly forms</h3><p>Single column, 16px inputs (no iOS zoom), 44px+ targets and a full-width submit button.</p></div></div>
+</div></div>
+</div></section>
+
+<section class="band" id="kit" style="padding-top:0"><div class="wrap">
+<div class="sh"><h2>Component kit</h2><p class="lead">Eight blocks build every page, so new services or cases need content, not new design.</p></div>
+<div class="kit">
+<div><div class="frame"><div class="g" style="grid-template-columns:1.5fr 1fr;align-items:center;gap:8px"><div class="g"><div class="ln h"></div><div class="ln d" style="width:70%"></div></div><div class="circ" style="border-style:dashed"></div></div></div><h3>Page hero</h3><p>Wave pattern, title, porthole icon</p></div>
+<div><div class="frame"><div class="box" style="background:#fff;border-color:var(--g3)"><div class="ic" style="width:32px;height:32px"></div><div class="ln d" style="width:60%"></div><div class="ln"></div><div class="ln" style="width:40%;background:#B5E9FF"></div></div></div><h3>Service card</h3><p>Icon, title, line, link</p></div>
+<div><div class="frame"><div class="g g2"><div class="ln" style="background:#4B5865;height:28px"></div><div class="ln" style="background:#4B5865;height:28px"></div></div></div><h3>Outcome stats</h3><p>Dark band, source note</p></div>
+<div><div class="frame"><div class="r"><div class="circ" style="width:36px"></div><div class="g" style="flex:1"><div class="ln"></div><div class="ln" style="width:60%"></div><div class="ln d" style="width:40%"></div></div></div></div><h3>Quote</h3><p>Photo or initials, attribution</p></div>
+<div><div class="frame"><div class="g"><div class="r"><div class="ic"></div><div class="ln" style="flex:1"></div></div><div class="r"><div class="ic"></div><div class="ln" style="flex:1"></div></div></div></div><h3>Process row</h3><p>Icon, title, one sentence</p></div>
+<div><div class="frame"><div class="g g2"><div class="ln" style="height:20px;background:#fff;border:1.5px solid var(--g3)"></div><div class="ln" style="height:20px;background:#fff;border:1.5px solid var(--g3)"></div></div><div class="b o" style="margin-top:8px"></div></div><h3>Form</h3><p>Validation, success state, opt-in</p></div>
+<div><div class="frame"><div class="ph" style="height:40px"></div><div class="ln" style="width:30%;margin-top:8px;background:#B5E9FF"></div><div class="ln d" style="margin-top:6px"></div></div><h3>Content card</h3><p>Type tag, date, filterable</p></div>
+<div><div class="frame"><div class="r sb" style="background:#9AA7B2;border-radius:10px;padding:12px"><div class="ln" style="background:#fff;width:50%"></div><div class="b o" style="width:40px"></div></div></div><h3>CTA band</h3><p>Closes every page</p></div>
+</div></div></section>
+
+<section class="band" id="decisions" style="padding-top:0"><div class="wrap">
+<div class="sh"><h2>Key decisions and trade-offs</h2></div>
+<table><thead><tr><th>Decision</th><th>Why</th><th>Trade-off</th></tr></thead><tbody>
+<tr><td><b>Keep the old nav labels</b></td><td>Recognizable for existing visitors, and the labels were never the problem</td><td>“How we do it” stays vague. A card sort with real users could improve it</td></tr>
+<tr><td><b>“Soon” instead of empty pages</b></td><td>Shows the full service scope without dead ends or thin pages</td><td>Visitors see what they can’t use yet, so it must be shipped soon</td></tr>
+<tr><td><b>Merge Sales Training + Sales Tools</b></td><td>Same audience and the same intent: adopting sales tech</td><td>Weaker SEO for “sales onboarding” as a standalone query</td></tr>
+<tr><td><b>One feed with filters for What’s New</b></td><td>Four sparse pages become one rich page</td><td>Needs at least 8–10 items to feel alive</td></tr>
+<tr><td><b>AI as a layer, not a rebrand</b></td><td>The current site pivoted fully to AI GTM. Here I bridge the old visual identity and the new message</td><td>Two narratives on one site. A full rebrand would be cleaner but out of scope</td></tr>
+<tr><td><b>Anonymized case studies</b></td><td>No invented client names or numbers. Figures come from PMG’s published typical outcomes</td><td>Less persuasive until approved client stories replace them</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap"><div class="end"><div><h2>See it working</h2><p>25 views, mega menu, interactive journey, filtered content feed and working forms, on desktop and mobile.</p></div><a class="btn" href="pmg.html">Open the prototype</a></div></div></section>
+</body>
+</html>

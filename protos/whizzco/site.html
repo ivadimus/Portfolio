@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhizzCo Redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
+<style>
+/*
+VOICE: confident ad-tech, bright and energetic, product-led.
+IDEA: a live auction board — vendors compete for every impression, the highest CPM wins.
+PICTURE: hero auction board with racing CPM bars and a winner chip; rounded colour cards throughout.
+COLOUR and TYPE: WhizzCo yellow #FFCC00 dominant, black support, pale lemon #FFE47A accent on white; Rubik.
+LAYOUT: site rendered at 1440px inside a laptop mockup; centered hero over a full-width board; bento card grids.
+*/
+:root{color-scheme:light dark;--stage:light-dark(#e9ecf5,#0c0f1a);--stageInk:light-dark(#1a1f36,#e6e9f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stage);color:var(--stageInk);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.stage{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px 40px;gap:18px}
+.stage-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:14px}
+.stage-bar b{font-family:Rubik;font-size:15px}
+.tbtn{font:600 14px Rubik;border:1px solid color-mix(in srgb,var(--stageInk) 20%,transparent);background:transparent;color:var(--stageInk);padding:10px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.tbtn:hover{background:color-mix(in srgb,var(--stageInk) 8%,transparent)}
+/* laptop */
+.laptop{width:min(94vw,1240px,calc((100vh - 120px) * 1.52));position:relative}
+.lid{background:linear-gradient(#2a2d35,#15171c);border-radius:22px 22px 10px 10px;padding:1.6% 1.6% 2.2%;box-shadow:0 0 0 1.5px #3d414b inset,0 40px 80px -30px rgba(10,20,60,.45)}
+.lid::before{content:"";position:absolute;top:.75%;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#0b0c0f;box-shadow:0 0 0 1px #33363e}
+.screen{position:relative;aspect-ratio:16/10;background:#fff;border-radius:6px;overflow:hidden}
+.base{height:clamp(10px,1.6vw,20px);margin:0 -6.5%;background:linear-gradient(#d5d8de,#9fa3ab 70%,#7d8189);border-radius:2px 2px 18px 18px;position:relative;box-shadow:0 22px 40px -18px rgba(0,0,0,.5)}
+.base::before{content:"";position:absolute;top:0;left:50%;width:15%;height:45%;transform:translateX(-50%);background:#b4b8bf;border-radius:0 0 10px 10px}
+#vp{position:absolute;top:0;left:0;width:1440px;transform-origin:0 0;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth;scrollbar-width:thin}
+body.full .stage{padding:0;justify-content:flex-start}
+body.full .lid{border-radius:0;padding:0;box-shadow:none;background:none}body.full .lid::before,body.full .base{display:none}
+body.full .laptop{width:100vw}body.full .screen{border-radius:0;aspect-ratio:auto;height:calc(100vh - 58px)}
+body.full .stage-bar{padding-top:10px}
+
+/* ===== SITE ===== */
+.s{--b:#FFCC00;--b2:#F2B600;--o:#111111;--y:#FFE47A;--ink:#111111;--mute:#5E5844;--line:#F0E6BE;--soft:#FFF7D6;color:var(--ink);background:#fff;font:17px/1.6 Rubik,sans-serif;color-scheme:light}
+.s h1,.s h2,.s h3,.s h4{font-family:Rubik,sans-serif;margin:0;line-height:1.08;text-wrap:balance;letter-spacing:-.02em}
+.s p{margin:0}
+.s a{color:inherit;text-decoration:none}
+.w{max-width:1240px;margin:0 auto;padding:0 40px}
+.top{position:sticky;top:0;z-index:20;background:var(--b);border-bottom:1px solid rgba(0,0,0,.08)}.top .nav a{color:#3D3300}.top .nav a:hover{color:var(--ink);background:rgba(255,255,255,.45)}.top .nav a.on{color:var(--ink);background:#fff;box-shadow:0 4px 12px -6px rgba(120,90,0,.45)}.top .btn.g{background:#fff}
+.top .w{display:flex;align-items:center;gap:28px;height:78px}
+.logo{display:flex;align-items:center;gap:10px;font:800 26px Rubik;letter-spacing:-.03em}
+.logo i{width:36px;height:36px;border-radius:11px;background:conic-gradient(from 200deg,var(--b),#5B7BFF,var(--o),var(--y),var(--b));display:grid;place-items:center;box-shadow:0 6px 16px -6px var(--b)}
+.logo i::after{content:"";width:14px;height:14px;border-radius:50%;background:#fff}
+.logo img{height:36px;width:auto;display:block}.foot .logo img{filter:brightness(0) invert(1)}
+.nav{display:flex;gap:4px;flex:1;align-items:center}.dd>a{display:block}
+.nav a{white-space:nowrap;padding:10px 14px;border-radius:12px;font-weight:600;font-size:15px;color:var(--mute);position:relative;cursor:pointer}
+.nav a:hover,.nav a.on{color:var(--ink);background:var(--soft)}
+.dd{position:relative}
+.dd .menu{position:absolute;top:100%;left:0;padding:10px;background:#fff;border-radius:20px;box-shadow:0 24px 60px -20px rgba(40,30,0,.3);border:1px solid var(--line);display:none;min-width:240px}
+.dd:hover .menu{display:block}
+.menu a{display:block;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;font:700 16px Rubik;padding:14px 24px;border-radius:999px;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn.p{background:var(--ink);color:#fff;box-shadow:0 12px 28px -14px rgba(0,0,0,.6)}
+.btn.o{background:var(--b);color:var(--ink);box-shadow:0 12px 28px -12px rgba(255,190,0,.8)}
+.btn.g{background:var(--soft);color:var(--ink)}.hero .btn.g,.sub .btn.g{background:#fff}
+.btn.wh{background:#fff;color:var(--ink)}
+.btn.sm{padding:11px 18px;font-size:15px}
+.page{display:none}.page.on{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.sec{padding:96px 0}
+.eye{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 6px 16px -10px rgba(120,90,0,.5);font-weight:600;font-size:14px;margin-bottom:22px}
+.eye.o{background:var(--ink);color:var(--b)}
+.h1{font-size:76px;font-weight:800}
+.h2{font-size:50px;font-weight:800}
+.lead{font-size:20px;color:var(--mute);max-width:640px}
+.c{text-align:center}.c .lead{margin:20px auto 0}
+.grid{display:grid;gap:22px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{border-radius:28px;padding:34px;background:var(--soft);position:relative;overflow:hidden}
+.card h3{font-size:24px;font-weight:700;margin-bottom:10px}
+.card p{color:var(--mute);font-size:16px}
+.card.b{background:var(--b);color:var(--ink)}.card.b p{color:#4D3F00}
+.card.o{background:var(--ink);color:#fff}.card.o p{color:rgba(255,255,255,.85)}
+.card.y{background:var(--y)}.card.y p{color:#4D3F00}
+.card.dk{background:var(--ink);color:#fff}.card.dk p{color:#B9B39B}
+.card.ln{background:#fff;border:1.5px solid var(--line)}
+.ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;margin-bottom:22px;background:#fff;box-shadow:0 8px 20px -10px rgba(140,100,0,.45)}
+.ic svg{width:28px;height:28px}
+.card.o .ic,.card.dk .ic{background:rgba(255,255,255,.16);box-shadow:none}
+.more{display:inline-flex;gap:6px;margin-top:20px;font-weight:700;color:var(--ink);cursor:pointer}
+.card.o .more,.card.dk .more{color:#fff}
+.big{font:800 64px/1 Rubik;letter-spacing:-.03em}
+/* hero */
+.hero{padding:84px 0 0;background:linear-gradient(var(--b) 78%,#fff 78%)}.hero .lead{color:#3D3300}
+.hero .h1 span{display:block}
+.hero .acts{display:flex;gap:12px;justify-content:center;margin-top:34px}
+.board{margin-top:60px;border-radius:32px;background:var(--ink);padding:34px;display:grid;grid-template-columns:1.6fr 1fr;gap:26px;box-shadow:0 50px 90px -40px rgba(40,30,0,.6);position:relative}
+.bh{display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:22px}
+.bh b{font:700 19px Rubik}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#B9B39B}
+.live::before{content:"";width:9px;height:9px;border-radius:50%;background:#3DDC84;box-shadow:0 0 0 4px rgba(61,220,132,.2);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(61,220,132,0)}}
+.row{display:grid;grid-template-columns:150px 1fr 88px;align-items:center;gap:16px;padding:12px 14px;border-radius:16px;color:#fff;transition:background .3s}
+.row+.row{margin-top:6px}
+.row .tr{height:14px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.row .f{height:100%;border-radius:99px;background:#55524A;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.row .v{text-align:right;font:700 17px Rubik;font-variant-numeric:tabular-nums}
+.row.win{background:rgba(255,255,255,.08)}
+.row.win .f{background:linear-gradient(90deg,#FFCC00,#FFE47A)}
+.row .n{font-weight:600;display:flex;gap:10px;align-items:center}
+.row .n i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#111;font:800 13px Rubik;font-style:normal}
+.side{display:grid;gap:16px}
+.mini{border-radius:22px;padding:22px 24px}
+.mini small{display:block;font-size:14px;opacity:.75;margin-bottom:4px}
+.mini b{font:800 40px/1.05 Rubik;letter-spacing:-.02em}
+.wchip{position:absolute;top:-18px;right:40px;background:#fff;color:var(--ink);font:700 15px Rubik;padding:10px 18px;border-radius:999px;box-shadow:0 14px 30px -12px rgba(255,180,0,.8)}
+/* logos */
+.logos{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:44px 0;flex-wrap:wrap}
+.logos span{font:800 26px Rubik;color:#9AA1BF;letter-spacing:-.02em}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.code{background:var(--ink);border-radius:24px;padding:28px;color:#cdd3f0;font:15px/1.7 ui-monospace,Menlo,monospace;box-shadow:0 30px 60px -30px rgba(40,30,0,.5)}
+.code .k{color:#FFCC00}.code .s2{color:#7FE0A8}.code .t{color:#FF9B6E}
+.dots{display:flex;gap:7px;margin-bottom:18px}.dots i{width:11px;height:11px;border-radius:50%;background:#FF5F57}.dots i:nth-child(2){background:#FEBC2E}.dots i:nth-child(3){background:#28C840}
+.ok{display:flex;align-items:center;gap:10px;margin-top:18px;padding:14px 16px;background:rgba(61,220,132,.12);border-radius:14px;color:#7FE0A8;font-family:Rubik;font-weight:600}
+.checks{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px}
+.checks li{display:flex;gap:12px;align-items:flex-start;font-size:17px}
+.checks li::before{content:"";flex:none;width:24px;height:24px;margin-top:2px;border-radius:8px;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/16px no-repeat}
+.card.dk .checks li::before{background-color:rgba(255,255,255,.2)}
+.quote{font:600 21px/1.45 Rubik;margin-bottom:26px;letter-spacing:-.01em}
+.who{display:flex;gap:14px;align-items:center}
+.av{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font:800 17px Rubik;color:#fff;background:var(--b)}
+.who b{display:block;font-size:16px}.who small{color:var(--mute);font-size:14px}
+.card.dk .who small,.card.o .who small{color:rgba(255,255,255,.75)}
+.cta{border-radius:36px;background:var(--ink);color:#fff;padding:72px;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;position:relative;overflow:hidden}
+.cta::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#FFCC00,transparent 65%);opacity:.55}
+.cta>*{position:relative;z-index:1}
+.cta p{color:rgba(255,255,255,.82);font-size:19px;margin-top:16px}
+.nl{display:flex;gap:8px;background:#fff;padding:8px;border-radius:999px}
+.nl input{flex:1;border:0;outline:0;font:16px Rubik;padding:0 18px;border-radius:999px;color:var(--ink)}
+.foot{background:var(--ink);color:#B9B39B;padding:72px 0 36px;margin-top:96px}
+.foot .grid{grid-template-columns:1.4fr 1fr 1fr 1fr}
+.foot h4{color:#fff;font-size:16px;margin-bottom:16px}
+.foot a{display:block;padding:5px 0;font-size:15px;cursor:pointer}.foot a:hover{color:#fff}
+.foot .logo{color:#fff}
+.soc{display:flex;gap:10px;margin-top:22px}.soc a{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.08);display:grid;place-items:center;font:700 14px Rubik;color:#fff;padding:0}
+.legal{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.1);margin-top:56px;padding-top:26px;font-size:14px}
+/* sub hero */
+.sub{padding:84px 0 70px;background:var(--b)}.sub .lead{color:#3D3300}
+.sub .split{align-items:center}
+.vis{border-radius:32px;min-height:400px;padding:34px;position:relative;overflow:hidden}
+.steps{counter-reset:s;display:grid;gap:16px}
+.step{display:flex;gap:20px;align-items:flex-start;padding:26px;border-radius:24px;background:#fff;border:1.5px solid var(--line)}
+.step::before{counter-increment:s;content:counter(s);flex:none;width:44px;height:44px;border-radius:14px;background:var(--b);color:var(--ink);display:grid;place-items:center;font:800 18px Rubik}
+.step h4{font-size:19px;margin-bottom:4px}.step p{color:var(--mute);font-size:16px}
+.pill{display:inline-flex;padding:10px 18px;border-radius:999px;background:#fff;font-weight:700;font-size:15px;box-shadow:0 8px 20px -12px rgba(40,30,0,.35)}
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+/* plans */
+.plan{display:flex;flex-direction:column}
+.plan .tag{font-weight:600;font-size:15px;opacity:.75}
+.plan .price{font:800 30px Rubik;margin:18px 0 6px}
+.plan .checks{flex:1;margin-bottom:28px}
+.badge{position:absolute;top:26px;right:26px;background:var(--ink);color:var(--b);padding:6px 12px;border-radius:999px;font-weight:700;font-size:13px}
+/* forms */
+.form{display:grid;gap:16px}
+.fl label{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+.fl input,.fl select,.fl textarea{width:100%;font:16px Rubik;padding:15px 18px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--ink);outline:0}
+.fl input:focus,.fl select:focus,.fl textarea:focus{border-color:var(--b);box-shadow:0 0 0 4px rgba(255,204,0,.35)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{font:600 15px Rubik;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.seg button.on{border-color:var(--ink);background:var(--b);color:var(--ink)}
+.done{display:none;text-align:center;padding:40px 10px}
+.done .ic{margin:0 auto 18px;background:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--b);height:28px}
+.rv{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
+.rv b{font-family:Rubik;color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#vp{scroll-behavior:auto}}
+.screen{container-type:size}
+#splash{position:absolute;inset:0;z-index:40;background:#FFCC00;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw;cursor:pointer;transition:opacity .5s ease,visibility .5s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .mk{width:24cqw;height:auto;overflow:visible}
+#splash .wm{width:20cqw;height:auto}
+#splash .ol{stroke-dasharray:1;stroke-dashoffset:1}
+#splash .wd{fill:#111;transform-box:view-box;transform-origin:143.5px 16px;transform:scale(0) rotate(-30deg);opacity:0}
+#splash .drop{opacity:0;transform-box:fill-box;transform-origin:50% 0}
+#splash .wm{opacity:0;transform:translateY(10px)}
+#splash.play .ol{animation:olDraw .8s cubic-bezier(.65,0,.35,1) forwards}
+#splash.play .wd{animation:wdPop .5s cubic-bezier(.34,1.56,.64,1) forwards}
+#splash.play .w0{animation-delay:.55s}#splash.play .w1{animation-delay:.68s}#splash.play .w2{animation-delay:.81s}#splash.play .w3{animation-delay:.94s}
+#splash.play .wm{animation:wmIn .6s 1.1s ease forwards}
+#splash.play .drop{animation:drip 1.1s 1.55s ease-in infinite}
+@keyframes olDraw{to{stroke-dashoffset:0}}
+@keyframes wdPop{to{transform:none;opacity:1}}
+@keyframes wmIn{to{opacity:1;transform:none}}
+@keyframes drip{0%{opacity:0;transform:translateY(-6px) scale(.3)}25%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(34px) scale(.8)}}
+@media (prefers-reduced-motion:reduce){#splash .ol{stroke-dashoffset:0}#splash .wd,#splash .wm{opacity:1;transform:none}#splash.play *{animation:none!important}}
+</style>
+<script>if(window.parent!==window)document.documentElement.classList.add('emb')</script>
+<style>
+html.emb body{min-height:0;overflow:hidden;background:#fff}
+html.emb .stage{min-height:0;padding:0;gap:0;justify-content:flex-start}
+html.emb .stage-bar{display:none}
+html.emb .laptop{width:100vw}
+html.emb .lid{border-radius:0;padding:0;box-shadow:none;background:none}html.emb .lid::before,html.emb .base{display:none}
+html.emb .screen{border-radius:0;aspect-ratio:auto;height:100vh}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="laptop" id="lap">
+    <div class="lid"><div class="screen" id="scr"><div id="splash" title="Click to skip"><svg class="mk" viewBox="0 0 288 214" aria-hidden="true"><defs><mask id="drain" maskUnits="userSpaceOnUse" x="-50" y="-50" width="400" height="320"><path d="M-200,4 q16.0,-7 32.0,0 q16.0,7 32.0,0 q16.0,-7 32.0,0 q16.0,7 32.0,0 q16.0,-7 32.0,0 q16.0,7 32.0,0 q16.0,-7 32.0,0 q16.0,7 32.0,0 q16.0,-7 32.0,0 q16.0,7 32.0,0 q16.0,-7 32.0,0 q16.0,7 32.0,0 q16.0,-7 32.0,0 q16.0,7 32.0,0 q16.0,-7 32.0,0 q16.0,7 32.0,0 q16.0,-7 32.0,0 q16.0,7 32.0,0 q16.0,-7 32.0,0 q16.0,7 32.0,0 q16.0,-7 32.0,0 q16.0,7 32.0,0 V400 H-200Z" fill="#fff">
+<animateTransform attributeName="transform" type="translate" dur="1.92s" repeatCount="indefinite" values="0 0;0 0;0 14;0 46;0 92;0 130;0 130" keyTimes="0.0000;0.4844;0.5625;0.6406;0.7344;0.8438;1.0000" additive="sum"/>
+<animateTransform attributeName="transform" type="translate" dur="1.92s" repeatCount="indefinite" values="0 0;0 0;-128 0;-128 0" keyTimes="0.0000;0.4844;0.8438;1.0000" additive="sum"/></path></mask></defs><g mask="url(#drain)"><path d="M126.54,16.96 L41.63,21.07 A102,102 0 0 1 41.71,22.50Z" fill="#111" opacity="0">
+<animate attributeName="opacity" dur="1.92s" repeatCount="indefinite" calcMode="discrete" values="0;1" keyTimes="0;0.1562"/>
+<animate attributeName="d" dur="1.92s" repeatCount="indefinite" values="M126.54,16.96 L41.63,21.07 A102,102 0 0 1 41.71,22.50Z;M126.54,16.96 L41.63,21.07 A102,102 0 0 1 41.71,22.50Z;M127.81,22.50 L66.93,83.38 A102,102 0 0 1 41.71,22.50Z;M127.81,22.50 L66.93,83.38 A102,102 0 0 1 41.71,22.50Z" keyTimes="0.0000;0.1562;0.1875;1.0000"/>
+<animateTransform attributeName="transform" type="rotate" dur="1.92s" repeatCount="indefinite" values="0 143.5 16;0 143.5 16;-135 143.5 16;-135 143.5 16" keyTimes="0.0000;0.1875;0.3125;1.0000" calcMode="spline" keySplines="0 0 1 1;.45 0 .3 1;0 0 1 1"/></path><path d="M126.54,16.96 L41.63,21.07 A102,102 0 0 1 41.71,22.50Z" fill="#111" opacity="0">
+<animate attributeName="opacity" dur="1.92s" repeatCount="indefinite" calcMode="discrete" values="0;1" keyTimes="0;0.2969"/>
+<animate attributeName="d" dur="1.92s" repeatCount="indefinite" values="M126.54,16.96 L41.63,21.07 A102,102 0 0 1 41.71,22.50Z;M126.54,16.96 L41.63,21.07 A102,102 0 0 1 41.71,22.50Z;M127.81,22.50 L66.93,83.38 A102,102 0 0 1 41.71,22.50Z;M127.81,22.50 L66.93,83.38 A102,102 0 0 1 41.71,22.50Z" keyTimes="0.0000;0.2969;0.3281;1.0000"/>
+<animateTransform attributeName="transform" type="rotate" dur="1.92s" repeatCount="indefinite" values="0 143.5 16;0 143.5 16;-90 143.5 16;-90 143.5 16" keyTimes="0.0000;0.3281;0.3750;1.0000" calcMode="spline" keySplines="0 0 1 1;.45 0 .3 1;0 0 1 1"/></path><path d="M126.54,16.96 L41.63,21.07 A102,102 0 0 1 41.71,22.50Z" fill="#111" opacity="0">
+<animate attributeName="opacity" dur="1.92s" repeatCount="indefinite" calcMode="discrete" values="0;1" keyTimes="0;0.3438"/>
+<animate attributeName="d" dur="1.92s" repeatCount="indefinite" values="M126.54,16.96 L41.63,21.07 A102,102 0 0 1 41.71,22.50Z;M126.54,16.96 L41.63,21.07 A102,102 0 0 1 41.71,22.50Z;M127.81,22.50 L66.93,83.38 A102,102 0 0 1 41.71,22.50Z;M127.81,22.50 L66.93,83.38 A102,102 0 0 1 41.71,22.50Z" keyTimes="0.0000;0.3438;0.3750;1.0000"/>
+<animateTransform attributeName="transform" type="rotate" dur="1.92s" repeatCount="indefinite" values="0 143.5 16;0 143.5 16;-45 143.5 16;-45 143.5 16" keyTimes="0.0000;0.3750;0.4219;1.0000" calcMode="spline" keySplines="0 0 1 1;.45 0 .3 1;0 0 1 1"/></path><path d="M126.54,16.96 L41.63,21.07 A102,102 0 0 1 41.71,22.50Z" fill="#111" opacity="0">
+<animate attributeName="opacity" dur="1.92s" repeatCount="indefinite" calcMode="discrete" values="0;1" keyTimes="0;0.4062"/>
+<animate attributeName="d" dur="1.92s" repeatCount="indefinite" values="M126.54,16.96 L41.63,21.07 A102,102 0 0 1 41.71,22.50Z;M126.54,16.96 L41.63,21.07 A102,102 0 0 1 41.71,22.50Z;M127.81,22.50 L66.93,83.38 A102,102 0 0 1 41.71,22.50Z;M127.81,22.50 L66.93,83.38 A102,102 0 0 1 41.71,22.50Z" keyTimes="0.0000;0.4062;0.4375;1.0000"/>
+<animateTransform attributeName="transform" type="rotate" dur="1.92s" repeatCount="indefinite" values="0 143.5 16;0 143.5 16;0 143.5 16;0 143.5 16" keyTimes="0.0000;0.4375;0.4377;1.0000" calcMode="spline" keySplines="0 0 1 1;.45 0 .3 1;0 0 1 1"/></path></g><path d="M15.4,6.0 L19.8,6.0 L24.2,6.0 L28.6,6.0 L33.1,6.0 L37.5,6.0 L41.9,6.0 L46.3,6.0 L50.7,6.0 L55.2,6.0 L59.6,6.0 L64.0,6.0 L68.4,6.0 L72.8,6.0 L77.3,6.0 L82.1,6.0 L87.0,6.0 L91.9,6.0 L96.8,6.0 L101.6,6.0 L107.7,6.0 L113.7,6.0 L119.6,6.0 L125.4,6.0 L131.3,6.0 L137.1,6.0 L141.1,6.0 L145.0,6.0 L149.0,6.0 L152.9,6.0 L156.9,6.0 L160.9,6.0 L164.8,6.0 L168.8,6.0 L172.7,6.0 L176.7,6.0 L180.6,6.0 L184.6,6.0 L188.5,6.0 L192.5,6.0 L196.5,6.0 L200.4,6.0 L204.4,6.0 L208.3,6.0 L212.3,6.0 L216.2,6.0 L220.2,6.0 L224.1,6.0 L228.1,6.0 L232.1,6.0 L236.0,6.0 L240.0,6.0 L243.9,6.0 L247.9,6.0 L251.8,6.0 L255.8,6.0 L259.7,6.0 L263.7,6.0 L267.7,6.0 L271.6,6.0" fill="none" stroke="#111" stroke-width="14" stroke-linejoin="miter" stroke-miterlimit="10" pathLength="1" stroke-dasharray="0 2">
+<animate attributeName="d" dur="1.92s" repeatCount="indefinite" values="M15.4,6.0 L19.8,6.0 L24.2,6.0 L28.6,6.0 L33.1,6.0 L37.5,6.0 L41.9,6.0 L46.3,6.0 L50.7,6.0 L55.2,6.0 L59.6,6.0 L64.0,6.0 L68.4,6.0 L72.8,6.0 L77.3,6.0 L82.1,6.0 L87.0,6.0 L91.9,6.0 L96.8,6.0 L101.6,6.0 L107.7,6.0 L113.7,6.0 L119.6,6.0 L125.4,6.0 L131.3,6.0 L137.1,6.0 L141.1,6.0 L145.0,6.0 L149.0,6.0 L152.9,6.0 L156.9,6.0 L160.9,6.0 L164.8,6.0 L168.8,6.0 L172.7,6.0 L176.7,6.0 L180.6,6.0 L184.6,6.0 L188.5,6.0 L192.5,6.0 L196.5,6.0 L200.4,6.0 L204.4,6.0 L208.3,6.0 L212.3,6.0 L216.2,6.0 L220.2,6.0 L224.1,6.0 L228.1,6.0 L232.1,6.0 L236.0,6.0 L240.0,6.0 L243.9,6.0 L247.9,6.0 L251.8,6.0 L255.8,6.0 L259.7,6.0 L263.7,6.0 L267.7,6.0 L271.6,6.0;M15.4,6.0 L19.8,6.0 L24.2,6.0 L28.6,6.0 L33.1,6.0 L37.5,6.0 L41.9,6.0 L46.3,6.0 L50.7,6.0 L55.2,6.0 L59.6,6.0 L64.0,6.0 L68.4,6.0 L72.8,6.0 L77.3,6.0 L82.1,6.0 L87.0,6.0 L91.9,6.0 L96.8,6.0 L101.6,6.0 L107.7,6.0 L113.7,6.0 L119.6,6.0 L125.4,6.0 L131.3,6.0 L137.1,6.0 L141.1,6.0 L145.0,6.0 L149.0,6.0 L152.9,6.0 L156.9,6.0 L160.9,6.0 L164.8,6.0 L168.8,6.0 L172.7,6.0 L176.7,6.0 L180.6,6.0 L184.6,6.0 L188.5,6.0 L192.5,6.0 L196.5,6.0 L200.4,6.0 L204.4,6.0 L208.3,6.0 L212.3,6.0 L216.2,6.0 L220.2,6.0 L224.1,6.0 L228.1,6.0 L232.1,6.0 L236.0,6.0 L240.0,6.0 L243.9,6.0 L247.9,6.0 L251.8,6.0 L255.8,6.0 L259.7,6.0 L263.7,6.0 L267.7,6.0 L271.6,6.0;M15.4,14.0 L17.7,18.9 L20.1,23.9 L22.9,28.8 L25.9,33.7 L29.1,38.6 L32.5,43.3 L36.2,48.0 L40.1,52.5 L44.2,56.9 L48.5,61.2 L53.0,65.3 L57.7,69.2 L62.6,72.9 L67.6,76.4 L69.0,81.6 L70.3,86.7 L71.7,91.9 L73.0,97.0 L74.4,102.2 L82.4,99.5 L90.4,97.2 L98.4,87.5 L106.4,86.4 L114.5,85.7 L122.7,85.6 L128.0,86.8 L133.5,87.7 L138.9,88.4 L144.4,88.9 L149.9,89.1 L155.4,89.0 L160.9,88.7 L166.3,88.2 L171.8,87.4 L177.2,86.3 L182.5,85.0 L187.8,83.5 L193.0,81.7 L198.2,79.7 L203.2,77.4 L208.2,75.0 L213.0,72.3 L217.7,69.5 L222.3,66.4 L226.7,63.2 L231.0,59.8 L235.2,56.3 L239.2,52.6 L243.0,48.7 L246.7,44.8 L250.2,40.7 L253.5,36.6 L256.7,32.3 L259.6,28.0 L262.4,23.7 L265.0,19.3 L267.4,14.9 L269.6,10.4 L271.6,6.0;M15.4,6.0 L15.0,14.2 L15.2,22.5 L15.8,30.7 L17.0,38.9 L18.8,46.9 L21.0,54.9 L23.8,62.6 L27.0,70.2 L30.7,77.6 L34.9,84.7 L39.5,91.5 L44.6,98.0 L50.0,104.2 L55.9,110.0 L52.9,118.6 L49.9,127.2 L47.0,135.8 L44.0,144.4 L41.0,153.0 L51.4,148.4 L61.9,144.7 L72.5,141.9 L83.2,139.9 L94.1,138.8 L105.0,138.6 L112.1,140.6 L119.3,142.2 L126.6,143.4 L133.9,144.1 L141.3,144.5 L148.7,144.4 L156.0,143.9 L163.4,143.0 L170.6,141.6 L177.8,139.8 L184.8,137.7 L191.8,135.1 L198.5,132.1 L205.1,128.8 L211.5,125.1 L217.6,121.0 L223.5,116.5 L229.2,111.8 L234.5,106.7 L239.6,101.3 L244.3,95.7 L248.7,89.8 L252.8,83.6 L256.5,77.2 L259.8,70.6 L262.8,63.9 L265.3,56.9 L267.5,49.9 L269.2,42.7 L270.5,35.4 L271.4,28.1 L271.9,20.8 L272.0,13.4 L271.6,6.0;M15.4,6.0 L15.0,14.2 L15.2,22.5 L15.8,30.7 L17.0,38.9 L18.8,46.9 L21.0,54.9 L23.8,62.6 L27.0,70.2 L30.7,77.6 L34.9,84.7 L39.5,91.5 L44.6,98.0 L50.0,104.2 L55.9,110.0 L52.9,118.6 L49.9,127.2 L47.0,135.8 L44.0,144.4 L41.0,153.0 L51.4,148.4 L61.9,144.7 L72.5,141.9 L83.2,139.9 L94.1,138.8 L105.0,138.6 L112.1,140.6 L119.3,142.2 L126.6,143.4 L133.9,144.1 L141.3,144.5 L148.7,144.4 L156.0,143.9 L163.4,143.0 L170.6,141.6 L177.8,139.8 L184.8,137.7 L191.8,135.1 L198.5,132.1 L205.1,128.8 L211.5,125.1 L217.6,121.0 L223.5,116.5 L229.2,111.8 L234.5,106.7 L239.6,101.3 L244.3,95.7 L248.7,89.8 L252.8,83.6 L256.5,77.2 L259.8,70.6 L262.8,63.9 L265.3,56.9 L267.5,49.9 L269.2,42.7 L270.5,35.4 L271.4,28.1 L271.9,20.8 L272.0,13.4 L271.6,6.0" keyTimes="0.0000;0.0938;0.1250;0.1562;1.0000"/>
+<animate attributeName="stroke-dasharray" dur="1.92s" repeatCount="indefinite" values="0.0000 2;1.0000 2;1.0000 2;0.5812 2;0.0000 2;0.0000 2" keyTimes="0.0000;0.0938;0.7656;0.7969;0.9219;1.0000"/>
+<animate attributeName="stroke-dashoffset" dur="1.92s" repeatCount="indefinite" values="-0.5000;0.0000;0.0000;-0.2862;-0.3366;-0.3366" keyTimes="0.0000;0.0938;0.7656;0.7969;0.9219;1.0000"/></path><ellipse cx="36.5" cy="160" rx="0" ry="0" fill="#111">
+<animate attributeName="cy" dur="1.92s" repeatCount="indefinite" values="160;160;161;164;202;206;206;206;206" keyTimes="0.0000;0.5938;0.6094;0.6250;0.6719;0.6875;0.7031;0.7188;1.0000"/>
+<animate attributeName="rx" dur="1.92s" repeatCount="indefinite" values="0;0;2;3;4.5;6.5;5;0;0" keyTimes="0.0000;0.5938;0.6094;0.6250;0.6719;0.6875;0.7031;0.7188;1.0000"/>
+<animate attributeName="ry" dur="1.92s" repeatCount="indefinite" values="0;0;2;3.4;5;1.8;0.8;0;0" keyTimes="0.0000;0.5938;0.6094;0.6250;0.6719;0.6875;0.7031;0.7188;1.0000"/></ellipse><ellipse cx="36.5" cy="160" rx="0" ry="0" fill="#111">
+<animate attributeName="cy" dur="1.92s" repeatCount="indefinite" values="160;160;161;164;202;206;206;206;206" keyTimes="0.0000;0.7344;0.7500;0.7656;0.8125;0.8281;0.8438;0.8594;1.0000"/>
+<animate attributeName="rx" dur="1.92s" repeatCount="indefinite" values="0;0;2;3;4.5;6.5;5;0;0" keyTimes="0.0000;0.7344;0.7500;0.7656;0.8125;0.8281;0.8438;0.8594;1.0000"/>
+<animate attributeName="ry" dur="1.92s" repeatCount="indefinite" values="0;0;2;3.4;5;1.8;0.8;0;0" keyTimes="0.0000;0.7344;0.7500;0.7656;0.8125;0.8281;0.8438;0.8594;1.0000"/></ellipse><ellipse cx="36.5" cy="160" rx="0" ry="0" fill="#111">
+<animate attributeName="cy" dur="1.92s" repeatCount="indefinite" values="160;160;161;164;202;206;206;206;206" keyTimes="0.0000;0.8594;0.8750;0.8906;0.9375;0.9531;0.9688;0.9844;1.0000"/>
+<animate attributeName="rx" dur="1.92s" repeatCount="indefinite" values="0;0;2;3;4.5;6.5;5;0;0" keyTimes="0.0000;0.8594;0.8750;0.8906;0.9375;0.9531;0.9688;0.9844;1.0000"/>
+<animate attributeName="ry" dur="1.92s" repeatCount="indefinite" values="0;0;2;3.4;5;1.8;0.8;0;0" keyTimes="0.0000;0.8594;0.8750;0.8906;0.9375;0.9531;0.9688;0.9844;1.0000"/></ellipse></svg><svg class="wm" viewBox="-2 -2 193 46" aria-label="WhizzCo"><path fill="#111" fill-rule="evenodd" d="M113.70,13.20L113.10,13.90L113.00,15.10L113.40,16.00L114.10,16.60L115.10,16.90L123.60,16.90L124.40,17.40L124.40,17.80L114.00,29.90L113.20,31.40L113.10,32.30L113.40,33.20L114.50,34.20L115.90,34.70L130.60,34.70L131.90,34.30L132.50,33.90L133.00,33.00L133.10,31.80L132.80,31.10L131.80,30.40L131.00,30.20L122.00,30.20L121.30,29.60L121.70,28.70L125.60,24.40L131.70,17.20L132.40,15.50L132.40,14.70L131.90,13.60L131.00,12.90L129.60,12.50L115.90,12.50ZM90.60,13.20L90.00,14.10L90.00,15.30L90.30,15.90L91.30,16.70L92.10,16.90L100.50,16.90L101.20,17.20L101.40,17.70L100.80,18.60L91.20,29.60L90.40,30.90L90.10,31.90L90.20,32.80L90.50,33.40L91.30,34.10L92.90,34.70L107.60,34.70L108.90,34.30L109.50,33.90L110.00,33.00L110.10,32.00L109.60,30.90L108.80,30.40L108.00,30.20L99.00,30.20L98.30,29.60L98.30,29.30L98.70,28.70L108.70,17.20L109.30,15.70L109.30,14.60L108.90,13.60L108.20,13.00L106.40,12.50L92.90,12.50ZM82.10,12.20L81.10,12.60L80.30,13.20L79.80,14.70L79.80,32.20L80.00,33.20L80.70,34.20L81.90,34.80L83.00,34.80L84.00,34.40L84.70,33.80L85.40,32.00L85.40,15.20L85.00,13.70L84.20,12.70L83.00,12.20ZM174.20,12.30L171.90,13.10L169.80,14.50L168.30,16.10L167.10,18.20L166.20,21.50L166.20,25.60L166.90,28.20L168.10,30.60L169.90,32.60L171.90,33.90L173.80,34.60L175.30,34.90L179.80,34.90L181.20,34.60L183.60,33.60L184.70,32.80L186.50,31.00L187.20,29.90L188.40,27.00L188.90,26.70L188.90,20.30L188.30,19.90L187.80,18.20L186.60,16.10L185.40,14.80L183.30,13.30L180.70,12.30L178.80,12.00L176.10,12.00ZM176.90,16.50L178.50,16.60L180.40,17.30L181.60,18.50L182.20,19.60L182.70,20.90L183.00,22.60L182.80,25.60L181.80,28.20L180.10,29.80L177.90,30.50L176.00,30.30L174.80,29.90L174.20,29.50L173.30,28.60L172.60,27.30L171.90,24.60L172.00,21.70L172.50,20.00L173.20,18.60L174.80,17.10ZM54.50,3.20L54.00,3.70L53.20,5.60L53.20,31.70L53.60,33.20L54.60,34.40L55.60,34.80L57.00,34.70L57.60,34.40L58.50,33.50L58.90,32.50L58.90,22.70L59.30,20.20L60.40,18.30L61.60,17.30L63.40,16.70L64.90,16.70L66.50,17.20L67.60,18.40L68.00,19.40L68.20,20.70L68.20,32.00L68.40,32.90L68.70,33.50L69.60,34.40L70.20,34.70L71.50,34.80L72.40,34.50L73.50,33.50L73.90,32.30L73.90,18.90L73.70,17.60L72.60,15.00L72.00,14.20L70.70,13.10L69.10,12.40L67.40,12.00L64.90,12.00L63.40,12.30L61.30,13.20L59.80,14.40L59.40,14.40L58.90,13.60L58.80,4.50L57.90,3.30L57.00,2.90L55.90,2.80ZM2.70,3.60L2.00,5.30L2.20,6.70L3.90,11.00L6.20,17.80L6.70,18.70L7.20,20.50L8.60,24.00L9.30,26.40L9.80,27.30L11.20,31.60L12.20,33.60L13.10,34.50L14.10,34.90L16.00,34.80L16.60,34.50L17.90,33.10L19.70,28.40L20.10,26.90L20.70,25.70L21.20,23.80L21.80,22.60L22.20,21.00L23.80,17.00L24.40,14.90L24.90,13.90L25.40,13.50L26.00,14.00L26.70,15.60L28.10,20.10L28.70,21.30L29.40,23.70L31.00,27.90L31.10,28.60L31.70,29.80L32.20,31.70L33.20,33.60L34.40,34.60L36.20,34.90L37.50,34.50L38.70,33.40L39.70,31.20L43.10,21.40L44.70,17.40L45.10,15.90L45.70,14.70L46.20,12.80L46.80,11.60L47.10,10.30L47.60,9.40L48.10,7.60L48.70,6.30L48.70,4.80L47.80,3.20L46.40,2.70L45.30,2.80L44.40,3.20L43.50,4.40L42.40,7.20L41.70,9.60L41.10,10.80L39.80,15.00L39.20,16.20L38.90,17.60L37.30,21.70L36.80,23.70L36.50,24.30L35.80,24.90L35.50,24.90L35.00,24.30L34.60,22.70L33.70,20.10L33.20,19.20L32.70,17.20L32.20,16.20L31.70,14.30L31.10,13.10L30.80,11.80L28.40,5.00L27.70,3.80L26.90,3.10L25.90,2.80L24.70,2.90L24.00,3.20L23.20,4.00L22.10,6.30L21.70,7.90L20.10,11.90L19.60,13.70L18.20,17.20L15.90,23.90L15.40,24.50L14.90,24.50L14.10,23.40L7.60,4.50L6.70,3.30L5.60,2.80L3.90,2.80L3.20,3.10ZM146.50,3.20L144.00,4.30L141.50,6.10L139.30,8.70L138.10,11.00L137.10,14.20L136.80,17.00L136.80,20.60L137.00,22.60L138.10,26.50L139.10,28.40L140.30,30.10L142.50,32.20L145.20,33.80L147.90,34.70L151.00,35.00L155.50,34.80L158.70,33.80L161.10,32.50L162.80,30.90L163.10,30.10L163.10,29.10L162.60,27.80L161.90,27.20L160.50,27.10L155.40,29.70L152.60,30.20L149.60,29.90L147.00,28.80L145.10,27.00L144.40,26.00L143.20,22.90L142.90,20.90L142.90,16.30L143.30,14.30L144.30,11.60L145.40,10.10L146.40,9.10L148.30,8.00L150.90,7.40L153.50,7.40L156.20,8.00L159.70,10.00L160.60,10.30L161.60,10.30L162.30,10.00L162.90,9.30L163.10,8.60L163.10,7.40L162.90,6.80L161.70,5.40L160.30,4.50L156.60,3.00L153.70,2.50L150.20,2.50Z"/></svg></div><div id="vp"><div class="s" id="site"></div></div></div></div>
+    <div class="base"></div>
+  </div>
+  <div class="stage-bar"><b>WhizzCo — website redesign</b><span>· clickable prototype</span>
+    <button class="tbtn" id="fullBtn">Full view</button></div>
+</div>
+
+<script>
+{
+const I={
+ bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
+ code:'<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>',
+ play:'<circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ lock:'<rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+ layers:'<path d="M12 2l10 6-10 6L2 8z"/><path d="M2 16l10 6 10-6"/>',
+ plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 01-12 0zM12 18v4"/>',
+ device:'<rect x="2" y="4" width="14" height="11" rx="2"/><rect x="17" y="8" width="5" height="12" rx="1.5"/><path d="M6 19h6"/>',
+ shield:'<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>',
+ swap:'<path d="M4 7h14l-3-3M20 17H6l3 3"/>',
+ brain:'<path d="M9 4a3 3 0 00-3 3 3 3 0 00-2 5 3 3 0 002 5 3 3 0 006 1V5a2 2 0 00-3-1zM15 4a3 3 0 013 3 3 3 0 012 5 3 3 0 01-2 5 3 3 0 01-6 1"/>',
+ globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/>',
+ tv:'<rect x="2" y="5" width="20" height="13" rx="3"/><path d="M8 22h8M12 18v4"/>',
+ cash:'<rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="3"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+ cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/>',
+ star:'<path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/>',
+ arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ check:'<path d="M5 12l5 5 9-10"/>'
+};
+const ic=(n,c='#111',w=2.2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+const arr=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${I.arrow}</svg>`;
+const go=(h,t,cls='p')=>`<a class="btn ${cls}" href="#${h}">${t}</a>`;
+const card=(c,icon,h,p,link)=>`<div class="card ${c}"><div class="ic">${ic(icon,['o','dk'].includes(c)?'#FFCC00':'#111')}</div><h3>${h}</h3><p>${p}</p>${link?`<a class="more" href="#${link[0]}">${link[1]} ${arr}</a>`:''}</div>`;
+const quotes=[
+ ['RN','SHE Media (PMC)','Ryan Nathanson','A competitive ecosystem, more customization and editorial control — and a 75% lift in content recommendation CPM.','b'],
+ ['AG','wwfoldschool.com','Akhil Gahlawat','Our under-article rail delivered its best Q4 in six years.','ln'],
+ ['VW','Liftable Media','Valerie Weldon','A unique content recommendation solution with strong performance.','ln'],
+ ['IP','Curiosmos.com','Ivan Petricevic','WhizzCo makes monetization a piece of cake.','o']
+];
+const qcard=q=>`<div class="card ${q[4]}"><p class="quote" style="color:inherit">“${q[3]}”</p><div class="who"><div class="av" style="background:${q[4]==='o'?'#FFCC00':'#111'};color:${q[4]==='o'?'#111':'#FFCC00'}">${q[0]}</div><div><b>${q[2]}</b><small>${q[1]}</small></div></div></div>`;
+const testimonials=`<section class="sec" style="padding-top:40px"><div class="w"><div class="c" style="margin-bottom:48px"><span class="eye">${'Publishers on WhizzCo'}</span><h2 class="h2">Don’t take our word for it</h2></div><div class="grid g2">${quotes.map(qcard).join('')}</div></div></section>`;
+const logos=`<div class="w"><div class="logos">${['SHE Media','PMC','Investing Channel','Newser','publir','Valnet'].map(l=>`<span>${l}</span>`).join('')}</div></div>`;
+const cta=(h='Let vendors compete for your traffic',p='Book a 20-minute call. We’ll audit your current native setup and show where the extra revenue is.')=>`<section class="sec" style="padding-bottom:0"><div class="w"><div class="cta"><div><h2 class="h2">${h}</h2><p>${p}</p></div><div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap">${go('contact','Book a call','wh')}${go('plans','See plans','o')}</div></div></div></section>`;
+const sub=(eye,h,p,btns,vis)=>`<section class="sub"><div class="w split"><div><span class="eye">${eye}</span><h1 class="h1" style="font-size:64px">${h}</h1><p class="lead" style="margin-top:22px">${p}</p><div style="display:flex;gap:12px;margin-top:32px">${btns}</div></div>${vis}</div></section>`;
+const head=(eye,h,p)=>`<div class="c" style="margin-bottom:52px"><span class="eye">${eye}</span><h2 class="h2">${h}</h2>${p?`<p class="lead">${p}</p>`:''}</div>`;
+
+const vendors=[['Outbrain','#FFCC00'],['RevContent','#FFE47A'],['MGID','#ffffff'],['Vendor 04','#FFD84D'],['Vendor 05','#F5EBC4']];
+const board=`<div class="board"><span class="wchip">Highest CPM wins — every impression</span><div><div class="bh"><b>Impression #48,201,337 · US · Mobile · Below article</b><span class="live">Live auction</span></div><div id="rows">${vendors.map((v,i)=>`<div class="row" data-i="${i}"><div class="n"><i style="background:${v[1]}">${v[0][0]}</i>${v[0]}</div><div class="tr"><div class="f" style="width:40%"></div></div><div class="v">$0.00</div></div>`).join('')}</div><p style="color:#8C8670;font-size:14px;margin-top:14px">+35 more connected vendors · illustrative data</p></div><div class="side"><div class="mini" style="background:var(--b)"><small>Impressions optimized / month</small><b>50B+</b></div><div class="mini" style="background:#fff"><small>Content & video providers</small><b>40+</b></div><div class="mini" style="background:var(--y)"><small>Geos covered</small><b>150+</b></div></div></div>`;
+
+const P={};
+P.home=`<section class="hero"><div class="w c"><span class="eye">Vendor-neutral native ad yield platform</span><h1 class="h1"><span>Make every native vendor</span><span>compete for your traffic</span></h1><p class="lead">Already working with Outbrain, RevContent or MGID? WhizzCo puts them in one real-time auction — so the highest CPM wins every impression.</p><div class="acts">${go('contact','Book a call')}${go('calculator','Calculate your uplift','g')}</div>${board}</div></section>
+${logos}
+<section class="sec" style="padding-top:56px"><div class="w">${head('Why WhizzCo','An open market is a healthy one','We help publishers get the best results from existing and new content recommendation vendors — without lock-in.')}
+<div class="grid g3">${card('b','bolt','40+ vendors, one platform','Vendor-neutral technology supporting over 40 leading content recommendation and video providers.',['platform','Explore the platform'])}${card('','brain','ML yield engine','A neural network predicts each vendor’s CPM per impression and picks the winner in real time.',['content','How it works'])}${card('y','lock','Cookieless by design','No personal user data collected — performance that doesn’t depend on cookies.',['platform','Data privacy'])}</div></div></section>
+<section class="sec" style="background:var(--soft)"><div class="w split"><div><span class="eye o">Implementation</span><h2 class="h2">Live in days with a single line of code</h2><p class="lead" style="margin-top:20px">An easy, flexible, fully customizable widget. Our implementation team gets you running within a few days.</p><ul class="checks"><li>Rotate tags from multiple providers without code changes</li><li>Copy widgets across placements in one click</li><li>Dedicated optimization manager</li></ul><div style="margin-top:32px">${go('content','Learn more')}</div></div>
+<div class="code"><div class="dots"><i></i><i></i><i></i></div><span class="t">&lt;script</span> <span class="k">src</span>=<span class="s2">"https://cdn.whizzco.com/w.js"</span><br>&nbsp;&nbsp;<span class="k">data-widget</span>=<span class="s2">"below-article"</span> <span class="k">async</span><span class="t">&gt;&lt;/script&gt;</span><div class="ok">${ic('check','#7FE0A8',3).replace('<svg','<svg width="20" height="20"')} Widget connected · 6 vendors competing</div></div></div></section>
+<section class="sec"><div class="w">${head('Products','One platform. Every native format.')}
+<div class="grid g3">${card('ln','grid','Content recommendation','Multiple native vendors compete for each widget placement.',['content','Learn more'])}${card('o','play','Instream video','Strong fill rates and CPMs from competing video providers, plus preferred Google AdX rates.',['video','Learn more'])}${card('ln','layers','WhizzCo 360°','Display, video and content ads — all demand sources in one ML-driven platform.',['w360','Learn more'])}${card('dk','tv','CTV monetization','Premium advertisers across Apple TV, Fire TV, Roku and more.',['ctv','Learn more'])}${card('ln','cart','WhizzCom','Commerce content monetization with 30,000+ merchants across 50+ networks.',['whizzcom','Learn more'])}${card('y','user','For AdOps agencies','Manage tags from multiple providers across all your sites in one place.',['plans','See plans'])}</div></div></section>
+<section class="sec" style="padding-top:0"><div class="w"><div class="grid g3"><div class="card b"><div class="big">50B+</div><p style="margin-top:12px">impressions optimized every month</p></div><div class="card"><div class="big">+75%</div><p style="margin-top:12px">content recommendation CPM at SHE Media (PMC)</p></div><div class="card y"><div class="big">2019</div><p style="margin-top:12px">Google Certified Publishing Partner since</p></div></div></div></section>
+${testimonials}${cta()}`;
+
+P.content=sub('Content recommendation','Native widgets where vendors bid for every slot','Stop relying on a single recommendation vendor. Connect the ones you already use, add new ones, and let the algorithm pick the highest payer per impression.',go('contact','Request a demo')+go('calculator','Uplift calculator','g'),`<div class="vis" style="background:var(--ink)">${['Geo: United States','Device: Mobile','Widget: Below article','History: 30-day site CPM'].map((t,i)=>`<div class="pill" style="margin:0 0 12px ${i*28}px">${t}</div>`).join('')}<div class="card b" style="margin-top:18px;padding:24px"><small style="font-weight:600">Predicted winner</small><h3 style="margin:6px 0 0">RevContent · $4.82 CPM</h3></div></div>`)+
+`<section class="sec"><div class="w">${head('How it works','Manage. Measure. Optimize.')}<div class="grid g3">${card('ln','layers','Manage','Choose how many providers compete in each widget and duplicate widgets to other placements.')}${card('b','chart','Measure','Impressions, clicks, CTR, device and geo — per provider, in one dashboard.')}${card('ln','brain','Optimize','Tune manually, or let machine learning choose the best tag for every impression.')}</div></div></section>
+<section class="sec" style="background:var(--soft)"><div class="w split"><div><span class="eye o">The engine</span><h2 class="h2">A neural network that predicts CPM in real time</h2><p class="lead" style="margin-top:20px">For every impression, the model weighs geography, device, website, widget layout and placement, and historical performance per site and across the network — then serves the vendor most likely to pay the most.</p></div><div class="steps"><div class="step"><div><h4>Add your vendors</h4><p>Connect existing accounts or pick from 40+ providers.</p></div></div><div class="step"><div><h4>Predict per impression</h4><p>The model scores each vendor’s expected CPM.</p></div></div><div class="step"><div><h4>Serve the winner</h4><p>Highest bid across all vendors — not just inside one network.</p></div></div></div></div></section>${testimonials}${cta()}`;
+
+P.platform=sub('Technology','The #1 native ad yield platform','Network mediation, ad serving and AI optimization in one place — so you can work with your preferred partners and match inventory with native ads in real time.',go('contact','Get a demo'),`<div class="vis" style="background:var(--ink);display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:center">${[['Impressions','1.24B','#FFCC00'],['Avg CPM','$3.91','#ffffff'],['CTR','0.42%','#FFE47A'],['Vendors live','12','#FFD84D']].map(k=>`<div class="mini" style="background:${k[2]};color:#111"><small>${k[0]}</small><b>${k[1]}</b></div>`).join('')}<p style="grid-column:1/-1;color:#8C8670;font-size:14px">Dashboard preview · sample data</p></div>`)+
+`<section class="sec"><div class="w">${head('Main features','Everything AdOps needs, nothing it doesn’t')}<div class="grid g3">${[
+['target','Targeting','Control which tags appear on which pages; segment audiences with prioritized rules.'],
+['chart','Insights','Real-time analysis by geo, ad provider, sub ID and more.'],
+['lock','Data privacy','Your data is yours. Never shared or used without authorization.'],
+['grid','Unified solution','Tags from multiple providers across multiple sites, managed in one place.'],
+['plug','Connect providers','Works with nearly every recommendation provider — including small and new ones.'],
+['device','Device detection','Optimized delivery for desktop, mobile and tablet visitors.'],
+['shield','Verification tools','Cross-check clicks and impressions with detailed reporting.'],
+['swap','Rotate tags','Switch tags between providers without touching code.'],
+['brain','Machine learning','Finds patterns in your data to select the best-performing tag.']
+].map((f,i)=>card(i===0?'b':i===4?'o':i===8?'y':'ln',f[0],f[1],f[2])).join('')}</div></div></section>${cta()}`;
+
+P.video=sub('Instream video','Video ads that stick','A multi-vendor platform for higher fill rates. Get paid for views, not clicks — and keep visitors on your domain.',go('contact','Sign up now'),`<div class="vis" style="background:#fff;display:flex;flex-direction:column;justify-content:center;gap:16px"><div style="aspect-ratio:16/9;border-radius:22px;background:var(--ink);display:grid;place-items:center;position:relative">${ic('play','#FFCC00',1.6).replace('<svg','<svg width="88" height="88"')}<span class="pill" style="position:absolute;left:16px;bottom:16px">Fill rate 97%</span></div><div class="card" style="padding:22px"><small style="font-weight:600;color:var(--mute)">Native video revenue lift, on average</small><div class="big" style="font-size:48px">+27%</div></div></div>`)+
+`<section class="sec"><div class="w"><div class="grid g4">${card('b','chart','Raising your fill rate','One video provider means weak fill by geo and season. Connect several for consistent returns.')}${card('ln','cash','Higher CPMs','CPM-based pricing pays per view. Certified Google MCM Partner — preferred AdX rates.')}${card('ln','eye','Data-driven growth','Compare providers and placements with standardized terms and KPIs.')}${card('y','star','Improved ad quality','Top-brand native video lifts ad quality and user experience.')}</div></div></section>
+<section class="sec" style="background:var(--soft)"><div class="w split"><div><span class="eye o">How we do it</span><h2 class="h2">The highest bid across all vendors — not just one</h2><p class="lead" style="margin-top:20px">Add the video vendors you want in your dashboard. A neural-network algorithm predicts which one will pay the highest CPM for each impression.</p></div><div class="card dk" style="padding:48px"><h3 style="font-size:32px">Boost eCPMs by 25%+ with native video</h3><p style="margin:14px 0 28px">No commitment. Start with the vendors you already have.</p>${go('contact','Sign up without commitment','o')}</div></div></section>${cta()}`;
+
+P.w360=sub('WhizzCo 360°','Where every ad earns more','An all-in-one revenue growth platform for publishers: display, video and content ads — and every demand source you choose, including Google AdX.',go('contact','Contact us'),`<div class="vis" style="background:none;display:grid;place-items:center"><div style="position:relative;width:320px;height:320px;border-radius:50%;border:2.5px dashed var(--ink);display:grid;place-items:center"><div style="font:800 72px/1 Rubik;letter-spacing:-.03em;color:var(--ink)">360°</div>${[['Display',0],['Video',120],['Content',240]].map(d=>`<span class="pill" style="background:var(--ink);color:#fff;font-size:17px;padding:12px 22px;position:absolute;left:50%;top:50%;transform:rotate(${d[1]}deg) translateY(-160px) rotate(-${d[1]}deg) translate(-50%,-50%)">${d[0]}</span>`).join('')}</div></div>`)+
+`<section class="sec"><div class="w">${head('Pick your format','We bring the revenue.')}<div class="grid g3">${card('ln','grid','Content recommendation','Native vendors compete per placement; highest CPM wins. Full data, reports and a dedicated optimization manager.',['content','Learn more'])}${card('o','play','Instream video','Vendors compete for traffic to raise CPMs; multiple vendors keep fill rates high.',['video','Learn more'])}${card('ln','layers','Display','All monetization data in one platform, AdX demand in all geos, no lag on page view.')}</div></div></section>
+<section class="sec" style="background:var(--soft)"><div class="w split"><div><span class="eye">Certified Google MCM Program Partner</span><h2 class="h2">Premium demand for every ad type</h2><ul class="checks"><li>Unified payments and reporting from all demand sources</li><li>Dedicated revenue optimization manager</li><li>Multiple vendors for competitive CPMs and higher fill</li><li>Easy integration, easy use</li></ul></div><div><p style="font-weight:600;color:var(--mute);margin-bottom:14px">Premium demand sources</p><div class="pills">${['Google AdX','Rubicon','Magnite','AppNexus'].map(x=>`<span class="pill" style="font-size:18px;padding:16px 24px">${x}</span>`).join('')}</div><div class="card b" style="margin-top:22px"><div class="big">50B</div><p style="margin-top:8px">impressions optimized every month</p></div></div></div></section>${logos}${cta()}`;
+
+P.ctv=sub('CTV & OTT monetization','Monetize every screen in the living room','Reach major advertisers, maximize fill rates and put your first-party data to work — with plug-and-play setup.',go('contact','Get in touch'),`<div class="vis" style="background:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:18px"><div style="border-radius:20px;background:linear-gradient(135deg,#FFCC00,#FFE47A);aspect-ratio:16/9;border:10px solid #2b2a26;display:grid;place-items:center;color:#111;font:800 30px Rubik">Unskippable · 100% viewable</div><div class="pills">${['Apple TV','Amazon Fire TV','Roku TV','Hulu','Tubi','Sling TV'].map(x=>`<span class="pill">${x}</span>`).join('')}</div></div>`)+
+`<section class="sec"><div class="w split"><div><span class="eye">What is CTV?</span><h2 class="h2">Where television meets the web</h2><p class="lead" style="margin-top:20px">Smart TVs and streaming devices give viewers on-demand content — and give advertisers far more granular audience access than linear TV.</p></div><div class="grid g2"><div class="card b"><div class="big">10B</div><p style="margin-top:10px">views monetized every month</p></div><div class="card y"><div class="big">2019</div><p style="margin-top:10px">Google Certified Publisher Partner since</p></div></div></div></section>
+<section class="sec" style="background:var(--soft)"><div class="w">${head('Our services','Turbocharge your monetization','Premium advertisers like Google Ad Exchange, Unruly and PubMatic; proprietary algorithms sell each impression at the highest CPM.')}<div class="grid g4">${card('ln','cash','Fast & reliable payments','On time, every time.')}${card('ln','user','First-party data','Use your own audience data to lift rates.')}${card('ln','star','Outstanding support','A team that knows your stack.')}${card('ln','chart','Streamlined analytics','One view of every platform.')}</div></div></section>
+<section class="sec"><div class="w">${head('Plug-and-play','Get started ASAP')}<div class="grid g3 steps" style="grid-template-columns:repeat(3,1fr)"><div class="step"><div><h4>Send your app list</h4><p>Share the apps and platforms you publish on.</p></div></div><div class="step"><div><h4>Connect via MCM</h4><p>Accept our Google Ad Manager MCM invite.</p></div></div><div class="step"><div><h4>Update app-ads.txt</h4><p>Add WhizzCo — we review and optimize the rest.</p></div></div></div></div></section>${testimonials}${cta('Ready to monetize your CTV inventory?')}`;
+
+P.whizzcom=sub('WhizzCom · commerce content','Unleash your commerce content revenue','Access thousands of brands, automate link monetization, and turn your audience’s trust into steady affiliate revenue.',go('contact','Start earning commissions'),`<div class="vis" style="background:#fff;display:grid;gap:14px;align-content:center"><div class="card" style="padding:24px;display:flex;justify-content:space-between;align-items:center"><div><small style="color:var(--mute);font-weight:600">Commission earned today</small><div class="big" style="font-size:44px">$2,418</div></div>${ic('cart','#111',2).replace('<svg','<svg width="54" height="54"')}</div><div class="grid g2"><div class="mini" style="background:var(--ink);color:#fff"><small>Merchants</small><b>30K+</b></div><div class="mini" style="background:var(--b)"><small>Networks</small><b>50+</b></div></div><p style="font-size:13px;color:var(--mute)">Sample data</p></div>`)+
+`<section class="sec"><div class="w split"><div><span class="eye o">The commerce content opportunity</span><h2 class="h2">Up to 25% of annual earnings — from content you already publish</h2><p class="lead" style="margin-top:20px">AI-driven offer matching gets the most value from every click and impression, rewarding you for the sales your content drives.</p></div><div class="card o" style="padding:44px"><div class="big" style="font-size:88px">35%</div><p style="margin-top:10px;font-size:18px">of publisher revenue comes from exclusive premium rates</p></div></div></section>
+<section class="sec" style="background:var(--soft)"><div class="w">${head('Tools to maximize your affiliate revenue','One snippet. Fully automated.')}<div class="grid g3">${card('b','cart','Top merchants','30,000+ merchants across 50+ networks worldwide.')}${card('ln','star','Premium rates','Exclusive rates that move the needle on revenue.')}${card('ln','bolt','Automatic monetization','Each offer matched to the audience most likely to convert.')}${card('ln','eye','Detailed insights','See what performs and where new revenue hides.')}${card('ln','chart','Detailed reporting','Performance, audience and industry insights.')}${card('y','plug','Data tools','Publisher Hub, APIs, feeds and cloud tools.')}</div></div></section>${testimonials}${cta('Start earning commissions today')}`;
+
+const plans=[['Self Service','SaaS platform','CPM-based tech fee',['Connect your current vendors','AI optimization','Real-time yield monitoring'],'ln','Sign up'],
+['Managed','By the WhizzCo team','Revenue share',['Integrate with 40+ vendors','AI optimization','Real-time yield monitoring','Dedicated optimization manager'],'b','Get in touch'],
+['Enterprise','Custom solutions','Custom pricing',['Built for large publishing houses','AI optimization','Big data analysis','Dedicated support'],'dk','Talk to sales']];
+P.plans=`<section class="sub"><div class="w c"><span class="eye">Plans</span><h1 class="h1" style="font-size:64px">Simple, transparent payment models</h1><p class="lead">From do-it-yourself to fully managed — pick how hands-on you want to be.</p></div></section>
+<section class="sec" style="padding-top:20px"><div class="w"><div class="grid g3">${plans.map(p=>`<div class="card ${p[4]} plan" style="padding:40px">${p[4]==='b'?'<span class="badge">Most popular</span>':''}<span class="tag">${p[1]}</span><h3 style="font-size:32px;margin-top:6px">${p[0]}</h3><div class="price">${p[2]}</div><ul class="checks">${p[3].map(x=>`<li>${x}</li>`).join('')}</ul>${go('contact',p[5],p[4]==='dk'?'o':'p')}</div>`).join('')}</div>
+<div class="card y" style="margin-top:22px;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:34px 40px"><div><h3>Not sure which fits?</h3><p>Estimate your revenue uplift in 30 seconds.</p></div>${go('calculator','Open calculator')}</div></div></section>${cta('What can we do for you?')}`;
+
+P.calculator=`<section class="sub"><div class="w"><div class="c" style="margin-bottom:46px"><span class="eye">Uplift calculator</span><h1 class="h1" style="font-size:60px">How much are you leaving on the table?</h1></div>
+<div class="grid" style="grid-template-columns:1fr 1.1fr;gap:26px"><div class="card ln" style="padding:40px"><div class="form">
+<div><div class="rv"><span>Daily page views</span><b id="pvv"></b></div><input type="range" id="pv" min="10000" max="2000000" step="10000" value="150000"></div>
+<div><div class="rv"><span>Current native RPM</span><b id="rpmv"></b></div><input type="range" id="rpm" min="0.5" max="15" step="0.1" value="3.2"></div>
+<div><div class="rv"><span>Expected uplift</span><b id="upv"></b></div><input type="range" id="up" min="10" max="75" step="1" value="25"></div>
+<p class="note">Uplift range reflects figures WhizzCo cites: 25%+ eCPM with native video, up to 75% CPM (SHE Media). Estimate only.</p></div></div>
+<div class="card b" style="padding:44px;display:flex;flex-direction:column;justify-content:space-between"><div><p style="font-weight:600">Extra revenue per year</p><div class="big" id="yr" style="font-size:96px;margin:10px 0"></div><p id="mo"></p></div>
+<div class="grid g2" style="margin-top:30px"><div class="mini" style="background:rgba(255,255,255,.55)"><small>Today / year</small><b id="cur" style="font-size:30px"></b></div><div class="mini" style="background:var(--ink);color:var(--b)"><small>With WhizzCo / year</small><b id="nw" style="font-size:30px"></b></div></div>
+<div style="margin-top:26px">${go('contact','Get your real number','p')}</div></div></div></div></section>${cta()}`;
+
+P.contact=`<section class="sub"><div class="w split" style="align-items:start"><div><span class="eye">Contact</span><h1 class="h1" style="font-size:64px">Let’s grow your revenue</h1><p class="lead" style="margin-top:22px">Tell us about your site. An optimization manager will get back to you with a plan — usually within one business day.</p><ul class="checks"><li>Free audit of your current native setup</li><li>Live within a few days</li><li>No commitment</li></ul></div>
+<div class="card ln" style="padding:40px;box-shadow:0 40px 80px -40px rgba(40,30,0,.35)"><form class="form" id="cf"><div class="grid g2" style="gap:16px"><div class="fl"><label for="fn">Full name</label><input id="fn" required placeholder="Jane Cooper"></div><div class="fl"><label for="em">Work email</label><input id="em" type="email" required placeholder="jane@publisher.com"></div></div>
+<div class="fl"><label for="ws">Website</label><input id="ws" placeholder="publisher.com"></div>
+<div class="fl"><label>Daily page views</label><div class="seg" id="seg"><button type="button">Under 40K</button><button type="button" class="on">40–100K</button><button type="button">Over 100K</button></div></div>
+<div class="fl"><label for="ms">What are you looking for?</label><select id="ms"><option>Content recommendation</option><option>Instream video</option><option>WhizzCo 360°</option><option>CTV monetization</option><option>WhizzCom</option></select></div>
+<button class="btn p" style="justify-content:center">Book a call ${arr}</button></form>
+<div class="done" id="dn"><div class="ic">${ic('check','#fff',3)}</div><h3>Thanks — request received</h3><p style="color:var(--mute);margin-top:8px">Prototype only: nothing was sent.</p></div></div></div></section>`;
+
+P.login=`<section class="sub" style="min-height:760px"><div class="w" style="max-width:520px"><div class="card ln" style="padding:44px;box-shadow:0 40px 80px -40px rgba(40,30,0,.35)"><div class="logo" style="margin-bottom:26px"><img src="data:image/webp;base64,UklGRpwFAABXRUJQVlA4TI8FAAAvCEEKEIcAEIT/cQsRAoEUZvCJJ8iybbttG6ISjQDmP1z7vXsfKKV8RvQfgiTJbZsBYAtyWlwCSPoFPobrP6GVvXf5NLGUEv8PuPfeTeFTdAZc9CYtSYvx8auJufy0HF+g/5A/vsYfBpIwec8mH7tn7x20gpW+ldw3aD2fMn5IMrGMLamlRGPzALSK3Rh+/YqJlgTYTbtnz+8kzU3azC9Nyra1x+loMrYiNCGkGkdtbfLKAmYfQtZX0rahDfcKyT7Oeqbl7ZFqCFOwWJDILPlq3GO04ylVJJZ5hPvnfXuPlFsaFhO0ryxRkr6aDqKvllL61IY6SWCdT848VvkxcTN3L0yIzOst06qLpGG+rm+m6Jrh9U4yjomgRE7r2L/s314NLJCHkQRAZrZWXuHz9s34Je0ScKitvdeRVmCbZh0Caa3G6SCEHSlhg9jaMu2C8M00WwK6XPwRjy4S2TgEfVt71iaeYJFLpireMwxTt+VW/YXQ1ZcPOK2KL9iGZGxr97r4NGrwm9paTUm4Fkpuc+81bpS6vj5NBVO4C2lmOYlsre7MR3d/fs3bwTozCIpOR1obYOwd1LRMU/Bhto5yyuaeEEBpXBlv+MtJk5Cmz83NJgfo6UevsOIqXzhQJiIbeW+EsSewLcOcZ9MuLfFgrzjlIww5NKh4CsBt3np0ciY5N9pv8gFhMa8FaSOQUpMNjKGD+G30fFTx1CtL3NArSsRNWMQgaiNFmbush+lpoaKDdXxnwF0tg8CPZBBsPYN6mA0Ht4lt7VTM3PjY6zByjxvaoJmTLOdTfyLHSw6+qpa3eukLZrJboGIOOBimPsCJaTnLUT4gWzf9lx4Ynf2ilF/xcUlRnMtwDmj8HAblxFOKSl4YIrswG/oFBsXUg/xsMMaNUiOAUpPlFOnKlIyL+sQY02lYs+y5XkFKvImZFgiNotV0MQ7Yt+o38io7Hnlkw6rXhqePFANgBpW2O8ArQzvjgeVxJ9j302uiQlZRDjV5NXPEzqJ3aWxbdgwQqFPFpJ5OEJ2NksC50gC/llU1wCbHX5jD+U0zp0g/kiDP2wLvRZpgwGVT3VUbIkD/B72bRUoEMg4ZhksX6V0qZ29LgtgWCpfXkTMKGEewulIMB2iUfkvVsIkrQlXROS+Ke4kGzzcWOflixDO4mYZKBCj4eYGdoA8f+6VWkjYvWMxU82qwxzsUYmiaUzvztZS3uDBhwZBu5zQHd4hgL4MN7FB4KufhM+SNncflNEP5ed7/gG7dOiVinbEyroz5YGNc3bQr1ClN8xGCMrThD1rkBDV99e1B0uhR3fcThsejnd+vvQEVinkXekLhw7iPT8shh64/8x9jK+/APcPKiHrh8yjqA8LZxPh3ITvzY/2D01nTlImZ6wa1YQCk8sSWMqAR2+KsFoCDljKHtU1Nt4r5AO6x/kGznOsBVZSFlAOHvkR8tSy3j7GSOhCjJlwFTwZ5OJONYj5BU4a25n44yIVZ5BVIVjEUwfpXItc4kGgsNf73KVqInqzuOX9M43VBN4pxHyBvyQCtJ7McyynsGWjTCRf4tGctdZpMkUn1PL2rZPht9pSwivkAw/YIwyonWDrfHYJFLK/i4Y0b9HWpG3mnj31tZ8/bJqYxOgrgAG91mYhmOSCzDKqWXnFaTE/khXWBW7Eotlm16uDvvfOkb7wiJrHgzEIGv1daONJGt0kOXGZZRFGBt6PpQYRUDrlwf3cle/WbBGYQis7e5fWrOy6mr9W4mPtZ1WMZsyppse+etOcHazWY5TDvtkf9QEvUBHVIQTWYNhhdtHCBq+Wn1fEwl/5dm/cvy5z7rTZ/Xv27Gn+G0EpKbdlYIrL/cfStUjU57ZIyWJEbJV7/wOZFmGVn+Vcz9Qwvuusf2dqs8fo/aP7f//suAA==" alt="WhizzCo"></div><h2 style="font-size:32px;font-weight:800">Welcome back</h2><p style="color:var(--mute);margin:8px 0 26px">Log in to your publisher dashboard.</p><form class="form" id="lf"><div class="fl"><label for="le">Email</label><input id="le" type="email" placeholder="you@publisher.com"></div><div class="fl"><label for="lp">Password</label><input id="lp" type="password" placeholder="••••••••"></div><button class="btn p" style="justify-content:center">Log in</button></form><p style="margin-top:20px;font-size:15px;color:var(--mute)">New to WhizzCo? <a href="#contact" style="color:var(--ink);font-weight:700;text-decoration:underline">Sign up</a></p></div></div></section>`;
+
+const navItems=[['home','Home'],['content','Content Recommendation'],['video','Instream Video'],['w360','WhizzCo 360°'],['ctv','CTV'],['whizzcom','WhizzCom']];
+const header=`<header class="top"><div class="w"><a class="logo" href="#home"><img src="data:image/webp;base64,UklGRpwFAABXRUJQVlA4TI8FAAAvCEEKEIcAEIT/cQsRAoEUZvCJJ8iybbttG6ISjQDmP1z7vXsfKKV8RvQfgiTJbZsBYAtyWlwCSPoFPobrP6GVvXf5NLGUEv8PuPfeTeFTdAZc9CYtSYvx8auJufy0HF+g/5A/vsYfBpIwec8mH7tn7x20gpW+ldw3aD2fMn5IMrGMLamlRGPzALSK3Rh+/YqJlgTYTbtnz+8kzU3azC9Nyra1x+loMrYiNCGkGkdtbfLKAmYfQtZX0rahDfcKyT7Oeqbl7ZFqCFOwWJDILPlq3GO04ylVJJZ5hPvnfXuPlFsaFhO0ryxRkr6aDqKvllL61IY6SWCdT848VvkxcTN3L0yIzOst06qLpGG+rm+m6Jrh9U4yjomgRE7r2L/s314NLJCHkQRAZrZWXuHz9s34Je0ScKitvdeRVmCbZh0Caa3G6SCEHSlhg9jaMu2C8M00WwK6XPwRjy4S2TgEfVt71iaeYJFLpireMwxTt+VW/YXQ1ZcPOK2KL9iGZGxr97r4NGrwm9paTUm4Fkpuc+81bpS6vj5NBVO4C2lmOYlsre7MR3d/fs3bwTozCIpOR1obYOwd1LRMU/Bhto5yyuaeEEBpXBlv+MtJk5Cmz83NJgfo6UevsOIqXzhQJiIbeW+EsSewLcOcZ9MuLfFgrzjlIww5NKh4CsBt3np0ciY5N9pv8gFhMa8FaSOQUpMNjKGD+G30fFTx1CtL3NArSsRNWMQgaiNFmbush+lpoaKDdXxnwF0tg8CPZBBsPYN6mA0Ht4lt7VTM3PjY6zByjxvaoJmTLOdTfyLHSw6+qpa3eukLZrJboGIOOBimPsCJaTnLUT4gWzf9lx4Ynf2ilF/xcUlRnMtwDmj8HAblxFOKSl4YIrswG/oFBsXUg/xsMMaNUiOAUpPlFOnKlIyL+sQY02lYs+y5XkFKvImZFgiNotV0MQ7Yt+o38io7Hnlkw6rXhqePFANgBpW2O8ArQzvjgeVxJ9j302uiQlZRDjV5NXPEzqJ3aWxbdgwQqFPFpJ5OEJ2NksC50gC/llU1wCbHX5jD+U0zp0g/kiDP2wLvRZpgwGVT3VUbIkD/B72bRUoEMg4ZhksX6V0qZ29LgtgWCpfXkTMKGEewulIMB2iUfkvVsIkrQlXROS+Ke4kGzzcWOflixDO4mYZKBCj4eYGdoA8f+6VWkjYvWMxU82qwxzsUYmiaUzvztZS3uDBhwZBu5zQHd4hgL4MN7FB4KufhM+SNncflNEP5ed7/gG7dOiVinbEyroz5YGNc3bQr1ClN8xGCMrThD1rkBDV99e1B0uhR3fcThsejnd+vvQEVinkXekLhw7iPT8shh64/8x9jK+/APcPKiHrh8yjqA8LZxPh3ITvzY/2D01nTlImZ6wa1YQCk8sSWMqAR2+KsFoCDljKHtU1Nt4r5AO6x/kGznOsBVZSFlAOHvkR8tSy3j7GSOhCjJlwFTwZ5OJONYj5BU4a25n44yIVZ5BVIVjEUwfpXItc4kGgsNf73KVqInqzuOX9M43VBN4pxHyBvyQCtJ7McyynsGWjTCRf4tGctdZpMkUn1PL2rZPht9pSwivkAw/YIwyonWDrfHYJFLK/i4Y0b9HWpG3mnj31tZ8/bJqYxOgrgAG91mYhmOSCzDKqWXnFaTE/khXWBW7Eotlm16uDvvfOkb7wiJrHgzEIGv1daONJGt0kOXGZZRFGBt6PpQYRUDrlwf3cle/WbBGYQis7e5fWrOy6mr9W4mPtZ1WMZsyppse+etOcHazWY5TDvtkf9QEvUBHVIQTWYNhhdtHCBq+Wn1fEwl/5dm/cvy5z7rTZ/Xv27Gn+G0EpKbdlYIrL/cfStUjU57ZIyWJEbJV7/wOZFmGVn+Vcz9Qwvuusf2dqs8fo/aP7f//suAA==" alt="WhizzCo"></a><nav class="nav"><a href="#home" data-r="home">Home</a><div class="dd"><a data-r="products">Products ▾</a><div class="menu">${navItems.slice(1).map(n=>`<a href="#${n[0]}">${n[1]}</a>`).join('')}</div></div><a href="#platform" data-r="platform">Platform</a><a href="#plans" data-r="plans">Plans</a><div class="dd"><a>Company ▾</a><div class="menu"><a href="#platform">Technology</a><a href="#plans">Plans</a><a href="#contact">Careers</a><a href="#plans">For AdOps</a></div></div><div class="dd"><a>Resources ▾</a><div class="menu"><a href="#calculator">Uplift Calculator</a><a href="#home">Case Studies</a><a href="#home">Blog</a><a href="#platform">Native Ad Guide</a></div></div></nav><a class="btn g sm" href="#login">Log in</a><a class="btn p sm" href="#contact">Sign up</a></div></header>`;
+const footer=`<footer class="foot"><div class="w"><div class="grid"><div><a class="logo" href="#home"><img src="data:image/webp;base64,UklGRpwFAABXRUJQVlA4TI8FAAAvCEEKEIcAEIT/cQsRAoEUZvCJJ8iybbttG6ISjQDmP1z7vXsfKKV8RvQfgiTJbZsBYAtyWlwCSPoFPobrP6GVvXf5NLGUEv8PuPfeTeFTdAZc9CYtSYvx8auJufy0HF+g/5A/vsYfBpIwec8mH7tn7x20gpW+ldw3aD2fMn5IMrGMLamlRGPzALSK3Rh+/YqJlgTYTbtnz+8kzU3azC9Nyra1x+loMrYiNCGkGkdtbfLKAmYfQtZX0rahDfcKyT7Oeqbl7ZFqCFOwWJDILPlq3GO04ylVJJZ5hPvnfXuPlFsaFhO0ryxRkr6aDqKvllL61IY6SWCdT848VvkxcTN3L0yIzOst06qLpGG+rm+m6Jrh9U4yjomgRE7r2L/s314NLJCHkQRAZrZWXuHz9s34Je0ScKitvdeRVmCbZh0Caa3G6SCEHSlhg9jaMu2C8M00WwK6XPwRjy4S2TgEfVt71iaeYJFLpireMwxTt+VW/YXQ1ZcPOK2KL9iGZGxr97r4NGrwm9paTUm4Fkpuc+81bpS6vj5NBVO4C2lmOYlsre7MR3d/fs3bwTozCIpOR1obYOwd1LRMU/Bhto5yyuaeEEBpXBlv+MtJk5Cmz83NJgfo6UevsOIqXzhQJiIbeW+EsSewLcOcZ9MuLfFgrzjlIww5NKh4CsBt3np0ciY5N9pv8gFhMa8FaSOQUpMNjKGD+G30fFTx1CtL3NArSsRNWMQgaiNFmbush+lpoaKDdXxnwF0tg8CPZBBsPYN6mA0Ht4lt7VTM3PjY6zByjxvaoJmTLOdTfyLHSw6+qpa3eukLZrJboGIOOBimPsCJaTnLUT4gWzf9lx4Ynf2ilF/xcUlRnMtwDmj8HAblxFOKSl4YIrswG/oFBsXUg/xsMMaNUiOAUpPlFOnKlIyL+sQY02lYs+y5XkFKvImZFgiNotV0MQ7Yt+o38io7Hnlkw6rXhqePFANgBpW2O8ArQzvjgeVxJ9j302uiQlZRDjV5NXPEzqJ3aWxbdgwQqFPFpJ5OEJ2NksC50gC/llU1wCbHX5jD+U0zp0g/kiDP2wLvRZpgwGVT3VUbIkD/B72bRUoEMg4ZhksX6V0qZ29LgtgWCpfXkTMKGEewulIMB2iUfkvVsIkrQlXROS+Ke4kGzzcWOflixDO4mYZKBCj4eYGdoA8f+6VWkjYvWMxU82qwxzsUYmiaUzvztZS3uDBhwZBu5zQHd4hgL4MN7FB4KufhM+SNncflNEP5ed7/gG7dOiVinbEyroz5YGNc3bQr1ClN8xGCMrThD1rkBDV99e1B0uhR3fcThsejnd+vvQEVinkXekLhw7iPT8shh64/8x9jK+/APcPKiHrh8yjqA8LZxPh3ITvzY/2D01nTlImZ6wa1YQCk8sSWMqAR2+KsFoCDljKHtU1Nt4r5AO6x/kGznOsBVZSFlAOHvkR8tSy3j7GSOhCjJlwFTwZ5OJONYj5BU4a25n44yIVZ5BVIVjEUwfpXItc4kGgsNf73KVqInqzuOX9M43VBN4pxHyBvyQCtJ7McyynsGWjTCRf4tGctdZpMkUn1PL2rZPht9pSwivkAw/YIwyonWDrfHYJFLK/i4Y0b9HWpG3mnj31tZ8/bJqYxOgrgAG91mYhmOSCzDKqWXnFaTE/khXWBW7Eotlm16uDvvfOkb7wiJrHgzEIGv1daONJGt0kOXGZZRFGBt6PpQYRUDrlwf3cle/WbBGYQis7e5fWrOy6mr9W4mPtZ1WMZsyppse+etOcHazWY5TDvtkf9QEvUBHVIQTWYNhhdtHCBq+Wn1fEwl/5dm/cvy5z7rTZ/Xv27Gn+G0EpKbdlYIrL/cfStUjU57ZIyWJEbJV7/wOZFmGVn+Vcz9Qwvuusf2dqs8fo/aP7f//suAA==" alt="WhizzCo"></a><p style="margin-top:18px;max-width:320px;font-size:15px">The vendor-neutral native ad yield platform for publishers.</p><div class="soc"><a>in</a><a>f</a><a>X</a><a>▶</a></div></div>
+<div><h4>Product</h4><a href="#platform">Platform</a><a href="#content">Native Content Ads</a><a href="#video">Native Video Ads</a><a href="#w360">WhizzCo 360°</a><a href="#ctv">CTV Monetization</a><a href="#whizzcom">WhizzCom</a></div>
+<div><h4>Resources</h4><a href="#home">Blog</a><a href="#platform">Rubikactive Native Ad Guide</a><a href="#calculator">Uplift Calculator</a><a href="#home">Vendor Guide</a></div>
+<div><h4>Company</h4><a href="#contact">Careers</a><a href="#contact">Contact us</a><a href="#plans">Plans</a><a href="#contact">Sign up</a><a href="#login">Log in</a></div></div>
+<div class="legal"><span>© 2026 WhizzCo. All rights reserved.</span><span>Privacy policy · Terms of use</span></div></div></footer>`;
+
+const site=document.getElementById('site');
+site.innerHTML=header+Object.keys(P).map(k=>`<main class="page" id="pg-${k}">${P[k]}</main>`).join('')+footer;
+const vp=document.getElementById('vp'),scr=document.getElementById('scr');
+
+function fit(){const W=scr.clientWidth,H=scr.clientHeight,k=W/1440;vp.style.transform=`scale(${k})`;vp.style.height=(H/k)+'px'}
+const ro=new ResizeObserver(fit);ro.observe(scr);
+
+function route(){
+  let h=(location.hash||'#home').slice(1);if(!P[h])h='home';
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+h));
+  const prod=['content','video','w360','ctv','whizzcom'].includes(h);
+  document.querySelectorAll('.nav a[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===h||(prod&&a.dataset.r==='products')));
+  vp.style.scrollBehavior='auto';vp.scrollTop=0;vp.style.scrollBehavior='';
+  if(h==='calculator')calc();
+}
+window.addEventListener('hashchange',route);
+
+/* auction animation */
+let tick=0;
+function auction(){
+  const rows=[...document.querySelectorAll('#rows .row')];if(!rows.length)return;
+  const bids=rows.map(()=>+(1.2+Math.random()*4).toFixed(2));
+  const max=Math.max(...bids);
+  rows.forEach((r,i)=>{r.querySelector('.f').style.width=(bids[i]/5.4*100)+'%';r.querySelector('.v').textContent='$'+bids[i].toFixed(2);r.classList.toggle('win',bids[i]===max)});
+  const t=document.querySelector('.bh b');if(t){tick+=Math.floor(Math.random()*900+300);t.textContent=`Impression #${(48201337+tick).toLocaleString('en-US')} · ${['US','UK','DE','CA','AU'][tick%5]} · ${['Mobile','Desktop','Tablet'][tick%3]} · Below article`}
+}
+auction();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(auction,2200);
+
+/* calculator */
+const $=id=>document.getElementById(id);
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+function calc(){
+  const pv=+$('pv').value,rpm=+$('rpm').value,up=+$('up').value;
+  $('pvv').textContent=pv.toLocaleString('en-US');$('rpmv').textContent='$'+rpm.toFixed(2);$('upv').textContent='+'+up+'%';
+  const cur=pv/1000*rpm*365,extra=cur*up/100;
+  $('yr').textContent=usd(extra);$('mo').textContent=`≈ ${usd(extra/12)} more every month`;
+  $('cur').textContent=usd(cur);$('nw').textContent=usd(cur+extra);
+}
+['pv','rpm','up'].forEach(id=>$(id).addEventListener('input',calc));calc();
+
+/* forms */
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('seg').children].forEach(x=>x.classList.toggle('on',x===b))});
+$('cf').addEventListener('submit',e=>{e.preventDefault();$('cf').style.display='none';$('dn').style.display='block'});
+$('lf').addEventListener('submit',e=>{e.preventDefault();window.showSplash?showSplash():0;setTimeout(()=>location.hash='platform',600)});
+$('fullBtn').addEventListener('click',()=>{const f=document.body.classList.toggle('full');$('fullBtn').textContent=f?'Laptop view':'Full view';fit()});
+route();fit();
+}
+</script>
+
+<script>
+{const s=document.getElementById('splash');let t;
+const MK=s.querySelector('.mk').outerHTML;
+window.showSplash=(after)=>{clearTimeout(t);s.classList.remove('out','play');s.querySelector('.mk').outerHTML=MK;void s.offsetWidth;s.classList.add('play');t=setTimeout(()=>{s.classList.add('out');after&&after()},3650)};
+s.addEventListener('click',()=>{clearTimeout(t);s.classList.add('out')});
+const sb=document.querySelector('.stage-bar');const b=document.createElement('button');b.className='tbtn';b.textContent='Replay splash';b.onclick=()=>showSplash();sb.appendChild(b);
+showSplash();}
+</script>
+</body>
+</html>
