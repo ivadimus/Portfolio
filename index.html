@@ -487,6 +487,17 @@ img{ max-width:100%; }
 #lb-count{ position:absolute; bottom:calc(env(safe-area-inset-bottom,0px) + 20px); left:50%; translate:-50% 0; color:rgba(255,255,255,.75); font-size:14px; }
 #lb :focus-visible{ outline-color:#fff; }
 @media (max-width:640px){ #lb-prev,#lb-next{ display:none; } }
+
+/* ============ PHONE TWEAKS ============ */
+@media (max-width:819px){
+  .topbar::before{ content:""; position:absolute; left:0; right:0; top:0; height:calc(env(safe-area-inset-top,0px) + 72px);
+    background:color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4);
+    border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+  .about{ gap:22px; align-items:start; min-height:0; padding-top:calc(env(safe-area-inset-top,0px) + 92px); }
+  .about-photo{ max-width:min(240px,62vw); border-radius:22px; }
+  .proto-stage{ flex-direction:column; align-items:center; }
+  .proto-stage > .proto-note{ margin-top:0; padding:0 20px; }
+}
 </style>
 </head>
 <body>
@@ -1242,6 +1253,16 @@ function mountProto(p, holder, maxW, maxH, withCover) {
     if (p.src) { const v = document.createElement('video'); v.src = p.src; if (p.poster) v.poster = p.poster; v.preload = 'metadata'; v.playsInline = true; v.controls = true; v.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block'; scr.append(v); }
     else scr.insertAdjacentHTML('beforeend', '<div class="vid-empty">Feature video coming soon</div>');
     dev.append(scr); holder.replaceChildren(dev); return;
+  }
+  /* phones: a desktop site squeezed to 25% is unreadable, so show its poster and open the real page in a new tab */
+  if ((kind === 'laptop' || kind === 'desktop') && innerWidth < 700 && p.type === 'url') {
+    if (p.poster) scr.style.background = `#0b0d17 url("${p.poster}") top/cover no-repeat`;
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'proto-cover';
+    c.innerHTML = `<span>${ICON.play}Open prototype ↗</span>`;
+    c.addEventListener('click', () => window.open(protoSrc(p), '_blank', 'noopener'));
+    scr.append(c); dev.append(scr); holder.replaceChildren(dev);
+    holder.insertAdjacentHTML('beforeend', '<p class="proto-note">Desktop prototype, opens full size in a new tab. Best viewed on a computer.</p>');
+    return;
   }
   /* websites: don't load until the visitor starts the prototype, so the splash screen plays from the start */
   const lazy = withCover && kind === 'laptop' && p.type !== 'html';
