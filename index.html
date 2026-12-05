@@ -575,6 +575,8 @@ img{ max-width:100%; }
   .mpager-count{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); margin:0; }   /* the icons show where you are; the count stays for screen readers */
   .mpager-icons{ position:relative; flex:1; height:96px; --is:44px; --cy:50%; }
   .mpager-icons .app-ic{ transition:transform .5s cubic-bezier(.2,.8,.2,1), opacity .35s, box-shadow .3s; }
+  .mpager-nav.row .round{ display:none; }
+  .mpager-nav.row .mpager-icons{ --is:58px; height:88px; }
   .mproto-open{ display:inline-flex; align-items:center; gap:8px; height:46px; margin-top:4px; padding:0 22px; border-radius:999px; border:0; background:var(--inv-bg); color:var(--inv-ink); font:600 15px/1 var(--font, inherit); cursor:pointer; box-shadow:0 10px 24px -12px rgba(10,14,40,.5); }
   .mproto-open svg{ width:16px; height:16px; }
   .mslide .proto-stage:has(> .mproto-open){ min-height:0; padding-bottom:8px; }
@@ -1744,7 +1746,7 @@ function initAppsMobile(it) {
     return;
   }
   sec.className = 'mpager-wrap';
-  sec.innerHTML = `<div class="mpager-nav wrap"><button class="round" type="button" data-mp="-1" aria-label="Previous project">${ICON.chevL}</button><p class="mpager-count" aria-live="polite"></p><div class="mpager-icons">${apps.map((a, k) => `<button class="app-ic${a.icon ? ' logo' : ' white'}${a.iconWide ? ' wide' : ''}${a.glyph ? ' bare' : ''}" type="button" data-md="${k}" aria-label="${esc(a.title)}">${a.icon ? `<img src="${esc(a.icon)}" alt="" draggable="false">` : a.glyph ? `<img class="glyph" src="${esc(a.glyph)}" alt="" draggable="false">` : `<span>${esc(a.title.charAt(0))}</span>`}</button>`).join('')}</div><button class="round" type="button" data-mp="1" aria-label="Next project"><span style="display:grid;transform:scaleX(-1)">${ICON.chevL}</span></button></div>
+  sec.innerHTML = `<div class="mpager-nav wrap row"><button class="round" type="button" data-mp="-1" aria-label="Previous project">${ICON.chevL}</button><p class="mpager-count" aria-live="polite"></p><div class="mpager-icons">${apps.map((a, k) => `<button class="app-ic${a.icon ? ' logo' : ' white'}${a.iconWide ? ' wide' : ''}${a.glyph ? ' bare' : ''}" type="button" data-md="${k}" aria-label="${esc(a.title)}">${a.icon ? `<img src="${esc(a.icon)}" alt="" draggable="false">` : a.glyph ? `<img class="glyph" src="${esc(a.glyph)}" alt="" draggable="false">` : `<span>${esc(a.title.charAt(0))}</span>`}</button>`).join('')}</div><button class="round" type="button" data-mp="1" aria-label="Next project"><span style="display:grid;transform:scaleX(-1)">${ICON.chevL}</span></button></div>
     <div class="mpager" tabindex="0" aria-roledescription="carousel">${apps.map((a, k) => `<section class="mslide" data-ms="${k}" aria-label="${esc(a.title)}">
       <h3>${esc(a.title)}</h3>${a.text ? `<p class="mslide-text">${esc(a.text)}</p>` : ''}${metaOf(a) ? `<p class="arc-meta">${metaOf(a)}</p>` : ''}
       <div class="proto-stage" data-msp="${k}"></div>${a.prototype2 ? `${a.prototype2.label ? `<p class="mslide-sub">${esc(a.prototype2.label)}</p>` : ''}<div class="proto-stage" data-msp2="${k}"></div>` : ''}
@@ -1763,10 +1765,9 @@ function initAppsMobile(it) {
     const h2 = sec.querySelector(`[data-msp2="${k}"]`); if (h2 && a.prototype2) mountProto(a.prototype2, h2, W, H, false); };
   let cur = -1;
   const ics = [...sec.querySelectorAll('.mpager-icons .app-ic')];
-  /* the chosen app sits big in the middle, its neighbours tilt away on either side, like the arc on the web version */
+  /* the app icons stand in a straight row, the chosen one in the middle; tap one to switch */
   const place = () => ics.forEach((el, j) => { const d = mod(j - cur + N / 2, N) - N / 2, a = Math.abs(d);
-    el.style.transform = `translate(${d * 72}px,${a * 8}px) rotate(${d * 12}deg) scale(${a < .5 ? 1.45 : 1})`;
-    el.style.opacity = a > 1.01 ? 0 : 1; el.style.zIndex = 10 - Math.round(a); el.classList.toggle('on', a < .5); el.tabIndex = a > 1.01 ? -1 : 0; });
+    el.style.transform = `translateX(${d * 96}px) scale(${a < .5 ? 1.12 : 1})`; el.style.opacity = a > 1.01 ? 0 : a < .5 ? 1 : .55; el.style.zIndex = 10 - Math.round(a); el.classList.toggle('on', a < .5); el.tabIndex = a > 1.01 ? -1 : 0; });
   const set = k => { if (k === cur) return; cur = k; cnt.textContent = `${k + 1} / ${N}`; dots.forEach((d, j) => d.classList.toggle('on', j === k)); place(); mount(k); mount(k + 1); };
   pager.addEventListener('scroll', () => set(Math.max(0, Math.min(N - 1, Math.round(pager.scrollLeft / pager.clientWidth)))), { passive:true });
   const go = k => pager.scrollTo({ left:Math.max(0, Math.min(N - 1, k)) * pager.clientWidth, behavior:'smooth' });
