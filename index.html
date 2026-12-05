@@ -342,10 +342,10 @@ img{ max-width:100%; }
 .app-ic:nth-child(even) img.glyph{ animation-delay:-1.7s; }
 @media (prefers-reduced-motion:reduce){ .app-ic img.glyph{ animation:none; } }
 .app-ic.wide img{ inset:0 11%; width:78%; height:100%; }  /* wordmark logos use the full tile width */
-.phero.split{ height:auto; min-height:clamp(150px,23vh,220px); align-items:center; }
+.phero.split{ height:auto; min-height:clamp(120px,18.4vh,176px); align-items:center; }
 .phero.split .phero-in{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:72px 0 26px; }
 .phero-side p{ margin:0 auto; font-size:15px; line-height:1.5; opacity:.92; max-width:52ch; white-space:pre-line; text-wrap:balance; }
-@media (min-width:820px){ .phero.split .phero-in{ padding:34px 0; } }
+@media (min-width:820px){ .phero.split .phero-in{ padding:20px 0; } }
 .ptools{ margin:0 auto; padding-top:20px; text-align:center; font-size:15px; font-weight:500; }
 .ptools span{ color:var(--muted); font-weight:400; }
 .phero.split::after{ background:rgba(6,8,22,.3); }
@@ -539,7 +539,7 @@ img{ max-width:100%; }
   .topbar::before{ content:""; position:absolute; left:0; right:0; top:0; height:calc(env(safe-area-inset-top,0px) + 72px);
     background:var(--bg); }
   .topbar.on-hero::before{ display:none; }   /* coloured banner runs up behind Home and the theme switch */
-  .phero.split .phero-in{ padding:calc(env(safe-area-inset-top,0px) + 68px) 0 68px; }   /* same room above and below, so the title sits in the middle */
+  .phero.split .phero-in{ padding:calc(env(safe-area-inset-top,0px) + 41px) 0 41px; }   /* same room above and below, so the title sits in the middle */
   .ptools{ display:none; }
   .back-btn{ width:44px; padding:0; justify-content:center; box-shadow:none; border:1px solid var(--line); background:var(--bg); }
   .back-btn span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }   /* arrow only; the word stays for screen readers */
@@ -566,6 +566,7 @@ img{ max-width:100%; }
   .mfeat-stage{ min-height:120px; }
   .mfeat-stage .deck-wrap{ margin-top:0; }
   .mfeat-stage .deck-hint{ display:none; }
+  .mfeat-stage .deck-float, .mfeat-stage .deck-stage.reserve .deck-float{ display:none !important; }   /* phones: no icons beside the screens, the gallery takes the full width */
   .mfeat-full{ display:flex; align-items:center; gap:8px; height:42px; margin:14px auto 0; padding:0 18px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:600 14px/1 var(--font, inherit); cursor:pointer; }
   .mfeat-full svg{ width:20px; height:20px; }
   .mpager-wrap{ padding:16px 0 56px; }
@@ -1637,7 +1638,7 @@ function mountDeck(p, holder, maxW, maxH) {
   /* one landscape iPhone; its screens slide inside it (wheel / swipe / click). The first item is the feature video. */
   const items = deckItems(p);
   if (!items.length) items.push({ empty:true });
-  if ((p.floatSides || p.reserveSides) && innerWidth <= 1200) maxW -= 2 * Math.min(110, Math.max(50, innerWidth * .12));   /* leave room beside the phone for the floating icons */
+  if ((p.floatSides || p.reserveSides) && innerWidth <= 1200 && innerWidth > 640) maxW -= 2 * Math.min(110, Math.max(50, innerWidth * .12));   /* leave room beside the phone for the floating icons */
   const bare = innerWidth < 641;   /* phones: no device frame around the feature screens, more room for the art */
   const N = items.length, d = DEVICES.phoneL, pad = bare ? 0 : 22;
   let W = Math.min(maxW, 820), sw = W - pad, sh = sw * d.h / d.w;

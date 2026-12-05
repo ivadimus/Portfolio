@@ -204,12 +204,14 @@ textarea{width:100%;height:110px;border:1px solid var(--ln);border-radius:14px;p
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center}.rail{max-width:640px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
-<script>if(window.parent!==window)document.documentElement.classList.add('emb')</script>
+<script>if(window.parent!==window){document.documentElement.classList.add('emb');try{if(window.frameElement&&window.frameElement.closest('#mproto'))document.documentElement.classList.add('full')}catch(e){}}</script>
 <style>
 html.emb,.emb body{overflow:hidden;scrollbar-width:none}.emb body{background:#082f49;min-height:0}.emb body::before{display:none}
 .emb .rail{display:none}.emb .stage{display:block;padding:0;min-height:0;max-width:none}
 .emb .iphone{width:393px;height:852px;padding:0;border-radius:0;box-shadow:none;background:none}.emb .iphone::before,.emb .iphone::after{display:none}
-.emb .screen{border-radius:0}.emb .devwrap{width:100vw;height:100vh;margin:0;left:0;justify-self:auto}
+.emb .screen{border-radius:0;width:100%;height:100%}
+/* opened over a whole phone screen: no drawn-on notch, status bar or home bar, the real phone has its own */
+.full .island,.full .home-ind{display:none}.full .sb{visibility:hidden}.emb .devwrap{width:100vw;height:100vh;margin:0;left:0;justify-self:auto}
 </style>
 </head>
 <body>
@@ -524,7 +526,7 @@ document.getElementById('flow').addEventListener('click',e=>{const b=e.target.cl
  if(g==='login'){$('#v-metric').classList.remove('on');show('v-login')}else if(g==='metric')push('ecpm');else enter(g)});
 
 /* ---------- fit device ---------- */
-const wrap=$('#devwrap');function fit(){if(document.documentElement.classList.contains('emb')){wrap.style.setProperty('--s',Math.min(innerWidth/393,innerHeight/852).toFixed(4));return}const narrow=innerWidth<=900,h=narrow?1e9:innerHeight-40,w=Math.min(innerWidth-32,460);wrap.style.setProperty('--s',Math.min(1,h/884,w/425).toFixed(3))}
+const wrap=$('#devwrap');function fit(){if(document.documentElement.classList.contains('emb')){const s=innerWidth/393;wrap.style.setProperty('--s',s.toFixed(4));$('.iphone').style.height=(innerHeight/s).toFixed(1)+'px';return}/* fill the frame edge to edge: as wide as the screen, as tall as it is */const narrow=innerWidth<=900,h=narrow?1e9:innerHeight-40,w=Math.min(innerWidth-32,460);wrap.style.setProperty('--s',Math.min(1,h/884,w/425).toFixed(3))}
 const fitObs=new ResizeObserver(fit);fitObs.observe(document.body);fit();
 
 setTimeout(()=>{if($('#v-splash').classList.contains('on'))show('v-login')},1700);
