@@ -1580,7 +1580,7 @@ function openMobileProto(p, title) {
   }
   const f = document.createElement('iframe'); f.setAttribute('allow', 'fullscreen; autoplay');   /* a fresh frame each time, so it adds nothing to the browser history */
   mpEl.querySelector('b').textContent = title || ''; f.title = (title || 'App') + ' prototype';
-  if (p.type === 'html') f.srcdoc = p.html; else f.src = protoSrc(p);
+  if (p.type === 'html') f.srcdoc = p.html; else { const u = protoSrc(p); f.src = (p.type === 'url' && !/^https?:/.test(u)) ? u + (u.includes('?') ? '&' : '?') + 'full=1' : u; }   /* the page cannot always tell it sits in the full-screen viewer, so say so */
   mpEl.append(f);
   mpEl.hidden = false; document.documentElement.style.overflow = 'hidden';
   if (!reduce) mpEl.animate([{ opacity:0, transform:'translateY(24px)' }, { opacity:1, transform:'none' }], { duration:320, easing:'cubic-bezier(.2,.8,.2,1)' });

@@ -589,16 +589,18 @@ class Component extends DCLogic {
 <div id="splash"><p>MASS Configuration</p><button type="button" id="enter">Enter dashboard <span aria-hidden="true">&rarr;</span></button></div>
 <script>document.getElementById('enter').addEventListener('click',function(){document.getElementById('splash').classList.add('out');});</script>
 <script>
-/* fit the fixed 1280x800 dashboard to any screen (phones in landscape): scale to contain, centred */
+/* fit the dashboard to any screen: scale so nothing is cut, then stretch the layout into the spare width/height */
 (function(){
+  var els=null;
   function fit(){
-    var el=document.querySelector('div[style*="1280px"]');
-    if(!el){return}
-    var w=document.body.clientWidth,h=document.body.clientHeight,k=Math.min(w/1280,h/800);
-    if(k>=1){el.style.transform='';el.style.position='';el.style.left=el.style.top='';return}
-    el.style.position='absolute';el.style.transformOrigin='0 0';
-    el.style.transform='scale('+k+')';
-    el.style.left=Math.max(0,(w-1280*k)/2)+'px';el.style.top=Math.max(0,(h-800*k)/2)+'px';
+    if(!els||!els.length){els=document.querySelectorAll('div[style*="1280px"]')}
+    if(!els.length){els=null;return}
+    var el=els[0],w=document.body.clientWidth,h=document.body.clientHeight;
+    var k=Math.min(w/1280,h/800);
+    if(k>=1){els.forEach(function(e){e.style.removeProperty('width');e.style.removeProperty('height')});el.style.transform='';el.style.position='';el.style.left=el.style.top='';return}
+    var W=w/k,H=h/k;
+    els.forEach(function(e){e.style.setProperty('width',W+'px','important');e.style.setProperty('height',H+'px','important')});
+    el.style.position='absolute';el.style.transformOrigin='0 0';el.style.transform='scale('+k+')';el.style.left='0px';el.style.top='0px';
   }
   addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,200)});
   var n=0,t=setInterval(function(){fit();if(++n>40)clearInterval(t)},150);
