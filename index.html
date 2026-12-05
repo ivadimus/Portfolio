@@ -566,6 +566,8 @@ img{ max-width:100%; }
   .mfeat-stage{ min-height:120px; }
   .mfeat-stage .deck-wrap{ margin-top:0; }
   .mfeat-stage .deck-hint{ display:none; }
+  .mfeat-full{ display:flex; align-items:center; gap:8px; height:42px; margin:14px auto 0; padding:0 18px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:600 14px/1 var(--font, inherit); cursor:pointer; }
+  .mfeat-full svg{ width:20px; height:20px; }
   .mpager-wrap{ padding:16px 0 56px; }
   .mpager-nav{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .mpager-nav .round{ width:40px; height:40px; border-width:1px; }
@@ -598,6 +600,29 @@ img{ max-width:100%; }
   .chips-scroll, .chips-scroll[hidden]{ display:none !important; }   /* phones: the cards are enough */
   .sig{ order:4; }
 }
+
+/* phones: a feature gallery over the whole screen, landscape. Held upright, the gallery is turned on its side
+   so the visitor just turns the phone (works with the orientation lock on); turned for real, it lies flat as usual. */
+#mgal{ position:fixed; inset:0; z-index:96; background:#000; color:#fff; touch-action:none; overflow:hidden; }
+#mgal[hidden]{ display:none; }
+.mgal-box{ position:absolute; left:0; top:0; width:100vw; height:100vh; height:100dvh; }
+@media (orientation:portrait){
+  .mgal-box{ left:50%; top:50%; width:100vh; width:100dvh; height:100vw; translate:-50% -50%; rotate:90deg; }
+}
+.mgal-track{ display:flex; height:100%; transition:transform .45s cubic-bezier(.2,.8,.2,1); }
+.mgal-slide{ flex:0 0 100%; height:100%; display:grid; place-items:center; padding:10px 64px; box-sizing:border-box; }
+.mgal-slide img,.mgal-slide video{ max-width:100%; max-height:100%; object-fit:contain; border-radius:10px; display:block; }
+.mgal-back{ position:absolute; z-index:3; top:max(12px,env(safe-area-inset-top,0px)); left:max(12px,env(safe-area-inset-left,0px)); display:inline-flex; align-items:center; gap:2px; height:38px; padding:0 15px 0 9px; border-radius:999px; border:0; background:rgba(255,255,255,.16); color:#fff; font:600 15px/1 var(--font, inherit); cursor:pointer; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.mgal-back svg{ width:20px; height:20px; }
+.mgal-nav{ position:absolute; z-index:2; top:50%; translate:0 -50%; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; border:0; background:rgba(255,255,255,.14); color:#fff; cursor:pointer; padding:0; }
+.mgal-nav svg{ width:22px; height:22px; } .mgal-nav[hidden]{ display:none; }
+.mgal-nav.l{ left:max(10px,env(safe-area-inset-left,0px)); } .mgal-nav.r{ right:max(10px,env(safe-area-inset-right,0px)); }
+.mgal-count{ position:absolute; z-index:2; bottom:10px; left:50%; translate:-50% 0; margin:0; font-size:13px; color:rgba(255,255,255,.75); font-variant-numeric:tabular-nums; }
+.mgal-hint{ position:absolute; inset:0; z-index:4; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:rgba(0,0,0,.78); font-size:18px; font-weight:600; transition:opacity .4s; pointer-events:none; }
+.mgal-hint svg{ width:64px; height:64px; animation:mgalTurn 1.8s ease-in-out infinite; }
+@keyframes mgalTurn{ 0%,25%{ rotate:0deg; } 60%,100%{ rotate:-90deg; } }
+@media (orientation:portrait){ .mgal-hint{ display:flex; } }
+.mgal-hint.gone{ opacity:0; }
 
 /* phones: a prototype opened over the whole screen */
 #mproto{ position:fixed; inset:0; z-index:95; display:flex; flex-direction:column; background:#0b0d17; }
@@ -840,6 +865,8 @@ const ICON = {
   home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h4.5v-6h4v6h4.5V9"/></svg>', chevL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   expand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  rotate:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="15" height="9" rx="2"/><path d="M14 3.5a7 7 0 0 1 6.5 5.5"/><path d="M21 5.5l-.5 3.5-3.4-1"/></svg>',
+  phone:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="5" width="18" height="34" rx="4"/><path d="M22 34h4"/></svg>',
   down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>'
 };
 
@@ -1416,6 +1443,57 @@ function openProtoFull(p) {
   mountProto(p, pfStage, innerWidth * 0.94, innerHeight * 0.9, false);
   $('#proto-close').focus();
 }
+/* phones: a feature gallery over the whole screen, in landscape */
+let mgEl = null, mgCur = 0, mgN = 0, mgHintT = null;
+const mgPortrait = matchMedia('(orientation: portrait)');
+function mgShow(k) {
+  mgCur = Math.max(0, Math.min(mgN - 1, k));
+  mgEl.querySelector('.mgal-track').style.transform = `translateX(${-mgCur * 100}%)`;
+  mgEl.querySelector('.mgal-count').textContent = `${mgCur + 1} / ${mgN}`;
+  mgEl.querySelector('.mgal-nav.l').hidden = mgCur === 0; mgEl.querySelector('.mgal-nav.r').hidden = mgCur === mgN - 1;
+  mgEl.querySelectorAll('video').forEach((v, i) => { if (+v.dataset.k === mgCur) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); });
+}
+function openFeatureGallery(items, title) {
+  if (!mgEl) {
+    mgEl = document.createElement('div'); mgEl.id = 'mgal'; mgEl.hidden = true;
+    mgEl.setAttribute('role', 'dialog'); mgEl.setAttribute('aria-modal', 'true');
+    mgEl.innerHTML = `<div class="mgal-box"><div class="mgal-track"></div>
+      <button class="mgal-back" type="button">${ICON.chevL}Back</button>
+      <button class="mgal-nav l" type="button" aria-label="Previous screen">${ICON.left}</button><button class="mgal-nav r" type="button" aria-label="Next screen">${ICON.right}</button>
+      <p class="mgal-count"></p></div>
+      <div class="mgal-hint" aria-hidden="true">${ICON.phone}<span>Rotate your phone</span></div>`;
+    document.body.append(mgEl);
+    mgEl.querySelector('.mgal-back').addEventListener('click', closeFeatureGallery);
+    mgEl.querySelector('.mgal-nav.l').addEventListener('click', () => mgShow(mgCur - 1));
+    mgEl.querySelector('.mgal-nav.r').addEventListener('click', () => mgShow(mgCur + 1));
+    /* held upright the gallery lies on its side, so the finger moving up the screen is a swipe to the left in the picture */
+    onSwipe(mgEl, (dx, dy, dir) => {
+      const along = mgPortrait.matches ? dy : dx, axis = mgPortrait.matches ? 'y' : 'x';
+      if (dir === axis && Math.abs(along) > 30) mgShow(mgCur + (along < 0 ? 1 : -1));
+    });
+    mgEl.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive:false });   /* nothing behind it moves */
+    document.addEventListener('keydown', e => { if (!mgEl.hidden && e.key === 'Escape') closeFeatureGallery(); if (!mgEl.hidden && e.key === 'ArrowRight') mgShow(mgCur + 1); if (!mgEl.hidden && e.key === 'ArrowLeft') mgShow(mgCur - 1); });
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && mgEl && !mgEl.hidden) closeFeatureGallery(); });
+  }
+  mgN = items.length;
+  mgEl.querySelector('.mgal-track').innerHTML = items.map((it, k) => `<div class="mgal-slide">${it.video ? `<video data-k="${k}" src="${esc(it.video)}" ${it.poster ? `poster="${esc(it.poster)}"` : ''} muted playsinline controls preload="metadata"></video>` : it.img ? `<img src="${esc(it.img)}" alt="${esc(title)}, screen ${k + 1}" draggable="false">` : ''}</div>`).join('');
+  mgEl.querySelector('.mgal-track').style.transition = 'none';
+  mgEl.hidden = false; document.documentElement.style.overflow = 'hidden';
+  mgShow(0); void mgEl.offsetWidth; mgEl.querySelector('.mgal-track').style.transition = '';
+  const hint = mgEl.querySelector('.mgal-hint'); hint.classList.remove('gone');
+  clearTimeout(mgHintT); mgHintT = setTimeout(() => hint.classList.add('gone'), 2600);
+  /* Android: real full screen, locked to landscape (iPhones ignore this and keep the turned-on-its-side view) */
+  if (mgEl.requestFullscreen) mgEl.requestFullscreen({ navigationUI:'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
+  mgEl.querySelector('.mgal-back').focus();
+}
+function closeFeatureGallery() {
+  if (!mgEl || mgEl.hidden) return;
+  mgEl.hidden = true; document.documentElement.style.overflow = '';
+  mgEl.querySelectorAll('video').forEach(v => v.pause()); mgEl.querySelector('.mgal-track').innerHTML = '';
+  try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+
 /* phones: the prototype fills the screen; Back closes it */
 let mpEl = null;
 function openMobileProto(p, title) {
@@ -1552,9 +1630,12 @@ function holdPage(el) {
 }
 /* a looping deck of landscape phones: the front one is full size, the rest recede upwards;
    wheel / swipe / click sends the front phone to the back. The last item is the feature video. */
+function deckItems(p) {
+  return p.items ? p.items.map(x => /\.mp4$/.test(x) ? { video:x, poster:x.replace(/\.mp4$/, '.jpg') } : { img:x }) : [...(p.screens || []).map(src => ({ img:src })), ...(p.video ? [{ video:p.video, poster:p.poster }] : []), ...(p.videos || []).map((v, i) => ({ video:v, poster:(p.posters || [])[i] }))];
+}
 function mountDeck(p, holder, maxW, maxH) {
   /* one landscape iPhone; its screens slide inside it (wheel / swipe / click). The first item is the feature video. */
-  const items = p.items ? p.items.map(x => /\.mp4$/.test(x) ? { video:x, poster:x.replace(/\.mp4$/, '.jpg') } : { img:x }) : [...(p.screens || []).map(src => ({ img:src })), ...(p.video ? [{ video:p.video, poster:p.poster }] : []), ...(p.videos || []).map((v, i) => ({ video:v, poster:(p.posters || [])[i] }))];
+  const items = deckItems(p);
   if (!items.length) items.push({ empty:true });
   if ((p.floatSides || p.reserveSides) && innerWidth <= 1200) maxW -= 2 * Math.min(110, Math.max(50, innerWidth * .12));   /* leave room beside the phone for the floating icons */
   const bare = innerWidth < 641;   /* phones: no device frame around the feature screens, more room for the art */
@@ -1651,7 +1732,8 @@ function initAppsMobile(it) {
   const W = Math.min(innerWidth, 640) - 32, H = Math.round(innerHeight * .72);
   if (it.game) {
     sec.className = 'mfeats wrap';
-    sec.innerHTML = apps.map((a, k) => `<article class="mfeat"><h3>${esc(a.title)}</h3>${a.text ? `<p>${esc(a.text)}</p>` : ''}<div class="mfeat-stage" data-mf="${k}"></div></article>`).join('');
+    sec.innerHTML = apps.map((a, k) => `<article class="mfeat"><h3>${esc(a.title)}</h3>${a.text ? `<p>${esc(a.text)}</p>` : ''}<div class="mfeat-stage" data-mf="${k}"></div>${a.prototype && a.prototype.type === 'deck' && deckItems(a.prototype).length ? `<button class="mfeat-full" type="button" data-mfull="${k}">${ICON.rotate}View full screen</button>` : ''}</article>`).join('');
+    sec.addEventListener('click', e => { const b = e.target.closest('[data-mfull]'); if (b) { const a = apps[+b.dataset.mfull]; openFeatureGallery(deckItems(a.prototype), a.title); } });
     const mount = k => { const h = sec.querySelector(`[data-mf="${k}"]`); if (!h || h._m) return; h._m = 1; const a = apps[k];
       if (a.works) mountWorks(a, h, W, H); else if (a.prototype) mountProto(a.prototype, h, W, H, false); };
     if ('IntersectionObserver' in window) {
