@@ -118,9 +118,9 @@ img{ max-width:100%; }
 /* cover art */
 .cart{ position:absolute; left:0; right:0; top:24%; bottom:0; z-index:1; pointer-events:none; }
 .cgphone{ display:flex; align-items:center; justify-content:center; overflow:hidden; }
-.cgphone .cpo{ position:relative; width:94%; flex:0 0 auto; aspect-ratio:147.6/71.6; border-radius:7.8% / 16%; background:#0d0f14; padding:1.3%; box-shadow:0 22px 34px -12px rgba(6,8,22,.65), 0 0 0 1px rgba(255,255,255,.18) inset; transform:translateY(-10%) rotate(-10deg); }
+.cgphone .cpo{ position:relative; width:94%; flex:0 0 auto; aspect-ratio:147.6/71.6; border-radius:7.8% / 16%; background:#0d0f14; padding:1.3%; box-shadow:0 22px 34px -12px rgba(6,8,22,.65), 0 0 0 1px rgba(255,255,255,.18) inset; transform:translateY(-10%); }   /* level, not tilted */
 .cgphone .cpo > i{ display:block; width:100%; height:100%; border-radius:6.3% / 13%; background:linear-gradient(160deg,#3B82F6,#1E3A8A 70%); overflow:hidden; }
-@keyframes cpoFloat{ 0%,100%{ transform:translateY(-10%) rotate(-10deg); } 50%{ transform:translateY(-16%) rotate(-8deg); } }
+@keyframes cpoFloat{ 0%,100%{ transform:translateY(-10%); } 50%{ transform:translateY(-16%); } }
 .cgphone .cpo{ animation:cpoFloat 4.2s ease-in-out infinite; will-change:transform; }
 @media (prefers-reduced-motion:reduce){ .cgphone .cpo{ animation:none; } }
 .cgphone .cpo img, .cgphone .cpo video{ width:100%; height:100%; object-fit:fill; background:#0b0d17; display:block; }
