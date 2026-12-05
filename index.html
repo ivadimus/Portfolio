@@ -8,7 +8,8 @@
 <link rel="canonical" href="https://vadimus.net/">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
-<meta name="theme-color" content="#F4F5FA">
+<meta name="theme-color" content="#0D1022" media="(max-width:640px)">
+<meta name="theme-color" content="#F4F5FA" media="(min-width:641px)">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://vadimus.net/">
 <meta property="og:title" content="Vadimus — UI/UX Product Designer">
@@ -52,6 +53,17 @@
   --shadow:0 34px 60px -24px rgba(0,0,0,.75),0 14px 24px -14px rgba(0,0,0,.55);
   --shadow-sm:0 18px 34px -18px rgba(0,0,0,.7);
   color-scheme:dark;
+}
+/* phones always get the dark navy theme, same look as the web version */
+@media (max-width:640px){
+  :root:root{
+    --bg:#0D1022; --surface:#1A1F3A; --ink:#EEF0FA; --muted:#9CA2C2; --line:#2C3256;
+    --inv-bg:#EEF0FA; --inv-ink:#0D1022;
+    --shadow:0 34px 60px -24px rgba(0,0,0,.75),0 14px 24px -14px rgba(0,0,0,.55);
+    --shadow-sm:0 18px 34px -18px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+  :root:root .av{ --av-accent:#6E7FE0; --av-s1:#6F7AA8; --av-s2:#4A548E; --av-s3:#5E6FCB; }
 }
 @media (prefers-reduced-motion:reduce){ :root{ --dur:.01s; } }
 
