@@ -1897,11 +1897,11 @@ function initApps(it) {
     arc.style.setProperty('--is', is + 'px'); arc.style.setProperty('--cy', cy + 'px');
     const bottom = top + R * (1 - Math.cos(lowest)) + is * .7;
     arc.classList.toggle('mob', mob);
-    const drop = it.game && !mob ? 110 : 0;   // game features: title and text sit lower, under the swipe hint
+    const drop = it.game && !mob ? 60 : 0;   // game features: title and text sit lower, under the swipe hint
     arc.classList.toggle('game', !!it.game);
     arc.style.setProperty('--it', (mob ? bottom + 18 : top + is * act / 2 + 46 + drop) + 'px');
     arc.style.setProperty('--iw', (mob ? w - 40 : Math.min(R * 1.3, 440)) + 'px');
-    G.infoTop = mob ? bottom + 18 : top + is * act / 2 + 46 + drop; G.tail = drop ? 28 + 36 : 28; fitHeight();
+    G.infoTop = mob ? bottom + 18 : top + is * act / 2 + 46 + drop; G.tail = drop ? 0 : 28; fitHeight();
     arc.style.setProperty('--ny', (top + R * (1 - Math.cos(lowest))) + 'px');
   }
   /* arc ends right under the description, so the prototype sits close below it */
