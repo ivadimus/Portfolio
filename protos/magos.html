@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MAGOS — prototype</title>
 <script src="./dc-runtime.js"></script>
 </head>
@@ -12,7 +13,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cal+Sans&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
 <style>
-body{margin:0;overflow:hidden;background:#0E1117}
+html{overflow:hidden}
+body{margin:0;overflow:hidden;background:#0E1117;position:fixed;inset:0}
 *{box-sizing:border-box}
 .m{--bg:#0E1117;--side:#10131A;--card:#161A23;--hover:#181C25;--line:#1E232D;--line2:#1F2430;--line3:#1B202A;--cardb:#232937;--field:#0F131A;--fieldb:#2A3140;--search:#0B0E14;--btnb:#2F3646;--btnh:#1C212C;--chip:#222836;--pop:#1E2330;--popb:#313849;--res:#1A1F2A;--hit:#1F2533;--toast:#232938;--toastb:#343B4C;--mfoot:#12161E;--dis:#1E222D;--dis-t:#5D6577;--text:#E8EAF0;--text0:#F2F3F7;--text1:#D5DAE4;--text2:#A3ABBC;--text3:#8B93A6;--text4:#7E879A;--icon:#5F6779;--div:#2A303D;--acc:#7B5CFF;--acc-t:#E7DDFF;--acc-i:#A892FF;--acc-l:#B9A8FF;--ok-t:#5EE6BC;--err-t:#FF8A9C;--err-t2:#FFB3BF;--warn-t:#F5B54A;--off:#343A48;--seg:#2A3040;--chk:#4A5163;--swring:#3A4152;--logo:#F2F3F7;--overlay:rgba(6,8,12,.72);color-scheme:dark;font-family:'Host Grotesk','Rubik',system-ui,sans-serif;transition:background-color .2s,color .2s}
 .m.lt{--bg:#F4F4F8;--side:#FFFFFF;--card:#FFFFFF;--hover:#F1EFF8;--line:#E6E6EE;--line2:#EDEDF3;--line3:#F0F0F5;--cardb:#E3E3EC;--field:#FFFFFF;--fieldb:#D5D6E0;--search:#F4F4F8;--btnb:#D5D6E0;--btnh:#F1F1F6;--chip:#EEEEF4;--pop:#FFFFFF;--popb:#DCDCE6;--res:#FFFFFF;--hit:#F3F1FA;--toast:#FFFFFF;--toastb:#DCDCE6;--mfoot:#F8F8FB;--dis:#ECECF2;--dis-t:#A0A5B4;--text:#1A1D26;--text0:#12141B;--text1:#2A2E3A;--text2:#4A5163;--text3:#5B6273;--text4:#666D7E;--icon:#9AA1B0;--div:#DCDCE6;--acc:#6F47FF;--acc-t:#3F23B8;--acc-i:#6F47FF;--acc-l:#5B37E8;--ok-t:#0B7F5C;--err-t:#C8102E;--err-t2:#A30D26;--warn-t:#9A5B00;--off:#CDD0DA;--seg:#E7E3FA;--chk:#A0A5B4;--swring:#D5D6E0;--logo:#2C3340;--overlay:rgba(20,18,35,.45);color-scheme:light}
@@ -586,5 +588,21 @@ class Component extends DCLogic {
 </style>
 <div id="splash"><p>MASS Configuration</p><button type="button" id="enter">Enter dashboard <span aria-hidden="true">&rarr;</span></button></div>
 <script>document.getElementById('enter').addEventListener('click',function(){document.getElementById('splash').classList.add('out');});</script>
+<script>
+/* fit the fixed 1280x800 dashboard to any screen (phones in landscape): scale to contain, centred */
+(function(){
+  function fit(){
+    var el=document.querySelector('div[style*="1280px"]');
+    if(!el){return}
+    var w=document.body.clientWidth,h=document.body.clientHeight,k=Math.min(w/1280,h/800);
+    if(k>=1){el.style.transform='';el.style.position='';el.style.left=el.style.top='';return}
+    el.style.position='absolute';el.style.transformOrigin='0 0';
+    el.style.transform='scale('+k+')';
+    el.style.left=Math.max(0,(w-1280*k)/2)+'px';el.style.top=Math.max(0,(h-800*k)/2)+'px';
+  }
+  addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,200)});
+  var n=0,t=setInterval(function(){fit();if(++n>40)clearInterval(t)},150);
+})();
+</script>
 </body>
 </html>
