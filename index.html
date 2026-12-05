@@ -1052,6 +1052,13 @@ function kf(r, rot, rad, scale = 1) {
            transform:`perspective(1400px) rotateX(${rot}deg)`, borderRadius:rad };
 }
 // halfway state: target shape, scaled down, centred on screen
+// iOS Safari ignores backface-visibility here, so swap the faces by hand at the 90° point of the turn
+function swapFaces(at, duration, toBack) {
+  const show = [{ opacity:1, offset:0 }, { opacity:1, offset:at }, { opacity:0, offset:at }, { opacity:0, offset:1 }];
+  const hide = show.map(k => ({ ...k, opacity:1 - k.opacity }));
+  return [front.animate(toBack ? show : hide, { duration, fill:'forwards' }),
+          backFace.animate(toBack ? hide : show, { duration, fill:'forwards' })];
+}
 function midRect(t) {
   const s = Math.min(innerWidth * 0.72 / t.w, innerHeight * 0.5 / t.h, 1);
   const w = t.w * s, h = t.h * s;
@@ -1098,8 +1105,9 @@ async function openItem(i) {
       { ...kf(mid, -180, '20px'),      offset:.64, easing:'cubic-bezier(.45,0,.1,1)' },
       { ...kf(to, -180, rad),          offset:1 }
     ], { duration:700, fill:'forwards' });
+    const faces = swapFaces(.391, 700, true);   // .391 = moment the flip passes 90°
     await anim.finished;
-    pageEl.classList.add('show'); flip.classList.remove('show'); anim.cancel();
+    pageEl.classList.add('show'); flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel());
   } else {
     card.style.visibility = 'hidden'; pageEl.classList.add('show');
   }
@@ -1124,8 +1132,9 @@ async function closeItem(after) {
       { ...kf(mid, -180, '20px'), offset:.36, easing:'cubic-bezier(.45,0,.15,1)' },
       { ...kf(from, 0, '24px'),   offset:1 }
     ], { duration:600, fill:'forwards' });
+    const faces = swapFaces(.584, 600, false);  // .584 = moment the flip passes 90° on the way back
     await anim.finished;
-    card.style.visibility = ''; flip.classList.remove('show'); anim.cancel();
+    card.style.visibility = ''; flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel());
   } else {
     pageEl.classList.remove('show'); home.classList.remove('leaving'); stage.classList.remove('leaving');
     card.style.visibility = '';
