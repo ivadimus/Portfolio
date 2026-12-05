@@ -1824,13 +1824,33 @@ function initAppsMobile(it) {
   let cur = -1;
   const ics = [...sec.querySelectorAll('.mpager-icons .app-ic')];
   /* the app icons stand in a straight row and run as a carousel: the chosen one always slides to the middle; tap one to switch */
-  const place = () => ics.forEach((el, j) => { const d = mod(j - cur + N / 2, N) - N / 2, a = Math.abs(d), on = j === cur;
-    el.style.transform = `translateX(${d * 98}px) scale(${on ? 1.12 : 1})`; el.style.opacity = a > 1.01 ? 0 : on ? 1 : .55; el.style.zIndex = on ? 11 : 10 - Math.round(a); el.classList.toggle('on', on); el.tabIndex = a > 1.01 ? -1 : 0; });
+  /* p can be fractional while a finger drags the row: every icon then sits part-way, growing / fading as it nears / leaves the middle */
+  const STEP = 98;
+  const placeAt = p => ics.forEach((el, j) => { const d = mod(j - p + N / 2, N) - N / 2, a = Math.abs(d), near = Math.max(0, 1 - a);
+    el.style.transform = `translateX(${d * STEP}px) scale(${1 + .12 * near})`; el.style.opacity = a <= 1 ? .55 + .45 * near : Math.max(0, .55 * (2 - a) * 2 - .55);
+    el.style.zIndex = 10 + Math.round(near * 2); el.classList.toggle('on', j === mod(Math.round(p), N)); el.tabIndex = a > 1.01 ? -1 : 0; });
+  const place = () => placeAt(cur);
   const set = k => { if (k === cur) return; cur = k; cnt.textContent = `${k + 1} / ${N}`; dots.forEach((d, j) => d.classList.toggle('on', j === k)); place(); mount(k); mount(k + 1); };
   pager.addEventListener('scroll', () => set(Math.max(0, Math.min(N - 1, Math.round(pager.scrollLeft / pager.clientWidth)))), { passive:true });
   const go = k => pager.scrollTo({ left:Math.max(0, Math.min(N - 1, k)) * pager.clientWidth, behavior:'smooth' });
-  /* a sideways swipe on the icon row moves to the next / previous app, round and round */
-  onSwipe(sec.querySelector('.mpager-icons'), (dx, dy, dir) => { if (dir === 'x' && Math.abs(dx) > 30) go(mod(cur + (dx < 0 ? 1 : -1), N)); });
+  /* the icon row follows the finger and settles on the nearest app (at least one step for a real swipe), round and round */
+  const row = sec.querySelector('.mpager-icons'); let drag = null;
+  const settle = () => { ics.forEach(el => el.style.transition = ''); };
+  row.addEventListener('touchstart', e => { if (e.touches.length > 1) { drag = null; return; } const t = e.touches[0]; drag = { x:t.clientX, y:t.clientY, dir:null, dx:0 }; }, { passive:true });
+  row.addEventListener('touchmove', e => {
+    if (!drag) return; const t = e.touches[0], dx = t.clientX - drag.x, dy = t.clientY - drag.y;
+    if (!drag.dir && Math.hypot(dx, dy) > 6) { drag.dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (drag.dir === 'x') ics.forEach(el => el.style.transition = 'none'); }
+    if (drag.dir !== 'x') return;
+    if (e.cancelable) e.preventDefault();
+    drag.dx = dx; placeAt(cur - dx / STEP);
+  }, { passive:false });
+  row.addEventListener('touchend', () => {
+    if (!drag) return; const d = drag; drag = null; if (d.dir !== 'x') return;
+    settle(); let p = Math.round(cur - d.dx / STEP);
+    if (p === cur && Math.abs(d.dx) > 30) p = cur + (d.dx < 0 ? 1 : -1);
+    const k = mod(p, N); if (k === cur) place(); else go(k);
+  });
+  row.addEventListener('touchcancel', () => { if (drag) { drag = null; settle(); place(); } });
   sec.addEventListener('click', e => { const b = e.target.closest('[data-mp]'); if (b) go(cur + +b.dataset.mp); const d = e.target.closest('[data-md]'); if (d) go(+d.dataset.md); });
   set(0);
 }
