@@ -18,6 +18,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
@@ -56,14 +57,14 @@
 }
 /* phones always get the dark navy theme, same look as the web version */
 @media (max-width:640px){
-  :root:root{
+  :root:root:not([data-theme="light"]){
     --bg:#0D1022; --surface:#1A1F3A; --ink:#EEF0FA; --muted:#9CA2C2; --line:#2C3256;
     --inv-bg:#EEF0FA; --inv-ink:#0D1022;
     --shadow:0 34px 60px -24px rgba(0,0,0,.75),0 14px 24px -14px rgba(0,0,0,.55);
     --shadow-sm:0 18px 34px -18px rgba(0,0,0,.7);
     color-scheme:dark;
   }
-  :root:root .av{ --av-accent:#6E7FE0; --av-s1:#6F7AA8; --av-s2:#4A548E; --av-s3:#5E6FCB; }
+  :root:root:not([data-theme="light"]) .av{ --av-accent:#6E7FE0; --av-s1:#6F7AA8; --av-s2:#4A548E; --av-s3:#5E6FCB; }
 }
 @media (prefers-reduced-motion:reduce){ :root{ --dur:.01s; } }
 
@@ -588,6 +589,11 @@ img{ max-width:100%; }
   .chips-scroll{ order:3; margin-top:4px; }
   .sig{ order:4; }
 }
+
+/* theme switch, top right */
+.theme-btn{ position:fixed; z-index:70; top:calc(env(safe-area-inset-top,0px) + 14px); right:max(14px,env(safe-area-inset-right,0px)); width:44px; height:44px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; padding:0; }
+.theme-btn svg{ width:22px; height:22px; }
+.theme-btn .i-sun{ display:none; } .theme-btn.dark .i-sun{ display:block; } .theme-btn.dark .i-moon{ display:none; }
 </style>
 </head>
 <body>
@@ -1845,6 +1851,17 @@ const hi = ITEMS.findIndex(x => x.id === startHash);
 if (hi >= 0) { pos = target = hi; }
 render(); syncActive();
 if (hi >= 0) requestAnimationFrame(() => requestAnimationFrame(() => openItem(hi)));
+</script>
+<button class="theme-btn" id="theme-btn" type="button" aria-label="Switch theme"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
+<script>
+(function(){
+  var r=document.documentElement,b=document.getElementById('theme-btn'),m=document.querySelector('meta[name=theme-color]');
+  function dark(){var t=r.getAttribute('data-theme');return t==='dark'||(t!=='light'&&(matchMedia('(prefers-color-scheme:dark)').matches||matchMedia('(max-width:640px)').matches));}
+  function sync(){var d=dark();b.classList.toggle('dark',d);b.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme');
+    document.querySelectorAll('meta[name=theme-color]').forEach(function(x,i){if(i)x.remove()});var mm=document.querySelector('meta[name=theme-color]');if(mm){mm.removeAttribute('media');mm.setAttribute('content',d?'#0D1022':'#F4F5FA');}}
+  b.addEventListener('click',function(){var n=dark()?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}sync();});
+  sync();
+})();
 </script>
 </body>
 </html>
