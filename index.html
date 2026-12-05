@@ -1819,6 +1819,8 @@ function initAppsMobile(it) {
   const set = k => { if (k === cur) return; cur = k; cnt.textContent = `${k + 1} / ${N}`; dots.forEach((d, j) => d.classList.toggle('on', j === k)); place(); mount(k); mount(k + 1); };
   pager.addEventListener('scroll', () => set(Math.max(0, Math.min(N - 1, Math.round(pager.scrollLeft / pager.clientWidth)))), { passive:true });
   const go = k => pager.scrollTo({ left:Math.max(0, Math.min(N - 1, k)) * pager.clientWidth, behavior:'smooth' });
+  /* a sideways swipe on the icon row moves to the next / previous app, round and round */
+  onSwipe(sec.querySelector('.mpager-icons'), (dx, dy, dir) => { if (dir === 'x' && Math.abs(dx) > 30) go(mod(cur + (dx < 0 ? 1 : -1), N)); });
   sec.addEventListener('click', e => { const b = e.target.closest('[data-mp]'); if (b) go(cur + +b.dataset.mp); const d = e.target.closest('[data-md]'); if (d) go(+d.dataset.md); });
   set(0);
 }
