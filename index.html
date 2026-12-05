@@ -590,7 +590,7 @@ img{ max-width:100%; }
   .mpager-icons{ position:relative; flex:1; height:96px; --is:44px; --cy:50%; }
   .mpager-icons .app-ic{ transition:transform .5s cubic-bezier(.2,.8,.2,1), opacity .35s, box-shadow .3s; }
   .mpager-nav.row .round{ display:none; }
-  .mpager-nav.row .mpager-icons{ --is:70px; height:104px; }
+  .mpager-nav.row .mpager-icons{ --is:78px; height:112px; }
   .mproto-open{ display:inline-flex; align-items:center; gap:8px; height:46px; margin-top:4px; padding:0 22px; border-radius:999px; border:0; background:var(--inv-bg); color:var(--inv-ink); font:600 15px/1 var(--font, inherit); cursor:pointer; box-shadow:0 10px 24px -12px rgba(10,14,40,.5); }
   .mproto-open svg{ width:16px; height:16px; }
   .mslide .proto-stage:has(> .mproto-open){ min-height:0; padding-bottom:8px; }
@@ -1780,10 +1780,9 @@ function initAppsMobile(it) {
     const h2 = sec.querySelector(`[data-msp2="${k}"]`); if (h2 && a.prototype2) mountProto(a.prototype2, h2, W, H, false); };
   let cur = -1;
   const ics = [...sec.querySelectorAll('.mpager-icons .app-ic')];
-  /* the app icons stand in a straight row; tap one to switch. Up to 3 apps they stay put and the chosen one lights up;
-     with more they run as a carousel, the chosen one sliding to the middle */
-  const place = () => ics.forEach((el, j) => { const d = N <= 3 ? j - (N - 1) / 2 : mod(j - cur + N / 2, N) - N / 2, a = Math.abs(d), on = j === cur;
-    el.style.transform = `translateX(${d * 112}px) scale(${on ? 1.12 : 1})`; el.style.opacity = a > 1.01 ? 0 : on ? 1 : .55; el.style.zIndex = on ? 11 : 10 - Math.round(a); el.classList.toggle('on', on); el.tabIndex = a > 1.01 ? -1 : 0; });
+  /* the app icons stand in a straight row and run as a carousel: the chosen one always slides to the middle; tap one to switch */
+  const place = () => ics.forEach((el, j) => { const d = mod(j - cur + N / 2, N) - N / 2, a = Math.abs(d), on = j === cur;
+    el.style.transform = `translateX(${d * 98}px) scale(${on ? 1.12 : 1})`; el.style.opacity = a > 1.01 ? 0 : on ? 1 : .55; el.style.zIndex = on ? 11 : 10 - Math.round(a); el.classList.toggle('on', on); el.tabIndex = a > 1.01 ? -1 : 0; });
   const set = k => { if (k === cur) return; cur = k; cnt.textContent = `${k + 1} / ${N}`; dots.forEach((d, j) => d.classList.toggle('on', j === k)); place(); mount(k); mount(k + 1); };
   pager.addEventListener('scroll', () => set(Math.max(0, Math.min(N - 1, Math.round(pager.scrollLeft / pager.clientWidth)))), { passive:true });
   const go = k => pager.scrollTo({ left:Math.max(0, Math.min(N - 1, k)) * pager.clientWidth, behavior:'smooth' });
