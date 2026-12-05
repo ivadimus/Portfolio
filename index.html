@@ -538,6 +538,9 @@ img{ max-width:100%; }
 @media (max-width:819px){
   .topbar::before{ content:""; position:absolute; left:0; right:0; top:0; height:calc(env(safe-area-inset-top,0px) + 72px);
     background:var(--bg); }
+  .topbar.on-hero::before{ display:none; }   /* coloured banner runs up behind Home and the theme switch */
+  .phero.split .phero-in{ padding:calc(env(safe-area-inset-top,0px) + 68px) 0 68px; }   /* same room above and below, so the title sits in the middle */
+  .ptools{ display:none; }
   .back-btn{ width:44px; padding:0; justify-content:center; box-shadow:none; border:1px solid var(--line); background:var(--bg); }
   .back-btn span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }   /* arrow only; the word stays for screen readers */
   .back-btn svg{ width:22px; height:22px; }
@@ -566,7 +569,12 @@ img{ max-width:100%; }
   .mpager-wrap{ padding:16px 0 56px; }
   .mpager-nav{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .mpager-nav .round{ width:40px; height:40px; border-width:1px; }
-  .mpager-count{ margin:0; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; text-align:center; }
+  .mpager-count{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); margin:0; }   /* the icons show where you are; the count stays for screen readers */
+  .mpager-icons{ position:relative; flex:1; height:96px; --is:44px; --cy:50%; }
+  .mpager-icons .app-ic{ transition:transform .5s cubic-bezier(.2,.8,.2,1), opacity .35s, box-shadow .3s; }
+  .mproto-open{ display:inline-flex; align-items:center; gap:8px; height:46px; margin-top:4px; padding:0 22px; border-radius:999px; border:0; background:var(--inv-bg); color:var(--inv-ink); font:600 15px/1 var(--font, inherit); cursor:pointer; box-shadow:0 10px 24px -12px rgba(10,14,40,.5); }
+  .mproto-open svg{ width:16px; height:16px; }
+  .mslide .proto-stage:has(> .mproto-open){ min-height:0; padding-bottom:8px; }
   .mpager{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; }
   .mpager::-webkit-scrollbar{ display:none; }
   .mslide{ flex:0 0 100%; scroll-snap-align:start; scroll-snap-stop:always; padding:18px 16px 0; text-align:center; }
@@ -589,6 +597,15 @@ img{ max-width:100%; }
   .chips-scroll, .chips-scroll[hidden]{ display:none !important; }   /* phones: the cards are enough */
   .sig{ order:4; }
 }
+
+/* phones: a prototype opened over the whole screen */
+#mproto{ position:fixed; inset:0; z-index:95; display:flex; flex-direction:column; background:#0b0d17; }
+#mproto[hidden]{ display:none; }
+#mproto-bar{ flex:none; display:flex; align-items:center; padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px; color:#fff; }
+#mproto-bar button{ flex:none; display:inline-flex; align-items:center; gap:2px; height:36px; padding:0 14px 0 8px; border-radius:999px; border:0; background:rgba(255,255,255,.14); color:#fff; font:600 15px/1 var(--font, inherit); cursor:pointer; }
+#mproto-bar button svg{ width:20px; height:20px; }
+#mproto-bar b{ flex:1; text-align:center; font-weight:600; font-size:15px; padding-right:80px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#mproto iframe{ flex:1; width:100%; min-height:0; border:0; display:block; background:#fff; }
 
 /* theme switch, top right */
 .theme-btn{ position:fixed; z-index:70; top:calc(env(safe-area-inset-top,0px) + 14px); right:max(14px,env(safe-area-inset-right,0px)); width:44px; height:44px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; padding:0; }
@@ -1152,7 +1169,7 @@ function projectHTML(it, i) {
   let ni = mod(i + 1, n); if (ITEMS[ni].type === 'about') ni = mod(ni + 1, n);
   const facts = Object.entries(it.facts || {}).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
   return `<div class="page-in">
-    <div class="topbar"><button class="back-btn" type="button" aria-label="Home" data-close data-reveal>${ICON.home}<span>Home</span></button></div>
+    <div class="topbar${it.split ? ' on-hero' : ''}"><button class="back-btn" type="button" aria-label="Home" data-close data-reveal>${ICON.home}<span>Home</span></button></div>
     <header class="phero${it.split ? ' split' : ''}" data-hero><div class="phero-art"></div>
       <div class="phero-in wrap">${it.split
         ? `<h2 class="phero-title" data-reveal>${esc(it.title)}</h2>
@@ -1396,6 +1413,30 @@ function openProtoFull(p) {
   mountProto(p, pfStage, innerWidth * 0.94, innerHeight * 0.9, false);
   $('#proto-close').focus();
 }
+/* phones: the prototype fills the screen; Back closes it */
+let mpEl = null;
+function openMobileProto(p, title) {
+  if (!mpEl) {
+    mpEl = document.createElement('div'); mpEl.id = 'mproto'; mpEl.hidden = true;
+    mpEl.setAttribute('role', 'dialog'); mpEl.setAttribute('aria-modal', 'true');
+    mpEl.innerHTML = `<div id="mproto-bar"><button type="button" data-mp-back>${ICON.chevL}Back</button><b></b></div>`;
+    document.body.append(mpEl);
+    mpEl.querySelector('[data-mp-back]').addEventListener('click', closeMobileProto);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !mpEl.hidden) mpEl.querySelector('[data-mp-back]').click(); });
+  }
+  const f = document.createElement('iframe'); f.setAttribute('allow', 'fullscreen; autoplay');   /* a fresh frame each time, so it adds nothing to the browser history */
+  mpEl.querySelector('b').textContent = title || ''; f.title = (title || 'App') + ' prototype';
+  if (p.type === 'html') f.srcdoc = p.html; else f.src = protoSrc(p);
+  mpEl.append(f);
+  mpEl.hidden = false; document.documentElement.style.overflow = 'hidden';
+  if (!reduce) mpEl.animate([{ opacity:0, transform:'translateY(24px)' }, { opacity:1, transform:'none' }], { duration:320, easing:'cubic-bezier(.2,.8,.2,1)' });
+  mpEl.querySelector('[data-mp-back]').focus();
+}
+function closeMobileProto() {
+  if (!mpEl || mpEl.hidden) return;
+  mpEl.hidden = true; document.documentElement.style.overflow = '';
+  mpEl.querySelectorAll('iframe').forEach(f => f.remove());
+}
 function closeProtoFull() { pf.classList.remove('open'); pfStage.replaceChildren(); }
 $('#proto-close').addEventListener('click', closeProtoFull);
 pf.addEventListener('click', e => { if (e.target === pf || e.target === pfStage) closeProtoFull(); });
@@ -1597,7 +1638,7 @@ function initAppsMobile(it) {
     return;
   }
   sec.className = 'mpager-wrap';
-  sec.innerHTML = `<div class="mpager-nav wrap"><button class="round" type="button" data-mp="-1" aria-label="Previous project">${ICON.chevL}</button><p class="mpager-count" aria-live="polite"></p><button class="round" type="button" data-mp="1" aria-label="Next project"><span style="display:grid;transform:scaleX(-1)">${ICON.chevL}</span></button></div>
+  sec.innerHTML = `<div class="mpager-nav wrap"><button class="round" type="button" data-mp="-1" aria-label="Previous project">${ICON.chevL}</button><p class="mpager-count" aria-live="polite"></p><div class="mpager-icons">${apps.map((a, k) => `<button class="app-ic${a.icon ? ' logo' : ' white'}${a.iconWide ? ' wide' : ''}${a.glyph ? ' bare' : ''}" type="button" data-md="${k}" aria-label="${esc(a.title)}">${a.icon ? `<img src="${esc(a.icon)}" alt="" draggable="false">` : a.glyph ? `<img class="glyph" src="${esc(a.glyph)}" alt="" draggable="false">` : `<span>${esc(a.title.charAt(0))}</span>`}</button>`).join('')}</div><button class="round" type="button" data-mp="1" aria-label="Next project"><span style="display:grid;transform:scaleX(-1)">${ICON.chevL}</span></button></div>
     <div class="mpager" tabindex="0" aria-roledescription="carousel">${apps.map((a, k) => `<section class="mslide" data-ms="${k}" aria-label="${esc(a.title)}">
       <h3>${esc(a.title)}</h3>${a.text ? `<p class="mslide-text">${esc(a.text)}</p>` : ''}${metaOf(a) ? `<p class="arc-meta">${metaOf(a)}</p>` : ''}
       <div class="proto-stage" data-msp="${k}"></div>${a.prototype2 ? `${a.prototype2.label ? `<p class="mslide-sub">${esc(a.prototype2.label)}</p>` : ''}<div class="proto-stage" data-msp2="${k}"></div>` : ''}
@@ -1606,11 +1647,21 @@ function initAppsMobile(it) {
   const pager = sec.querySelector('.mpager'), cnt = sec.querySelector('.mpager-count'), dots = [...sec.querySelectorAll('.mpager-dots i')];
   const mount = k => { if (k < 0 || k >= N) return; const h = sec.querySelector(`[data-msp="${k}"]`); if (!h || h._m) return; h._m = 1; const a = apps[k];
     if (a.works) mountWorks(a, h, W, H);
+    else if (a.prototype && (a.prototype.device || 'phone') === 'phone' && a.prototype.type !== 'deck' && a.prototype.type !== 'video') {   /* phone apps: no phone mockup, the app opens over the whole screen */
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mproto-open';
+      b.innerHTML = `${ICON.play}View Prototype`; b.addEventListener('click', () => openMobileProto(a.prototype, a.title));
+      h.replaceChildren(b);
+    }
     else if (a.prototype) mountProto(a.prototype, h, W, H, false);
     else h.innerHTML = `<div class="proto-empty">Prototype coming soon</div>`;
     const h2 = sec.querySelector(`[data-msp2="${k}"]`); if (h2 && a.prototype2) mountProto(a.prototype2, h2, W, H, false); };
   let cur = -1;
-  const set = k => { if (k === cur) return; cur = k; cnt.textContent = `${k + 1} / ${N}`; dots.forEach((d, j) => d.classList.toggle('on', j === k)); mount(k); mount(k + 1); };
+  const ics = [...sec.querySelectorAll('.mpager-icons .app-ic')];
+  /* the chosen app sits big in the middle, its neighbours tilt away on either side, like the arc on the web version */
+  const place = () => ics.forEach((el, j) => { const d = mod(j - cur + N / 2, N) - N / 2, a = Math.abs(d);
+    el.style.transform = `translate(${d * 72}px,${a * 8}px) rotate(${d * 12}deg) scale(${a < .5 ? 1.45 : 1})`;
+    el.style.opacity = a > 1.01 ? 0 : 1; el.style.zIndex = 10 - Math.round(a); el.classList.toggle('on', a < .5); el.tabIndex = a > 1.01 ? -1 : 0; });
+  const set = k => { if (k === cur) return; cur = k; cnt.textContent = `${k + 1} / ${N}`; dots.forEach((d, j) => d.classList.toggle('on', j === k)); place(); mount(k); mount(k + 1); };
   pager.addEventListener('scroll', () => set(Math.max(0, Math.min(N - 1, Math.round(pager.scrollLeft / pager.clientWidth)))), { passive:true });
   const go = k => pager.scrollTo({ left:Math.max(0, Math.min(N - 1, k)) * pager.clientWidth, behavior:'smooth' });
   sec.addEventListener('click', e => { const b = e.target.closest('[data-mp]'); if (b) go(cur + +b.dataset.mp); const d = e.target.closest('[data-md]'); if (d) go(+d.dataset.md); });
