@@ -620,8 +620,12 @@ img{ max-width:100%; }
 
 /* phones: a feature gallery over the whole screen, landscape. Held upright, the gallery is turned on its side
    so the visitor just turns the phone (works with the orientation lock on); turned for real, it lies flat as usual. */
-#mgal{ position:fixed; inset:0; z-index:96; background:#000; color:#fff; touch-action:none; overflow:hidden; }
-#mgal[hidden]{ display:none; }
+#mgal,#mland{ position:fixed; inset:0; z-index:96; background:#000; color:#fff; touch-action:none; overflow:hidden; }
+#mgal[hidden],#mland[hidden]{ display:none; }
+#mland{ touch-action:auto; }
+#mland iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:#fff; }
+#mland .mgal-back{ top:auto; bottom:max(12px,env(safe-area-inset-bottom,0px)); background:rgba(10,12,24,.72); }   /* bottom corner: stays clear of the site's own header */
+#mland .mgal-hint span{ max-width:16em; text-align:center; }
 .mgal-box{ position:absolute; left:0; top:0; width:100vw; height:100vh; height:100dvh; }
 @media (orientation:portrait){
   .mgal-box{ left:50%; top:50%; width:100vh; width:100dvh; height:100vw; translate:-50% -50%; rotate:90deg; }
@@ -1430,10 +1434,10 @@ function mountProto(p, holder, maxW, maxH, withCover) {
   if ((kind === 'laptop' || kind === 'desktop') && innerWidth < 700 && p.type === 'url') {
     if (p.poster) scr.style.background = `#0b0d17 url("${p.poster}") top/cover no-repeat`;
     const c = document.createElement('button'); c.type = 'button'; c.className = 'proto-cover';
-    c.innerHTML = `<span>${ICON.play}Open prototype ↗</span>`;
-    c.addEventListener('click', () => window.open(protoSrc(p), '_blank', 'noopener'));
+    c.innerHTML = `<span>${ICON.play}Open prototype</span>`;
+    c.addEventListener('click', () => openLandscapeProto(p));
     scr.append(c); dev.append(scr); holder.replaceChildren(dev);
-    holder.insertAdjacentHTML('beforeend', '<p class="proto-note">Desktop prototype, opens full size in a new tab. Best viewed on a computer.</p>');
+    holder.insertAdjacentHTML('beforeend', '<p class="proto-note">Desktop prototype, opens full screen in landscape.</p>');
     return;
   }
   /* websites: don't load until the visitor starts the prototype, so the splash screen plays from the start */
@@ -1503,6 +1507,35 @@ function openFeatureGallery(items, title) {
   /* Android: real full screen, locked to landscape (iPhones ignore this and keep the turned-on-its-side view) */
   if (mgEl.requestFullscreen) mgEl.requestFullscreen({ navigationUI:'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
   mgEl.querySelector('.mgal-back').focus();
+}
+/* phones: a desktop website prototype over the whole screen, in landscape (turned on its side while the phone is upright) */
+let mlEl = null, mlHintT = null;
+function openLandscapeProto(p) {
+  if (!mlEl) {
+    mlEl = document.createElement('div'); mlEl.id = 'mland'; mlEl.hidden = true;
+    mlEl.setAttribute('role', 'dialog'); mlEl.setAttribute('aria-modal', 'true');
+    mlEl.innerHTML = `<div class="mgal-box"><button class="mgal-back" type="button">${ICON.chevL}Back</button></div>
+      <div class="mgal-hint" aria-hidden="true">${ICON.phone}<span>Rotate your phone for the best experience</span></div>`;
+    document.body.append(mlEl);
+    mlEl.querySelector('.mgal-back').addEventListener('click', closeLandscapeProto);
+    document.addEventListener('keydown', e => { if (!mlEl.hidden && e.key === 'Escape') closeLandscapeProto(); });
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && mlEl && !mlEl.hidden) closeLandscapeProto(); });
+  }
+  const f = document.createElement('iframe'); f.title = p.title || 'Website prototype'; f.setAttribute('allow', 'fullscreen; autoplay');
+  if (p.type === 'html') f.srcdoc = p.html; else f.src = protoSrc(p);
+  mlEl.querySelector('.mgal-box').prepend(f);
+  mlEl.hidden = false; document.documentElement.style.overflow = 'hidden';
+  const hint = mlEl.querySelector('.mgal-hint'); hint.classList.remove('gone');
+  clearTimeout(mlHintT); mlHintT = setTimeout(() => hint.classList.add('gone'), 3000);
+  if (mlEl.requestFullscreen) mlEl.requestFullscreen({ navigationUI:'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
+  mlEl.querySelector('.mgal-back').focus();
+}
+function closeLandscapeProto() {
+  if (!mlEl || mlEl.hidden) return;
+  mlEl.hidden = true; document.documentElement.style.overflow = '';
+  mlEl.querySelectorAll('iframe').forEach(f => f.remove());
+  try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
 function closeFeatureGallery() {
   if (!mgEl || mgEl.hidden) return;
