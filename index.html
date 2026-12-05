@@ -103,7 +103,7 @@ img{ max-width:100%; }
 .cover::after{ content:""; position:absolute; inset:0 0 auto 0; height:50%; background:linear-gradient(to bottom,rgba(6,8,22,.45),transparent); }
 .cover::before{ content:""; position:absolute; inset:0; background:linear-gradient(160deg,rgba(255,255,255,.22),transparent 38%); }
 .cover-meta{ position:absolute; left:18px; right:18px; top:20px; z-index:3; display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; }
-.cover-cat{ font-size:13px; opacity:.86; }
+.cover-cat{ font-size:15px; opacity:.86; }
 .cover-apps{ position:absolute; left:12px; right:12px; top:58%; translate:0 -50%; z-index:1; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
 .cap{ width:38px; height:38px; border-radius:50%; background:#fff; display:grid; place-items:center; overflow:hidden; box-shadow:0 0 0 2.5px rgba(255,255,255,.9), 0 8px 18px -6px rgba(6,8,22,.45); }
 .cap img{ width:64%; height:64%; object-fit:contain; pointer-events:none; }
@@ -111,7 +111,7 @@ img{ max-width:100%; }
 .cap.more{ background:rgba(20,26,58,.75); color:#fff; font-size:13px; font-weight:600; }
 .cover-face{ position:absolute; left:50%; top:calc(50% + 31px); z-index:1; width:72%; aspect-ratio:1; translate:-50% -50%; border-radius:50%; overflow:hidden; box-shadow:0 0 0 5px rgba(255,255,255,.9), 0 24px 40px -14px rgba(6,8,22,.55); }
 .cover-face img{ width:100%; height:100%; object-fit:cover; object-position:50% 28%; display:block; pointer-events:none; }
-.cover-title{ font-family:var(--display); font-weight:600; font-size:clamp(18px,2.4vw,23px); line-height:1.08; letter-spacing:-.015em; }
+.cover-title{ font-family:var(--display); font-weight:600; font-size:clamp(23px,3vw,29px); line-height:1.08; letter-spacing:-.015em; }
 
 .sig{ margin-top:auto; padding-top:24px; font-size:13px; color:var(--muted); letter-spacing:.01em; }
 .sig span{ margin:0 2px; }
@@ -571,8 +571,9 @@ img{ max-width:100%; }
   .deck-phone.bare .device-screen{ border-radius:12px; box-shadow:var(--shadow-sm); }
   .about{ gap:22px; align-items:start; min-height:0; padding-top:calc(env(safe-area-inset-top,0px) + 92px); }
   .about-top{ display:flex; align-items:center; gap:18px; }
-  .about-quick{ flex:1; min-width:0; display:grid; gap:10px; }
-  .about-quick .cv-btn, .about-quick .social{ width:100%; height:44px; padding:0 14px; justify-content:center; font-size:15px; box-sizing:border-box; }
+  .about-quick{ flex:1; min-width:0; display:grid; gap:16px; }
+  .about-quick .cv-btn, .about-quick .social{ width:100%; height:38px; padding:0 12px; justify-content:center; font-size:14px; box-sizing:border-box; }
+  .about-quick .social{ border:0; background:#6272DB; color:#fff; font-weight:600; }   /* same purple as the Skill Map button */
   .about-quick .cv-btn svg{ width:18px; height:18px; }
   .about .actions > :not([data-skillmap]){ display:none; }   /* they sit beside the portrait */
   .about .actions{ justify-content:center; }
