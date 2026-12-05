@@ -211,7 +211,10 @@ html.emb,.emb body{overflow:hidden;scrollbar-width:none}.emb body{background:#08
 .emb .iphone{width:393px;height:852px;padding:0;border-radius:0;box-shadow:none;background:none}.emb .iphone::before,.emb .iphone::after{display:none}
 .emb .screen{border-radius:0;width:100%;height:100%}
 /* opened over a whole phone screen: no drawn-on notch, status bar or home bar, the real phone has its own */
-.full .island,.full .home-ind{display:none}.full .sb{visibility:hidden}.emb .devwrap{width:100vw;height:100vh;margin:0;left:0;justify-self:auto}
+.full .island,.full .home-ind{display:none}.full .sb{visibility:hidden}
+/* full screen on a phone: drawn at the real size, no scaling (iPhone Safari will not scroll inside a scaled frame) */
+.full .iphone{width:100%;height:100%;transform:none}
+.full .scroll,.full .sheet{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.emb .devwrap{width:100vw;height:100vh;margin:0;left:0;justify-self:auto}
 </style>
 </head>
 <body>
@@ -526,7 +529,7 @@ document.getElementById('flow').addEventListener('click',e=>{const b=e.target.cl
  if(g==='login'){$('#v-metric').classList.remove('on');show('v-login')}else if(g==='metric')push('ecpm');else enter(g)});
 
 /* ---------- fit device ---------- */
-const wrap=$('#devwrap');function fit(){if(document.documentElement.classList.contains('emb')){const s=innerWidth/393;wrap.style.setProperty('--s',s.toFixed(4));$('.iphone').style.height=(innerHeight/s).toFixed(1)+'px';return}/* fill the frame edge to edge: as wide as the screen, as tall as it is */const narrow=innerWidth<=900,h=narrow?1e9:innerHeight-40,w=Math.min(innerWidth-32,460);wrap.style.setProperty('--s',Math.min(1,h/884,w/425).toFixed(3))}
+const wrap=$('#devwrap');function fit(){if(document.documentElement.classList.contains('full')){wrap.style.setProperty('--s',1);$('.iphone').style.height='';return}if(document.documentElement.classList.contains('emb')){const s=innerWidth/393;wrap.style.setProperty('--s',s.toFixed(4));$('.iphone').style.height=(innerHeight/s).toFixed(1)+'px';return}/* fill the frame edge to edge: as wide as the screen, as tall as it is */const narrow=innerWidth<=900,h=narrow?1e9:innerHeight-40,w=Math.min(innerWidth-32,460);wrap.style.setProperty('--s',Math.min(1,h/884,w/425).toFixed(3))}
 const fitObs=new ResizeObserver(fit);fitObs.observe(document.body);fit();
 
 setTimeout(()=>{if($('#v-splash').classList.contains('on'))show('v-login')},1700);
