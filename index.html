@@ -159,7 +159,7 @@ img{ max-width:100%; }
 .face.back{ transform:rotateX(180deg); background-size:cover; background-position:center; display:grid; place-items:center; }
 .face.back.scrim::after{ content:""; position:absolute; inset:0; background:linear-gradient(to top,rgba(6,8,22,.55),rgba(6,8,22,0) 60%); }
 
-#page{ position:fixed; inset:0; z-index:55; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background:var(--bg); visibility:hidden; }
+#page{ position:fixed; inset:0; z-index:55; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background:var(--bg); visibility:hidden; }
 #page.show{ visibility:visible; }
 
 .wrap{ width:min(1080px,calc(100% - 40px)); margin-inline:auto; }
@@ -1483,6 +1483,19 @@ function openWiresFull(w, fromEl, idx) {
 
 /* ============ WORKS GALLERY IN A LAPTOP ============ */
 /* Marketing clients: their works slide inside the laptop screen. Tap a slide to open it full screen. */
+/* phones: a sideways swipe on a gallery changes the picture and never moves the page; an up/down swipe still scrolls the page.
+   fn(dx, dy, dir, target) runs when the finger lifts; dir is 'x', 'y' or null for a tap. */
+function onSwipe(el, fn) {
+  let s = null;
+  el.addEventListener('touchstart', e => { if (e.touches.length > 1) { s = null; return; } const t = e.touches[0]; s = { x:t.clientX, y:t.clientY, dir:null, target:e.target }; }, { passive:true });
+  el.addEventListener('touchmove', e => {
+    if (!s) return; const t = e.touches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
+    if (!s.dir && Math.hypot(dx, dy) > 8) s.dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (s.dir === 'x' && e.cancelable) e.preventDefault();
+  }, { passive:false });
+  el.addEventListener('touchend', e => { if (!s) return; const t = e.changedTouches[0], st = s; s = null; fn(t.clientX - st.x, t.clientY - st.y, st.dir, st.target); });
+  el.addEventListener('touchcancel', () => { s = null; });
+}
 function mountWorks(app, holder, maxW, maxH) {
   const item = { title: app.title, colors: app.colors, ratio: '16/10', images: app.works.images };
   const shots = shotsOf(item);
@@ -1516,7 +1529,8 @@ function mountWorks(app, holder, maxW, maxH) {
   next.addEventListener('click', () => go(idx + 1));
   dots.addEventListener('click', e => { const d = e.target.closest('[data-n]'); if (d) go(+d.dataset.n); });
   let sx = null;
-  scr.addEventListener('pointerdown', e => { sx = e.clientX; moved = false; });
+  scr.addEventListener('pointerdown', e => { sx = e.pointerType === 'touch' ? null : e.clientX; moved = false; });   /* fingers go through onSwipe */
+  onSwipe(scr, (dx, dy, dir) => { if (dir === 'x' && Math.abs(dx) > 30) { moved = true; go(idx + (dx < 0 ? 1 : -1)); setTimeout(() => moved = false, 350); } });
   scr.addEventListener('pointerup', e => {
     if (sx == null) return; const dx = e.clientX - sx; sx = null;
     if (Math.abs(dx) > 40) { moved = true; go(idx + (dx < 0 ? 1 : -1)); setTimeout(() => moved = false, 50); }
@@ -1593,7 +1607,13 @@ function mountDeck(p, holder, maxW, maxH) {
   dev.addEventListener('wheel', e => { const dir = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) > 0 ? 1 : -1; if (cur + dir < 0 || cur + dir > N - 1) return;   /* at the first / last screen the page scrolls on */
     e.preventDefault(); if (Math.abs(e.deltaY) + Math.abs(e.deltaX) > 4) go(dir); }, { passive:false });
   let sx = 0, sy = 0, down = false;
-  dev.addEventListener('pointerdown', e => { if (e.target.closest('video[controls], .deck-play')) return; down = true; sx = e.clientX; sy = e.clientY; });
+  dev.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.target.closest('video[controls], .deck-play')) return; down = true; sx = e.clientX; sy = e.clientY; });
+  /* fingers: swipe sideways to change the screen (also over a video); a tap moves on, except on a video, where it works its controls */
+  onSwipe(dev, (dx, dy, dir, target) => {
+    if (dir === 'x' && Math.abs(dx) > 30) go(dx < 0 ? 1 : -1);
+    else if (!dir && !target.closest('video, .deck-play')) go(1);
+  });
+  dev.addEventListener('pointercancel', () => { down = false; });
   dev.addEventListener('pointerup', e => { if (!down) return; down = false; const dx = e.clientX - sx, dy = e.clientY - sy;
     if (Math.hypot(dx, dy) < 8) go(1); else go((Math.abs(dx) > Math.abs(dy) ? -dx : dy) > 0 ? 1 : -1); });
   dots.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) show(+b.dataset.k); });
@@ -1886,7 +1906,8 @@ $('#lb-prev').addEventListener('click', () => navLB(-1));
 $('#lb-next').addEventListener('click', () => navLB(1));
 lb.addEventListener('click', e => { if (e.target === lb || e.target === lbMedia) closeLB(); });
 let lbStart = null;
-lb.addEventListener('pointerdown', e => { lbStart = { x:e.clientX, y:e.clientY }; });
+lb.addEventListener('pointerdown', e => { lbStart = e.pointerType === 'touch' ? null : { x:e.clientX, y:e.clientY }; });
+onSwipe(lb, (dx, dy, dir) => { if (dir === 'x' && Math.abs(dx) > 40) navLB(dx < 0 ? 1 : -1); else if (dir === 'y' && dy > 90) closeLB(); });
 lb.addEventListener('pointerup', e => {
   if (!lbStart) return;
   const dx = e.clientX - lbStart.x, dy = e.clientY - lbStart.y; lbStart = null;
