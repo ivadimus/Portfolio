@@ -229,7 +229,7 @@ img{ max-width:100%; }
 .av-seg b{ font-weight:600; font-size:14px; white-space:nowrap; }
 .av-seg small{ font-size:12.5px; opacity:.92; white-space:nowrap; }
 .av-lanelbl{ font-size:13px; color:var(--av-mute); margin:14px 0 6px; }
-.av-lane.focus{ height:36px; }
+.av-lane.focus{ height:56px; }   /* same height as the job lane above */
 .av-cap{ font-size:14px; color:var(--av-mute); margin-top:12px; }
 .av-grid2{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(24px,4vw,56px); }
 .av-skill{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 16px; padding:12px 0; border-top:1px solid var(--av-rule); }
@@ -264,13 +264,15 @@ img{ max-width:100%; }
 .about .actions{ gap:8px; flex-wrap:nowrap; }
 .about .cv-btn,.about .social{ height:40px; padding:0 16px; font-size:14px; white-space:nowrap; gap:8px; }
 .about .cv-btn svg{ width:16px; height:16px; }
+.about .actions .social{ border:0; background:#6272DB; color:#fff; font-weight:600; }   /* LinkedIn, email and Skill Map in the Skill Map purple */
+.about .actions .social:hover{ background:#5463C9; }
 .social-btn{ background:none; color:inherit; font:inherit; font-size:14px; font-weight:500; cursor:pointer; }
 .social-btn::after{ content:""; width:7px; height:7px; margin-left:8px; border:solid currentColor; border-width:0 1.8px 1.8px 0; transform:translateY(-2px) rotate(45deg); transition:transform .3s; }
 .social-btn[aria-expanded="true"]::after{ transform:translateY(1px) rotate(-135deg); }
 @media(max-width:560px){ .about .actions{ flex-wrap:wrap; } }
 @media(max-width:820px){ .av-stats.row{ grid-template-columns:repeat(2,minmax(0,1fr)); } .av-grid2{ grid-template-columns:minmax(0,1fr); } .av-route{ grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:18px; } .av-want{ grid-template-columns:minmax(0,1fr); } }
-@media(max-width:1000px){ .av-seg small{ white-space:normal; line-height:1.2; } .av-lane.career-lane{ height:76px; } .av-seg b{ font-size:13px; } }
-@media(max-width:600px){ .av-stats.row{ grid-template-columns:minmax(0,1fr); } .av-seg small{ display:none; } .av-lane.career-lane{ height:56px; } .av-seg b{ font-size:12px; } .av-seg{ padding:4px 5px; } .av-route{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:1000px){ .av-seg small{ white-space:normal; line-height:1.2; } .av-lane.career-lane, .av-lane.focus{ height:76px; } .av-seg b{ font-size:13px; } }
+@media(max-width:600px){ .av-stats.row{ grid-template-columns:minmax(0,1fr); } .av-seg small{ display:none; } .av-lane.career-lane, .av-lane.focus{ height:56px; } .av-seg b{ font-size:12px; } .av-seg{ padding:4px 5px; } .av-route{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .av-step b{ display:flex; align-items:center; gap:8px; }
 .av-step b svg{ flex:none; width:20px; height:20px; color:var(--av-accent); }
 /* phones: the route runs top to bottom, the line and its dots on the left */
