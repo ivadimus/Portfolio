@@ -348,6 +348,7 @@ img{ max-width:100%; }
 .app-ic.logo{ background:#fff; }
 /* a name under the mark, for logos that are a symbol only */
 .app-ic.labeled img{ inset:10% 15% 37% 15%; width:70%; height:53%; }
+.app-ic.labeled[aria-label^="Pick a"] img{ inset:17% 15% 30% 15%; }
 .app-ic.labeled.wide img{ inset:10% 15% 37% 15%; width:70%; height:53%; }
 .app-ic .ic-label[data-long]{ font-size:calc(var(--is, 72px) * .155 * var(--ls, 1)); }
 .app-ic .ic-label{ white-space:nowrap; position:absolute; left:0; right:0; bottom:10%; text-align:center; font:600 calc(var(--is, 72px) * .2 * var(--ls, 1))/1 var(--display); font-style:normal; letter-spacing:-.04em; color:#021442; pointer-events:none; }
@@ -646,7 +647,7 @@ body:has(#proto-full.open) .side-rail{ opacity:0; visibility:hidden; pointer-eve
   .mpager-icons{ position:relative; flex:1; height:96px; --is:44px; --cy:50%; }
   .mpager-icons .app-ic{ transition:transform .5s cubic-bezier(.2,.8,.2,1), opacity .35s, box-shadow .3s; }
   .mpager-nav.row .round{ display:none; }
-  .mpager-nav.row .mpager-icons{ --is:78px; height:112px; }
+  .mpager-nav.row .mpager-icons{ --is:78px; height:132px; }
   .mproto-open{ display:inline-flex; align-items:center; gap:8px; height:46px; margin-top:4px; padding:0 22px; border-radius:999px; border:0; background:var(--inv-bg); color:var(--inv-ink); font:600 15px/1 var(--text); cursor:pointer; box-shadow:0 10px 24px -12px rgba(10,14,40,.5); }
   .mproto-open svg{ width:16px; height:16px; }
   /* water-ripple rings spread from the button every 3 seconds to draw the eye */
@@ -1890,9 +1891,10 @@ function initAppsMobile(it) {
   const ics = [...sec.querySelectorAll('.mpager-icons .app-ic')];
   /* the app icons stand in a straight row and run as a carousel: the chosen one always slides to the middle; tap one to switch */
   /* p can be fractional while a finger drags the row: every icon then sits part-way, growing / fading as it nears / leaves the middle */
-  const STEP = 98;
+  const STEP = 98, ARC_R = 330;
   const placeAt = p => ics.forEach((el, j) => { const d = mod(j - p + N / 2, N) - N / 2, a = Math.abs(d), near = Math.max(0, 1 - a);
-    el.style.transform = `translateX(${d * STEP}px) scale(${1 + .12 * near})`; el.style.opacity = a <= 1 ? .55 + .45 * near : Math.max(0, .55 * (2 - a) * 2 - .55);
+    const ang = d * STEP / ARC_R;   /* same fan as the web carousel: icons ride a circle, tilting and dropping away from the middle */
+    el.style.transform = `translate(${Math.sin(ang) * ARC_R}px,${(1 - Math.cos(ang)) * ARC_R - 14}px) rotate(${ang * 180 / Math.PI}deg) scale(${1 + .2 * near})`; el.style.opacity = a <= 1 ? .55 + .45 * near : Math.max(0, .55 * (2 - a) * 2 - .55);
     el.style.zIndex = 10 + Math.round(near * 2); el.classList.toggle('on', j === mod(Math.round(p), N)); el.tabIndex = a > 1.01 ? -1 : 0; });
   const place = () => placeAt(cur);
   const set = k => { if (k === cur) return; cur = k; cnt.textContent = `${k + 1} / ${N}`; dots.forEach((d, j) => d.classList.toggle('on', j === k)); place(); mount(k); mount(k + 1); };
