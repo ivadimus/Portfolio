@@ -378,7 +378,7 @@ img{ max-width:100%; }
 .apps{ padding-top:28px; }
 .arc{ position:relative; width:min(1080px,100%); margin-inline:auto; height:var(--arc-h,520px); overflow-x:clip; overflow-y:visible; touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:grab; outline:none; }
 .arc.dragging{ cursor:grabbing; }
-.app-ic{ position:absolute; left:50%; top:var(--cy); width:var(--is); height:var(--is); margin:calc(var(--is) / -2) 0 0 calc(var(--is) / -2); padding:0; border:0; border-radius:16%; background-size:cover; background-position:center; box-shadow:0 18px 30px -16px rgba(10,14,40,.55); cursor:pointer; overflow:hidden; will-change:transform,opacity; -webkit-tap-highlight-color:transparent; }
+.app-ic{ position:absolute; left:50%; top:var(--cy); width:var(--is); height:var(--is); margin:calc(var(--is) / -2) 0 0 calc(var(--is) / -2); padding:0; border:0; border-radius:23%; background-size:cover; background-position:center; box-shadow:0 18px 30px -16px rgba(10,14,40,.55); cursor:pointer; overflow:hidden; will-change:transform,opacity; -webkit-tap-highlight-color:transparent; }
 .app-ic::before{ content:""; position:absolute; inset:0; background:linear-gradient(160deg,rgba(255,255,255,.35),transparent 45%); }
 .app-ic span{ position:absolute; inset:0; display:grid; place-items:center; font-family:var(--display); font-weight:600; font-size:calc(var(--is) * .38); color:rgba(255,255,255,.92); letter-spacing:-.03em; }
 .app-ic.on{ box-shadow:0 26px 44px -18px rgba(10,14,40,.7); }
@@ -657,7 +657,8 @@ body:has(#proto-full.open) .side-rail{ opacity:0; visibility:hidden; pointer-eve
   @keyframes mpRipple{ 0%{ transform:scale(1); opacity:.55; } 38%,100%{ transform:scale(1.7,2.1); opacity:0; } }
   @media (prefers-reduced-motion:reduce){ .mproto-open::before,.mproto-open::after{ animation:none; } }
   .mslide .proto-stage:has(> .mproto-open){ min-height:0; padding-bottom:8px; }
-  .mpager{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; }
+  html,body,#page{ overscroll-behavior-y:none; }   /* no rubber-band: the screen stays put */
+  .mpager{ display:flex; overflow-y:hidden; touch-action:pan-x pan-y; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; }
   .mpager::-webkit-scrollbar{ display:none; }
   .mslide{ flex:0 0 100%; scroll-snap-align:start; scroll-snap-stop:always; padding:18px 16px 0; text-align:center; }
   .mslide h3{ margin:0; font-family:var(--display); font-weight:600; font-size:26px; letter-spacing:-.02em; }
