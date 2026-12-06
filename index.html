@@ -520,18 +520,24 @@ img{ max-width:100%; }
 .deck-dots button{ width:8px; height:8px; padding:0; border:0; border-radius:99px; background:color-mix(in srgb, var(--muted) 40%, transparent); cursor:pointer; transition:width .25s, background .25s; }
 .deck-dots button.on{ width:22px; background:var(--ink); }
 .app-proto{ position:relative; }
-/* project switcher: a column of the cards to the right of the prototype, same tiles as the arc */
-.proto-rail{ position:absolute; z-index:3; top:34px; right:14px; display:flex; flex-direction:column; gap:14px; }
-.proto-rail .app-ic{ position:relative; left:auto; top:auto; margin:0; width:60px; height:60px; transform:none; opacity:.62; transition:opacity .25s, transform .25s, box-shadow .25s; }
-.proto-rail .app-ic.bare{ overflow:visible; }
-.proto-rail .app-ic:hover{ opacity:1; transform:translateY(-2px); }
-.proto-rail .app-ic.on{ opacity:1; box-shadow:0 0 0 3px var(--ink), 0 14px 26px -14px rgba(10,14,40,.6); }
-.proto-rail .app-ic.bare.on{ box-shadow:none; }
-.proto-rail .app-ic.bare.on img.glyph{ filter:drop-shadow(0 0 0 transparent) drop-shadow(0 0 6px rgba(98,114,219,.9)); }
-.proto-rail .app-ic.bare.gs:not(.on) img.glyph{ max-width:none; }
-.apps .app-proto .proto-stage{ margin-inline:0; }
-@media (max-width:1100px){ .apps .app-proto:has(.proto-rail:not(:empty)) .proto-stage{ margin-inline:88px; } .proto-rail{ right:14px; } }
-@media (max-width:640px){ .apps .app-proto:has(.proto-rail:not(:empty)) .proto-stage{ margin-inline:0 60px; } .proto-rail{ right:8px; top:20px; gap:10px; } .proto-rail .app-ic{ width:46px; height:46px; } }
+/* View Prototype: opens the prototype over the whole window; water-ripple rings every 3 s draw the eye */
+.proto-view-box{ display:flex; justify-content:center; padding:2px 0 0; position:relative; z-index:1; }
+.proto-view{ position:relative; isolation:isolate; display:inline-flex; align-items:center; gap:9px; height:50px; padding:0 26px; border:0; border-radius:999px; background:var(--inv-bg); color:var(--inv-ink); font:600 16px/1 var(--text); cursor:pointer; box-shadow:0 12px 26px -14px rgba(10,14,40,.6); transition:transform .2s; }
+.proto-view:hover{ transform:translateY(-2px); }
+.proto-view svg{ width:14px; height:14px; }
+.proto-view::before,.proto-view::after{ content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; border:2px solid var(--inv-bg); opacity:0; pointer-events:none; animation:mpRipple 3s ease-out infinite; }
+.proto-view::after{ animation-delay:.45s; }
+@media (prefers-reduced-motion:reduce){ .proto-view::before,.proto-view::after{ animation:none; } }
+@keyframes mpRipple{ 0%{ transform:scale(1); opacity:.55; } 38%,100%{ transform:scale(1.7,2.1); opacity:0; } }
+/* full-window prototype: the other projects stand to its right */
+#proto-full-rail{ position:absolute; z-index:3; top:50%; right:max(16px, env(safe-area-inset-right,0px)); transform:translateY(-50%); display:none; flex-direction:column; gap:14px; }
+#proto-full.has-rail #proto-full-rail{ display:flex; }
+#proto-full-rail .app-ic{ position:relative; left:auto; top:auto; margin:0; width:60px; height:60px; transform:none; opacity:.6; transition:opacity .25s, transform .25s; }
+#proto-full-rail .app-ic.bare{ overflow:visible; }
+#proto-full-rail .app-ic:hover{ opacity:1; transform:translateY(-2px); }
+#proto-full-rail .app-ic.on{ opacity:1; box-shadow:0 0 0 3px #fff; }
+#proto-full-rail .app-ic.bare.on{ box-shadow:none; }
+#proto-full-rail .app-ic.bare.on img.glyph{ filter:drop-shadow(0 0 6px rgba(255,255,255,.8)); }
 
 .app-proto.is-gated{ display:none; }
 .game-stage{ position:relative; width:100%; display:flex; justify-content:center; }
@@ -723,6 +729,7 @@ img{ max-width:100%; }
 
 <div id="proto-full" role="dialog" aria-modal="true" aria-label="Prototype">
   <div id="proto-full-stage"></div>
+  <div id="proto-full-rail" aria-label="Switch project"></div>
   <button class="lb-btn" id="proto-close" type="button" aria-label="Close prototype"></button>
 </div>
 
@@ -1284,7 +1291,7 @@ function projectHTML(it, i) {
         ${it.apps.map((a, k) => `<button class="app-ic" type="button" data-app="${k}" aria-label="${esc(a.title)}">${a.icon ? `<img src="${esc(a.icon)}" alt="" draggable="false">` : a.glyph ? `<img class="glyph" src="${esc(a.glyph)}" alt="" draggable="false">` : `<span>${esc(a.title.charAt(0))}</span>`}</button>`).join('')}
         <div class="arc-info" aria-live="polite"><p class="arc-count"></p><h3 class="arc-title"></h3><p class="arc-text"></p><p class="arc-meta"></p><button class="jump" type="button" data-jump hidden>Try the prototype<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       </div>
-      <div class="app-proto wrap"><h3 class="proto-label" data-proto-label hidden></h3><div class="proto-stage" data-app-proto></div><div class="proto-rail" data-prail aria-label="Switch project"></div></div>
+      <div class="app-proto wrap"><h3 class="proto-label" data-proto-label hidden></h3><div class="proto-view-box"><button class="proto-view" type="button" data-proto-view>View Prototype<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9z" fill="currentColor"/></svg></button></div><div class="proto-stage" data-app-proto></div></div>
       <div class="app-proto app-proto2 wrap" data-app-proto2 hidden><h3 class="proto-label" data-proto2-label></h3><div class="proto-stage" data-app-proto2-stage></div></div>
       <div class="wires-open wrap" data-wires-open-box hidden><button class="jump" type="button" data-wires-open>Wireframes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <div class="wires wrap" data-wires hidden>
@@ -1617,7 +1624,7 @@ function closeMobileProto() {
   mpEl.hidden = true; document.documentElement.style.overflow = '';
   mpEl.querySelectorAll('iframe').forEach(f => f.remove());
 }
-function closeProtoFull() { pf.classList.remove('open'); pfStage.replaceChildren(); }
+function closeProtoFull() { pf.classList.remove('open', 'has-rail'); pfStage.replaceChildren(); }
 $('#proto-close').addEventListener('click', closeProtoFull);
 pf.addEventListener('click', e => { if (e.target === pf || e.target === pfStage) closeProtoFull(); });
 
@@ -1911,27 +1918,24 @@ function initApps(it) {
   });
   const wires = $('[data-wires]', pageEl), wiresNote = $('[data-wires-note]', pageEl), wiresCard = $('[data-wires-card]', pageEl), wiresStrip = $('[data-wires-strip]', pageEl);
   icons.forEach((el, k) => { const a = apps[k]; if (a.icon) el.classList.add('logo'); if (a.iconWide) el.classList.add('wide'); if (!a.icon) el.classList.add('white'); if (a.glyph) el.classList.add('bare'); if (a.glyph && a.glyphScale) { el.classList.add('gs'); el.style.setProperty('--gs', a.glyphScale); } });
-  /* the rail hugs the right side of whatever device is showing (phone, monitor); on phones it stays at the screen edge */
-  function placeRail() {
-    if (!rail) return; const d = holder.querySelector('.device,.proto-empty');
-    if (!d || innerWidth <= 640) { rail.style.left = rail.style.right = rail.style.top = ''; return; }
-    const r = d.getBoundingClientRect(), pr = protoBox.getBoundingClientRect(), left = r.right - pr.left + 44;
-    if (r.width < 20 || left + 70 > pr.width) { rail.style.left = rail.style.right = rail.style.top = ''; return; }
-    rail.style.right = 'auto'; rail.style.left = left + 'px'; rail.style.top = Math.max(0, r.top - pr.top + 14) + 'px';
-  }
-  addEventListener('resize', () => placeRail());
-  /* rail of cards next to the prototype: same icons, click = load that project's prototype in place */
-  const rail = $('[data-prail]', pageEl);
-  const railIcons = rail ? icons.map((el, k) => {
+  /* full-window prototype with the other projects in a column on its right: tap one to swap the prototype in place */
+  const pfRail = $('#proto-full-rail');
+  const withProto = k => apps[k].prototype && !apps[k].works;
+  let fullK = -1;
+  const showFull = k => {
+    fullK = k; pfStage.replaceChildren();
+    mountProto(apps[k].prototype, pfStage, innerWidth * .94 - 96, innerHeight * .9, false);
+    pfRail.querySelectorAll('.app-ic').forEach(b => b.classList.toggle('on', +b.dataset.prail === k));
+  };
+  pfRail.replaceChildren(...icons.map((el, k) => {
+    if (!withProto(k)) return null;
     const b = el.cloneNode(true); b.removeAttribute('style'); b.removeAttribute('data-app'); b.dataset.prail = k; b.classList.remove('on');
     if (el.style.getPropertyValue('--gs')) b.style.setProperty('--gs', el.style.getPropertyValue('--gs'));
-    rail.append(b); return b;
-  }) : [];
-  if (rail) rail.addEventListener('click', e => {
-    const b = e.target.closest('[data-prail]'); if (!b || b === rail) return;
-    const k = +b.dataset.prail; if (k === cur()) return;
-    goIdx(k); clearTimeout(mountT); mountApp(k, true);   // no scrolling: the prototype swaps in the same place
-  });
+    return b;
+  }).filter(Boolean));
+  pfRail.onclick = e => { const b = e.target.closest('[data-prail]'); if (!b) return; const k = +b.dataset.prail; if (k === fullK) return; showFull(k); goIdx(k); };
+  const openAppFull = () => { const k = cur(); if (!withProto(k)) return; pf.classList.add('open', 'has-rail'); showFull(k); $('#proto-close').focus(); };
+  $('[data-proto-view]', pageEl).addEventListener('click', openAppFull);
   let G, pos = 0, target = 0, raf = null, shown = -1, mounted = -1, mountT = null;
   function geo() {
     const w = arc.clientWidth, mob = w < 640;
@@ -1988,7 +1992,6 @@ function initApps(it) {
     if (k === shown) return; shown = k;
     const a = apps[k];
     const apply = () => { fill(a, k); fitHeight(); };
-    railIcons.forEach((b, n) => b.classList.toggle('on', n === k));
     if (reduce || !info.animate) apply();
     else info.animate([{ opacity:1 }, { opacity:0, transform:'translateY(6px)' }], { duration:140 }).onfinish = () => {
       apply(); info.animate([{ opacity:0, transform:'translateY(-6px)' }, { opacity:1, transform:'none' }], { duration:260, easing:'cubic-bezier(.2,.8,.2,1)' });
@@ -2007,13 +2010,13 @@ function initApps(it) {
     if (!run) { holder.replaceChildren(); box2.hidden = true; holder2.replaceChildren(); }
     else if (apps[k].works) mountWorks(apps[k], holder, holder.clientWidth, Math.min(innerHeight * .74, 780));
     else if (!p) holder.innerHTML = `<div class="proto-empty${it.appDevice === 'laptop' ? ' laptop' : ''}">Prototype coming soon</div>`;
-    else mountProto(p, holder, holder.clientWidth, Math.min(innerHeight * .74, 780), !gated);
+    else mountProto(p, holder, holder.clientWidth, Math.min(innerHeight * .74, 780), false);
     if (run && gated) holder.animate([{ opacity:0, transform:'translateY(40px) scale(.97)' }, { opacity:1, transform:'none' }], { duration:520, easing:'cubic-bezier(.2,.8,.2,1)' });
     const p2 = run ? apps[k].prototype2 : null;
     lab1.hidden = true;   // no label above the first prototype, so it stays at the same height for every project
     box2.hidden = !p2; holder2.replaceChildren();
-    if (p2) { lab2.textContent = p2.label || ''; lab2.hidden = !p2.label; mountProto(p2, holder2, holder.clientWidth, Math.min(innerHeight * .74, 780), !gated); }
-    requestAnimationFrame(placeRail); setTimeout(placeRail, 600);
+    if (p2) { lab2.textContent = p2.label || ''; lab2.hidden = !p2.label; mountProto(p2, holder2, holder.clientWidth, Math.min(innerHeight * .74, 780), false); }
+    const vb = $('[data-proto-view]', pageEl); if (vb) vb.parentElement.hidden = !(run && withProto(k));
     if (k !== wires._k) { wiresShown = false; wires._k = k; }
     wires.hidden = !w || !run || !wiresShown;
     wOpenBox.hidden = !w || !run || wiresShown;
