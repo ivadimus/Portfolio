@@ -626,6 +626,12 @@ img{ max-width:100%; }
   .mpager-nav.row .mpager-icons{ --is:78px; height:112px; }
   .mproto-open{ display:inline-flex; align-items:center; gap:8px; height:46px; margin-top:4px; padding:0 22px; border-radius:999px; border:0; background:var(--inv-bg); color:var(--inv-ink); font:600 15px/1 var(--text); cursor:pointer; box-shadow:0 10px 24px -12px rgba(10,14,40,.5); }
   .mproto-open svg{ width:16px; height:16px; }
+  /* water-ripple rings spread from the button every 3 seconds to draw the eye */
+  .mproto-open{ position:relative; isolation:isolate; }
+  .mproto-open::before,.mproto-open::after{ content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; border:2px solid var(--inv-bg); opacity:0; pointer-events:none; animation:mpRipple 3s ease-out infinite; }
+  .mproto-open::after{ animation-delay:.45s; }
+  @keyframes mpRipple{ 0%{ transform:scale(1); opacity:.55; } 38%,100%{ transform:scale(1.7,2.1); opacity:0; } }
+  @media (prefers-reduced-motion:reduce){ .mproto-open::before,.mproto-open::after{ animation:none; } }
   .mslide .proto-stage:has(> .mproto-open){ min-height:0; padding-bottom:8px; }
   .mpager{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; }
   .mpager::-webkit-scrollbar{ display:none; }
@@ -687,12 +693,6 @@ img{ max-width:100%; }
 #mproto-bar b{ flex:1; text-align:center; font-weight:600; font-size:15px; padding-right:80px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #mproto-body{ flex:1; min-height:0; display:flex; }
 #mproto iframe{ flex:1; width:auto; min-width:0; min-height:0; border:0; display:block; background:#fff; }
-#mproto-rail{ flex:none; width:60px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 8px); background:#0b0d17; }
-#mproto-rail[hidden]{ display:none; }
-#mproto-rail .app-ic{ position:relative; left:auto; top:auto; margin:0; width:44px; height:44px; transform:none; opacity:.6; box-shadow:none; }
-#mproto-rail .app-ic.on{ opacity:1; box-shadow:0 0 0 2px #fff; }
-#mproto-rail .app-ic.bare.on{ box-shadow:none; }
-#mproto-rail .app-ic.bare{ overflow:visible; }
 
 /* theme switch, top right */
 .theme-btn{ position:fixed; z-index:70; top:calc(env(safe-area-inset-top,0px) + 14px); right:max(14px,env(safe-area-inset-right,0px)); width:44px; height:44px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; padding:0; }
@@ -1590,16 +1590,16 @@ function closeFeatureGallery() {
 
 /* phones: the prototype fills the screen; Back closes it */
 let mpEl = null;
-function openMobileProto(p, title, list, idx) {
+function openMobileProto(p, title) {
   if (!mpEl) {
     mpEl = document.createElement('div'); mpEl.id = 'mproto'; mpEl.hidden = true;
     mpEl.setAttribute('role', 'dialog'); mpEl.setAttribute('aria-modal', 'true');
-    mpEl.innerHTML = `<div id="mproto-bar"><button type="button" data-mp-back>${ICON.chevL}Back</button><b></b></div><div id="mproto-body"><div id="mproto-rail" aria-label="Switch project"></div></div>`;
+    mpEl.innerHTML = `<div id="mproto-bar"><button type="button" data-mp-back>${ICON.chevL}Back</button><b></b></div><div id="mproto-body"></div>`;
     document.body.append(mpEl);
     mpEl.querySelector('[data-mp-back]').addEventListener('click', closeMobileProto);
     addEventListener('keydown', e => { if (e.key === 'Escape' && !mpEl.hidden) mpEl.querySelector('[data-mp-back]').click(); });
   }
-  const body = mpEl.querySelector('#mproto-body'), rail = mpEl.querySelector('#mproto-rail');
+  const body = mpEl.querySelector('#mproto-body');
   const load = (p, title) => {
     body.querySelectorAll('iframe').forEach(f => f.remove());   /* a fresh frame each time, so it adds nothing to the browser history */
     const f = document.createElement('iframe'); f.setAttribute('allow', 'fullscreen; autoplay');
@@ -1607,15 +1607,6 @@ function openMobileProto(p, title, list, idx) {
     if (p.type === 'html') f.srcdoc = p.html; else { const u = protoSrc(p); f.src = (p.type === 'url' && !/^https?:/.test(u)) ? u + (u.includes('?') ? '&' : '?') + 'full=1' : u; }   /* the page cannot always tell it sits in the full-screen viewer, so say so */
     body.prepend(f);
   };
-  /* the other projects stand in a column at the right edge: tap one to load its prototype in the same place */
-  rail.replaceChildren(); rail.hidden = !(list && list.length > 1);
-  if (list && list.length > 1) list.forEach((it, n) => {
-    const a = it.app, b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', a.title);
-    b.className = 'app-ic' + (a.icon ? ' logo' : ' white') + (a.iconWide ? ' wide' : '') + (a.glyph ? ' bare' : '') + (n === idx ? ' on' : '');
-    b.innerHTML = a.icon ? `<img src="${esc(a.icon)}" alt="" draggable="false">` : a.glyph ? `<img class="glyph" src="${esc(a.glyph)}" alt="" draggable="false">` : `<span>${esc(a.title.charAt(0))}</span>`;
-    b.addEventListener('click', () => { rail.querySelectorAll('.app-ic').forEach((x, m) => x.classList.toggle('on', m === n)); load(a.prototype, a.title); });
-    rail.append(b);
-  });
   load(p, title);
   mpEl.hidden = false; document.documentElement.style.overflow = 'hidden';
   if (!reduce) mpEl.animate([{ opacity:0, transform:'translateY(24px)' }, { opacity:1, transform:'none' }], { duration:320, easing:'cubic-bezier(.2,.8,.2,1)' });
@@ -1862,7 +1853,7 @@ function initAppsMobile(it) {
     if (a.works) mountWorks(a, h, W, H);
     else if (a.prototype && (a.prototype.device || 'phone') === 'phone' && a.prototype.type !== 'deck' && a.prototype.type !== 'video') {   /* phone apps: no phone mockup, the app opens over the whole screen */
       const b = document.createElement('button'); b.type = 'button'; b.className = 'mproto-open';
-      b.innerHTML = `${ICON.play}View Prototype`; b.addEventListener('click', () => { const list = apps.map(x => ({ app:x })).filter(x => x.app.prototype && (x.app.prototype.device || 'phone') === 'phone' && x.app.prototype.type !== 'deck' && x.app.prototype.type !== 'video' && !x.app.works); openMobileProto(a.prototype, a.title, list, list.findIndex(x => x.app === a)); });
+      b.innerHTML = `${ICON.play}View Prototype`; b.addEventListener('click', () => openMobileProto(a.prototype, a.title));
       h.replaceChildren(b);
     }
     else if (a.prototype) mountProto(a.prototype, h, W, H, false);

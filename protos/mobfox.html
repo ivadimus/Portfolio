@@ -217,6 +217,9 @@ html.emb,.emb body{overflow:hidden;scrollbar-width:none}.emb body{background:#08
 .full .scroll,.full .sheet{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.emb .devwrap{width:100%;height:100vh;height:100dvh;margin:0;left:0;justify-self:auto}
 html.emb,html.emb body{height:100%;position:fixed;inset:0;width:100%}
 .full .screen,.full .scroll{overscroll-behavior:contain}
+/* short screens (phones): the sign-in page scrolls instead of cutting the buttons off */
+.emb #v-login{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.emb #v-login::-webkit-scrollbar{display:none}
+.emb .lg-card{position:relative;top:auto;left:auto;right:auto;bottom:auto;margin-top:-40px;min-height:calc(100% - 320px);padding-bottom:40px}
 </style>
 </head>
 <body>
