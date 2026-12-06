@@ -1898,19 +1898,21 @@ function initAppsMobile(it) {
     el.style.transform = `translate(${Math.sin(ang) * ARC_R}px,${(1 - Math.cos(ang)) * ARC_R - 14}px) rotate(${ang * 180 / Math.PI}deg) scale(${1 + .2 * near})`; el.style.opacity = a <= 1 ? .55 + .45 * near : Math.max(0, .55 * (2 - a) * 2 - .55);
     el.style.zIndex = 10 + Math.round(near * 2); el.classList.toggle('on', j === mod(Math.round(p), N)); el.tabIndex = a > 1.01 ? -1 : 0; });
   const place = () => placeAt(cur);
-  const set = k => { if (k === cur) return; cur = k; cnt.textContent = `${k + 1} / ${N}`; dots.forEach((d, j) => d.classList.toggle('on', j === k)); place(); mount(k); mount(k + 1); };
-  pager.addEventListener('scroll', () => set(Math.max(0, Math.min(N - 1, Math.round(pager.scrollLeft / pager.clientWidth)))), { passive:true });
+  const set = k => { if (k === cur) return; cur = k; cnt.textContent = `${k + 1} / ${N}`; dots.forEach((d, j) => d.classList.toggle('on', j === k)); mount(k); mount(k + 1); };
+  /* one source of truth: the icons ride the pager's own scroll position, frame by frame, so nothing restarts or jumps */
+  ics.forEach(el => el.style.transition = 'none');
+  pager.addEventListener('scroll', () => { const q = pager.scrollLeft / pager.clientWidth; set(Math.max(0, Math.min(N - 1, Math.round(q)))); placeAt(Math.max(0, Math.min(N - 1, q))); }, { passive:true });
   const go = k => pager.scrollTo({ left:Math.max(0, Math.min(N - 1, k)) * pager.clientWidth, behavior:'smooth' });
   /* the icon row follows the finger and settles on the nearest app (at least one step for a real swipe), round and round */
   const row = sec.querySelector('.mpager-icons'); let drag = null;
-  const settle = () => { ics.forEach(el => el.style.transition = ''); };
+  const settle = () => { pager.style.scrollSnapType = ''; };
   row.addEventListener('touchstart', e => { if (e.touches.length > 1) { drag = null; return; } const t = e.touches[0]; drag = { x:t.clientX, y:t.clientY, dir:null, dx:0 }; }, { passive:true });
   row.addEventListener('touchmove', e => {
     if (!drag) return; const t = e.touches[0], dx = t.clientX - drag.x, dy = t.clientY - drag.y;
-    if (!drag.dir && Math.hypot(dx, dy) > 6) { drag.dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (drag.dir === 'x') ics.forEach(el => el.style.transition = 'none'); }
+    if (!drag.dir && Math.hypot(dx, dy) > 6) { drag.dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (drag.dir === 'x') pager.style.scrollSnapType = 'none'; }
     if (drag.dir !== 'x') return;
     if (e.cancelable) e.preventDefault();
-    drag.dx = dx; placeAt(cur - dx / STEP);
+    drag.dx = dx; pager.scrollLeft = Math.max(0, Math.min((N - 1) * pager.clientWidth, (cur - dx / STEP) * pager.clientWidth));
   }, { passive:false });
   row.addEventListener('touchend', () => {
     if (!drag) return; const d = drag; drag = null; if (d.dir !== 'x') return;
@@ -1920,7 +1922,7 @@ function initAppsMobile(it) {
   });
   row.addEventListener('touchcancel', () => { if (drag) { drag = null; settle(); place(); } });
   sec.addEventListener('click', e => { const b = e.target.closest('[data-mp]'); if (b) go(cur + +b.dataset.mp); const d = e.target.closest('[data-md]'); if (d) go(+d.dataset.md); });
-  set(0);
+  set(0); place();
 }
 function initApps(it) {
   appsCtl = null;
