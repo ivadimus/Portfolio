@@ -1979,17 +1979,13 @@ function initApps(it) {
     const r = d.getBoundingClientRect(); if (r.width < 40) return;
     const left = Math.min(r.right + 36, innerWidth - 72 - 14);
     sideRail.style.right = 'auto'; sideRail.style.left = left + 'px';
-    if (!sideRail.classList.contains('show')) {   /* it appears level with the middle of the device and then stays put while the page scrolls */
-      const half = sideRail.offsetHeight / 2 + 16;
-      const wide = d.classList.contains('laptop') || d.classList.contains('desktop');   // monitors: dead centre of the window
-      sideRail.style.top = innerHeight / 2 + 'px';
-    }
+    sideRail.style.top = (r.top + r.height / 2) + 'px';   /* glued to the device: its centre, scrolling with it */
   };
   addEventListener('resize', placeSide);
   const markSide = k => sideRail.querySelectorAll('.app-ic').forEach(b => b.classList.toggle('on', +b.dataset.prail === k));
   /* shown as soon as the row of cards at the top of the arc has scrolled out of sight */
   let sideT = 0;
-  const syncSide = () => { sideT = 0; const gone = arc.getBoundingClientRect().top + 250 < 70 && innerWidth >= 1000; if (gone && !sideRail.classList.contains('show')) placeSide(); sideRail.classList.toggle('show', gone); };
+  const syncSide = () => { sideT = 0; const gone = arc.getBoundingClientRect().top + 250 < 70 && innerWidth >= 1000; if (gone) placeSide(); sideRail.classList.toggle('show', gone); };
   pageEl.addEventListener('scroll', () => { if (!sideT) sideT = requestAnimationFrame(syncSide); }, { passive:true });
   addEventListener('resize', syncSide);
   pfRail.onclick = e => { const b = e.target.closest('[data-prail]'); if (!b) return; const k = +b.dataset.prail; if (k === fullK) return; showFull(k); goIdx(k); };
