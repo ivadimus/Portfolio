@@ -530,8 +530,8 @@ img{ max-width:100%; }
 @media (prefers-reduced-motion:reduce){ .proto-view::before,.proto-view::after{ animation:none; } }
 @keyframes mpRipple{ 0%{ transform:scale(1); opacity:.55; } 38%,100%{ transform:scale(1.7,2.1); opacity:0; } }
 /* full-window prototype: the other projects stand to its right */
-.side-rail{ position:fixed; z-index:80; top:50%; right:max(22px, env(safe-area-inset-right,0px)); transform:translate(24px,-50%); opacity:0; pointer-events:none; display:flex; flex-direction:column; gap:17px; transition:opacity .35s, transform .35s; }
-.side-rail.show{ opacity:1; transform:translate(0,-50%); pointer-events:auto; }
+.side-rail{ position:fixed; z-index:80; top:50%; right:max(22px, env(safe-area-inset-right,0px)); transform:translateY(-50%); opacity:0; pointer-events:none; display:flex; flex-direction:column; gap:17px; transition:opacity .35s; }
+.side-rail.show{ opacity:1; pointer-events:auto; }
 .side-rail .app-ic{ position:relative; left:auto; top:auto; margin:0; width:72px; height:72px; transform:none; opacity:.62; transition:opacity .25s, transform .25s; }
 .side-rail .app-ic.bare{ overflow:visible; }
 .side-rail .app-ic:hover{ opacity:1; transform:translateY(-2px); }
@@ -1508,7 +1508,10 @@ function mountProto(p, holder, maxW, maxH, withCover) {
     c.addEventListener('click', () => { if (lazy && !f.src) { f.src = protoSrc(p); f.focus({ preventScroll:true }); } c.style.opacity = '0'; setTimeout(() => c.remove(), 300); });
     scr.append(c);
   }
-  dev.append(scr); holder.replaceChildren(dev);
+  /* switching projects: the frame stays exactly where it is and only the screen's content is swapped */
+  const old = holder._keep ? holder.querySelector(':scope > .device') : null, olds = old && old.querySelector('.device-screen');
+  if (olds && old.className === dev.className && olds.style.width === scr.style.width && olds.style.height === scr.style.height) { olds.style.background = scr.style.background; olds.replaceChildren(...scr.childNodes); }
+  else { dev.append(scr); holder.replaceChildren(dev); }
 }
 function mountPageProtos(it) {
   (it.prototypes || []).forEach((p, k) => {
@@ -1930,8 +1933,8 @@ function initApps(it) {
   const pfRail = $('#proto-full-rail');
   const withProto = k => apps[k].prototype && !apps[k].works;
   let fullK = -1;
-  const showFull = k => {
-    fullK = k; pfStage.replaceChildren(); 
+  const showFull = (k, fresh) => {
+    pfStage._keep = fullK >= 0 && pf.classList.contains('open') && !fresh; fullK = k; if (!pfStage._keep) pfStage.replaceChildren(); 
     mountProto(apps[k].prototype, pfStage, innerWidth - 2 * 124, innerHeight * .9, false);   /* leaves a free strip for the cards on the right, and the same on the left so the device stays centred */
     pfRail.querySelectorAll('.app-ic').forEach(b => b.classList.toggle('on', +b.dataset.prail === k));
     if (!reduce) pfStage.querySelectorAll('.device-screen').forEach(el => el.animate([{ opacity:0 }, { opacity:1 }], { duration:340, easing:'ease-out' }));
@@ -1954,16 +1957,20 @@ function initApps(it) {
     const r = d.getBoundingClientRect(); if (r.width < 40) return;
     const left = Math.min(r.right + 36, innerWidth - 72 - 14);
     sideRail.style.right = 'auto'; sideRail.style.left = left + 'px';
+    if (!sideRail.classList.contains('show')) {   /* it appears level with the middle of the device and then stays put while the page scrolls */
+      const half = sideRail.offsetHeight / 2 + 16;
+      sideRail.style.top = Math.max(half, Math.min(innerHeight - half, r.top + r.height / 2)) + 'px';
+    }
   };
   addEventListener('resize', placeSide);
   const markSide = k => sideRail.querySelectorAll('.app-ic').forEach(b => b.classList.toggle('on', +b.dataset.prail === k));
   /* shown as soon as the row of cards at the top of the arc has scrolled out of sight */
   let sideT = 0;
-  const syncSide = () => { sideT = 0; const gone = arc.getBoundingClientRect().top + 250 < 70 && innerWidth >= 1000; if (gone) placeSide(); sideRail.classList.toggle('show', gone); };
+  const syncSide = () => { sideT = 0; const gone = arc.getBoundingClientRect().top + 250 < 70 && innerWidth >= 1000; if (gone && !sideRail.classList.contains('show')) placeSide(); sideRail.classList.toggle('show', gone); };
   pageEl.addEventListener('scroll', () => { if (!sideT) sideT = requestAnimationFrame(syncSide); }, { passive:true });
   addEventListener('resize', syncSide);
   pfRail.onclick = e => { const b = e.target.closest('[data-prail]'); if (!b) return; const k = +b.dataset.prail; if (k === fullK) return; showFull(k); goIdx(k); };
-  const openAppFull = () => { const k = cur(); if (!withProto(k)) return; pf.classList.add('open', 'has-rail'); showFull(k); $('#proto-close').focus(); };
+  const openAppFull = () => { const k = cur(); if (!withProto(k)) return; pf.classList.add('open', 'has-rail'); showFull(k, true); $('#proto-close').focus(); };
   $('[data-proto-view]', pageEl).addEventListener('click', openAppFull);
   let G, pos = 0, target = 0, raf = null, shown = -1, mounted = -1, mountT = null;
   function geo() {
@@ -2037,6 +2044,7 @@ function initApps(it) {
     if (k === mounted && (holder._run === run)) return; mounted = k; holder._run = run;
     const p = apps[k].prototype, w = apps[k].wireframes;
     protoBox.classList.toggle('is-gated', !run);
+    holder._keep = swapped;
     holder.style.minHeight = holder.offsetHeight + 'px'; setTimeout(() => { holder.style.minHeight = ''; }, 900);   // the page below does not jump while the screen is swapped
     if (!run) { holder.replaceChildren(); box2.hidden = true; holder2.replaceChildren(); }
     else if (apps[k].works) mountWorks(apps[k], holder, holder.clientWidth, Math.min(innerHeight * .74, 780));
