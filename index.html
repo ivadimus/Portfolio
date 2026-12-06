@@ -1947,8 +1947,20 @@ function initApps(it) {
   sideRail.replaceChildren(...[...pfRail.children].map(c => c.cloneNode(true)));
   pageEl.append(sideRail);
   sideRail.onclick = e => { const b = e.target.closest('[data-prail]'); if (!b) return; const k = +b.dataset.prail; if (k === cur()) return; goIdx(k); clearTimeout(mountT); mountApp(k, true); };
+  /* the rail stands close to the device's right edge, not at the window edge */
+  const placeSide = () => {
+    const d = holder.querySelector('.device,.proto-empty'); if (!d) return;
+    const r = d.getBoundingClientRect(); if (r.width < 40) return;
+    const left = Math.min(r.right + 36, innerWidth - 72 - 14);
+    sideRail.style.right = 'auto'; sideRail.style.left = left + 'px';
+  };
+  addEventListener('resize', placeSide);
   const markSide = k => sideRail.querySelectorAll('.app-ic').forEach(b => b.classList.toggle('on', +b.dataset.prail === k));
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => sideRail.classList.toggle('show', !e.isIntersecting && innerWidth >= 1000)), { root:pageEl, threshold:0.05 }).observe(arc);
+  /* shown as soon as the row of cards at the top of the arc has scrolled out of sight */
+  let sideT = 0;
+  const syncSide = () => { sideT = 0; const gone = arc.getBoundingClientRect().top + 250 < 70 && innerWidth >= 1000; if (gone) placeSide(); sideRail.classList.toggle('show', gone); };
+  pageEl.addEventListener('scroll', () => { if (!sideT) sideT = requestAnimationFrame(syncSide); }, { passive:true });
+  addEventListener('resize', syncSide);
   pfRail.onclick = e => { const b = e.target.closest('[data-prail]'); if (!b) return; const k = +b.dataset.prail; if (k === fullK) return; showFull(k); goIdx(k); };
   const openAppFull = () => { const k = cur(); if (!withProto(k)) return; pf.classList.add('open', 'has-rail'); showFull(k); $('#proto-close').focus(); };
   $('[data-proto-view]', pageEl).addEventListener('click', openAppFull);
@@ -2036,6 +2048,7 @@ function initApps(it) {
     box2.hidden = !p2; holder2.replaceChildren();
     if (p2) { lab2.textContent = p2.label || ''; lab2.hidden = !p2.label; mountProto(p2, holder2, holder.clientWidth, Math.min(innerHeight * .74, 780), false); }
     markSide(k);
+    requestAnimationFrame(placeSide); setTimeout(placeSide, 620);
     const vb = $('[data-proto-view]', pageEl); if (vb) vb.parentElement.hidden = !(run && withProto(k));
     if (k !== wires._k) { wiresShown = false; wires._k = k; }
     wires.hidden = !w || !run || !wiresShown;
