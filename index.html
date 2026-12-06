@@ -1262,7 +1262,7 @@ function projectHTML(it, i) {
     ${it.apps ? `<section class="apps" data-reveal>
       <div class="arc" data-arc tabindex="0" aria-roledescription="carousel" aria-label="App projects">
         ${it.apps.map((a, k) => `<button class="app-ic" type="button" data-app="${k}" aria-label="${esc(a.title)}">${a.icon ? `<img src="${esc(a.icon)}" alt="" draggable="false">` : a.glyph ? `<img class="glyph" src="${esc(a.glyph)}" alt="" draggable="false">` : `<span>${esc(a.title.charAt(0))}</span>`}</button>`).join('')}
-        <div class="arc-info" aria-live="polite"><p class="arc-count"></p><h3 class="arc-title"></h3><p class="arc-text"></p><p class="arc-meta"></p>${it.game ? '' : '<span class="jump-gap"></span>'}<button class="jump" type="button" data-jump${it.game ? ' hidden' : ''}>Try the prototype<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="arc-info" aria-live="polite"><p class="arc-count"></p><h3 class="arc-title"></h3><p class="arc-text"></p><p class="arc-meta"></p><button class="jump" type="button" data-jump hidden>Try the prototype<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       </div>
       <div class="app-proto wrap"><h3 class="proto-label" data-proto-label hidden></h3><div class="proto-stage" data-app-proto></div></div>
       <div class="app-proto app-proto2 wrap" data-app-proto2 hidden><h3 class="proto-label" data-proto2-label></h3><div class="proto-stage" data-app-proto2-stage></div></div>
@@ -2035,8 +2035,8 @@ function initApps(it) {
     const ic = e.target.closest('[data-app]');
     if (ic) {
       const k = +ic.dataset.app;
-      if (k === cur()) { clearTimeout(mountT); mountApp(k, true); requestAnimationFrame(() => scrollToProto()); }  // selected cube: jump to its prototype
-      else goIdx(k);                                                           // other cube: just rotate the arc to it
+      if (k !== cur()) goIdx(k);                                               // other cube: rotate the arc to it ...
+      clearTimeout(mountT); mountApp(k, true); requestAnimationFrame(() => scrollToProto());   // ... and open its prototype right away
     }
   });
   /* mouse wheel / trackpad: rotates the arc; at the ends the page scrolls normally */
