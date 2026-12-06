@@ -413,7 +413,7 @@ img{ max-width:100%; }
 .apps{ padding-bottom:22vh; }
 .app-proto2{ margin-top:clamp(40px,6vw,72px); }
 .proto-label{ margin:0; font-size:clamp(20px,2.2vw,26px); font-weight:700; letter-spacing:-.01em; text-align:center; }
-.app-proto .proto-stage{ align-self:stretch; padding-top:4px; }
+.app-proto .proto-stage{ align-self:stretch; padding-top:40px; }
 .device.laptop{ border-radius:20px; padding:14px; background:#0b0c10; margin-bottom:84px; box-shadow:0 0 0 4px #d6d9de, 0 0 0 5.5px #a3a7af, 0 40px 60px -30px rgba(10,14,40,.45); }
 .device.laptop .device-screen{ border-radius:4px; }
 .device.phoneL{ border-radius:44px; padding:7px; }
@@ -530,6 +530,14 @@ img{ max-width:100%; }
 @media (prefers-reduced-motion:reduce){ .proto-view::before,.proto-view::after{ animation:none; } }
 @keyframes mpRipple{ 0%{ transform:scale(1); opacity:.55; } 38%,100%{ transform:scale(1.7,2.1); opacity:0; } }
 /* full-window prototype: the other projects stand to its right */
+.side-rail{ position:fixed; z-index:80; top:50%; right:max(22px, env(safe-area-inset-right,0px)); transform:translate(24px,-50%); opacity:0; pointer-events:none; display:flex; flex-direction:column; gap:17px; transition:opacity .35s, transform .35s; }
+.side-rail.show{ opacity:1; transform:translate(0,-50%); pointer-events:auto; }
+.side-rail .app-ic{ position:relative; left:auto; top:auto; margin:0; width:72px; height:72px; transform:none; opacity:.62; transition:opacity .25s, transform .25s; }
+.side-rail .app-ic.bare{ overflow:visible; }
+.side-rail .app-ic:hover{ opacity:1; transform:translateY(-2px); }
+.side-rail .app-ic.on{ opacity:1; box-shadow:0 0 0 3px var(--ink), 0 14px 26px -14px rgba(10,14,40,.6); }
+.side-rail .app-ic.bare.on{ box-shadow:none; }
+@media (max-width:999px){ .side-rail{ display:none; } }
 #proto-full-rail{ position:absolute; z-index:3; top:50%; right:max(22px, env(safe-area-inset-right,0px)); transform:translateY(-50%); display:none; flex-direction:column; gap:17px; }
 #proto-full.has-rail #proto-full-rail{ display:flex; }
 #proto-full-rail .app-ic{ position:relative; left:auto; top:auto; margin:0; width:72px; height:72px; transform:none; opacity:.6; transition:opacity .25s, transform .25s; }
@@ -1923,7 +1931,7 @@ function initApps(it) {
   const withProto = k => apps[k].prototype && !apps[k].works;
   let fullK = -1;
   const showFull = k => {
-    fullK = k; pfStage.replaceChildren();
+    fullK = k; pfStage.replaceChildren(); if (!reduce) pfStage.animate([{ opacity:0, transform:'translateX(56px) scale(.97)' }, { opacity:1, transform:'none' }], { duration:460, easing:'cubic-bezier(.2,.8,.2,1)' });
     mountProto(apps[k].prototype, pfStage, innerWidth - 2 * 124, innerHeight * .9, false);   /* leaves a free strip for the cards on the right, and the same on the left so the device stays centred */
     pfRail.querySelectorAll('.app-ic').forEach(b => b.classList.toggle('on', +b.dataset.prail === k));
   };
@@ -1933,6 +1941,14 @@ function initApps(it) {
     if (el.style.getPropertyValue('--gs')) b.style.setProperty('--gs', el.style.getPropertyValue('--gs'));
     return b;
   }).filter(Boolean));
+  /* while the arc of cards is scrolled out of sight, the same cards stand at the window's right edge, so projects can be switched from anywhere on the page */
+  pageEl.querySelectorAll('.side-rail').forEach(n => n.remove());
+  const sideRail = document.createElement('div'); sideRail.className = 'side-rail'; sideRail.setAttribute('aria-label', 'Switch project');
+  sideRail.replaceChildren(...[...pfRail.children].map(c => c.cloneNode(true)));
+  pageEl.append(sideRail);
+  sideRail.onclick = e => { const b = e.target.closest('[data-prail]'); if (!b) return; const k = +b.dataset.prail; if (k === cur()) return; goIdx(k); clearTimeout(mountT); mountApp(k, true); };
+  const markSide = k => sideRail.querySelectorAll('.app-ic').forEach(b => b.classList.toggle('on', +b.dataset.prail === k));
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => sideRail.classList.toggle('show', !e.isIntersecting && innerWidth >= 1000)), { root:pageEl, threshold:0.05 }).observe(arc);
   pfRail.onclick = e => { const b = e.target.closest('[data-prail]'); if (!b) return; const k = +b.dataset.prail; if (k === fullK) return; showFull(k); goIdx(k); };
   const openAppFull = () => { const k = cur(); if (!withProto(k)) return; pf.classList.add('open', 'has-rail'); showFull(k); $('#proto-close').focus(); };
   $('[data-proto-view]', pageEl).addEventListener('click', openAppFull);
@@ -2001,6 +2017,7 @@ function initApps(it) {
   /* app / web prototypes stay hidden until "Try the prototype" is pressed; then the device appears and the prototype starts */
   const gated = false;   // prototypes are always visible below the arc; no 'Try the prototype' step
   let live = -1;
+  let swapped = false;
   function mountApp(k, start) {
     if (start && gated) live = k; else if (k !== live) live = -1;   // moving to another project closes the open prototype
     const run = !gated || live === k;
@@ -2011,11 +2028,14 @@ function initApps(it) {
     else if (apps[k].works) mountWorks(apps[k], holder, holder.clientWidth, Math.min(innerHeight * .74, 780));
     else if (!p) holder.innerHTML = `<div class="proto-empty${it.appDevice === 'laptop' ? ' laptop' : ''}">Prototype coming soon</div>`;
     else mountProto(p, holder, holder.clientWidth, Math.min(innerHeight * .74, 780), false);
+    if (run && !gated && swapped && !reduce) holder.animate([{ opacity:0, transform:'translateX(56px) scale(.97)' }, { opacity:1, transform:'none' }], { duration:460, easing:'cubic-bezier(.2,.8,.2,1)' });
+    swapped = true;
     if (run && gated) holder.animate([{ opacity:0, transform:'translateY(40px) scale(.97)' }, { opacity:1, transform:'none' }], { duration:520, easing:'cubic-bezier(.2,.8,.2,1)' });
     const p2 = run ? apps[k].prototype2 : null;
     lab1.hidden = true;   // no label above the first prototype, so it stays at the same height for every project
     box2.hidden = !p2; holder2.replaceChildren();
     if (p2) { lab2.textContent = p2.label || ''; lab2.hidden = !p2.label; mountProto(p2, holder2, holder.clientWidth, Math.min(innerHeight * .74, 780), false); }
+    markSide(k);
     const vb = $('[data-proto-view]', pageEl); if (vb) vb.parentElement.hidden = !(run && withProto(k));
     if (k !== wires._k) { wiresShown = false; wires._k = k; }
     wires.hidden = !w || !run || !wiresShown;
