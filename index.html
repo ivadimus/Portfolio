@@ -1977,7 +1977,7 @@ function initApps(it) {
     if (!sideRail.classList.contains('show')) {   /* it appears level with the middle of the device and then stays put while the page scrolls */
       const half = sideRail.offsetHeight / 2 + 16;
       const wide = d.classList.contains('laptop') || d.classList.contains('desktop');   // monitors: dead centre of the window
-      sideRail.style.top = (wide ? innerHeight / 2 : Math.max(half, Math.min(innerHeight - half, r.top + r.height / 2))) + 'px';
+      sideRail.style.top = innerHeight / 2 + 'px';
     }
   };
   addEventListener('resize', placeSide);
