@@ -1949,7 +1949,7 @@ function initApps(it) {
     clearTimeout(mountT); mountT = setTimeout(() => mountApp(k), 380);
   }
   /* app / web prototypes stay hidden until "Try the prototype" is pressed; then the device appears and the prototype starts */
-  const gated = !it.game;
+  const gated = false;   // prototypes are always visible below the arc; no 'Try the prototype' step
   let live = -1;
   function mountApp(k, start) {
     if (start && gated) live = k; else if (k !== live) live = -1;   // moving to another project closes the open prototype
@@ -2035,8 +2035,8 @@ function initApps(it) {
     const ic = e.target.closest('[data-app]');
     if (ic) {
       const k = +ic.dataset.app;
-      if (k !== cur()) goIdx(k);                                               // other cube: rotate the arc to it ...
-      clearTimeout(mountT); mountApp(k, true); requestAnimationFrame(() => scrollToProto());   // ... and open its prototype right away
+      if (k === cur()) { clearTimeout(mountT); mountApp(k, true); requestAnimationFrame(() => scrollToProto()); }  // selected cube: scroll down to its prototype
+      else goIdx(k);                                                           // other cube: rotate the arc to it; its prototype appears below by itself
     }
   });
   /* mouse wheel / trackpad: rotates the arc; at the ends the page scrolls normally */
