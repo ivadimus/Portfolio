@@ -310,7 +310,26 @@ body{display:block;background:#fff;overflow:hidden}
 .screen{aspect-ratio:auto!important;height:100vh;border-radius:0}
 </style>
 </head>
+<style>#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:opacity .7s ease,visibility .7s;text-align:center;padding:24px}
+#splash.out{opacity:0;visibility:hidden}
+#splash .sp-in{animation:spIn .9s cubic-bezier(.2,.8,.2,1) both}
+#splash p{margin:26px 0 30px;animation:spUp .8s .45s ease both}
+#splash button{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 28px;border:0;border-radius:999px;font:600 16px/1 inherit;font-family:inherit;color:#fff;cursor:pointer;transition:transform .2s,background .2s;animation:spUp .8s .7s ease both}
+#splash button:hover{transform:translateY(-2px)}
+#splash button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@keyframes spIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes spUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash,#splash .sp-in,#splash p,#splash button{animation:none;transition:none}}
+#splash{background:linear-gradient(rgba(233,239,248,.82),rgba(233,239,248,.9)),url("img/h_hero.jpg") center/cover no-repeat;font-family:Ubuntu,"Segoe UI",Helvetica,Arial,sans-serif}
+#splash .logo{--h:170px;align-items:flex-start;cursor:default}#splash .logo span{font-size:85px;color:var(--navy)}
+#splash .logo .sub{font-size:18px;font-weight:300;color:var(--navy);line-height:1.15;margin:4px 0 0 calc(var(--h)*.26 + 95px);text-align:left}
+#splash p{color:#0A2A66;font-size:21px;font-weight:500}
+#splash button{background:#021442;box-shadow:0 14px 28px -12px rgba(2,20,66,.6)}#splash button:hover{background:#0b4a8a}
+</style>
 <body>
+<div id="splash" role="dialog" aria-label="Tandu website prototype"><div class="sp-in"><div class="logo"><img src="img/mark.png" alt="Tandu"><span>Tandu</span><div class="sub">Technologies and<br>Security Systems</div></div></div><p>Trusted Consulting for Smart Cities &amp; Security Infrastructure</p><button type="button" id="enter">Enter website <span aria-hidden="true">&rarr;</span></button></div>
+<script>document.getElementById("enter").addEventListener("click",function(){document.getElementById("splash").classList.add("out")});</script>
+
 <div class="stage-top"><b>Tandu Technologies</b><span class="hide-s">Website prototype</span><span class="crumb" id="crumb">Home</span></div>
 <div class="laptop">
   <div class="lid"><div class="screen" id="scr">

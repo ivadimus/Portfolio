@@ -259,7 +259,25 @@ main{animation:fade .35s ease}
 .prose{max-width:760px}.prose h2{font-size:26px;margin:32px 0 12px}.prose p,.prose li{color:var(--mut)}
 </style>
 </head>
+<style>#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:opacity .7s ease,visibility .7s;text-align:center;padding:24px}
+#splash.out{opacity:0;visibility:hidden}
+#splash .sp-in{animation:spIn .9s cubic-bezier(.2,.8,.2,1) both}
+#splash p{margin:26px 0 30px;animation:spUp .8s .45s ease both}
+#splash button{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 28px;border:0;border-radius:999px;font:600 16px/1 inherit;font-family:inherit;color:#fff;cursor:pointer;transition:transform .2s,background .2s;animation:spUp .8s .7s ease both}
+#splash button:hover{transform:translateY(-2px)}
+#splash button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@keyframes spIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes spUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash,#splash .sp-in,#splash p,#splash button{animation:none;transition:none}}
+#splash{background:radial-gradient(900px 600px at 78% 12%,rgba(0,185,255,.28),transparent 60%),radial-gradient(700px 500px at 8% 100%,rgba(241,90,44,.14),transparent 60%),linear-gradient(160deg,#F7FBFF,#EAF6FF);font-family:Montserrat,system-ui,sans-serif}
+#splash .sp-logo{height:150px;width:auto;display:block;margin:0 auto}
+#splash p{color:#063B52;font-size:22px;font-weight:600;letter-spacing:-.01em}
+#splash button{background:#F15A2C;box-shadow:0 14px 28px -12px rgba(241,90,44,.7)}#splash button:hover{background:#D9481D}
+</style>
 <body>
+<div id="splash" role="dialog" aria-label="PMG website prototype"><div class="sp-in"><img class="sp-logo" alt="PMG" id="sp-logo"></div><p>Propel your pipeline</p><button type="button" id="enter">Enter website <span aria-hidden="true">&rarr;</span></button></div>
+<script>(function(){function f(){var l=document.querySelector("header.top .logo img"),t=document.getElementById("sp-logo");if(l)t.src=l.src}document.addEventListener("DOMContentLoaded",f);f();document.getElementById("enter").addEventListener("click",function(){document.getElementById("splash").classList.add("out")})})();</script>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5AD6FF"/><stop offset=".5" stop-color="#00B9FF"/><stop offset="1" stop-color="#008BD0"/></linearGradient>
