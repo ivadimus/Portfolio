@@ -1945,7 +1945,7 @@ function initApps(it) {
   icons.forEach((el, k) => { const a = apps[k]; if (a.icon) el.classList.add('logo'); if (a.iconWide) el.classList.add('wide'); if (!a.icon) el.classList.add('white'); if (a.glyph) el.classList.add('bare'); if (a.glyph && a.glyphScale) { el.classList.add('gs'); el.style.setProperty('--gs', a.glyphScale); } });
   /* full-window prototype with the other projects in a column on its right: tap one to swap the prototype in place */
   const pfRail = $('#proto-full-rail');
-  const withProto = k => apps[k].prototype && !apps[k].works;
+  const withProto = k => apps[k].prototype && !apps[k].works && it.id !== 'game-design';
   let fullK = -1;
   /* in the pop-up the cards stand right beside the device, level with the middle of the window */
   const placeFullRail = () => {
