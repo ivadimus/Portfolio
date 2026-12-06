@@ -31,7 +31,7 @@
   --shadow-sm:0 18px 34px -18px rgba(20,26,58,.35);
   --display:'Bricolage Grotesque',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
   --text:'Instrument Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
-  --cw:clamp(181px,43.6vw,330px);
+  --cw:clamp(181px,48vw,363px);
   --radius:8px;
   --dur:.85s; --ease:cubic-bezier(.72,0,.18,1);
   color-scheme:light;
@@ -90,7 +90,7 @@ img{ max-width:100%; }
 .chip:hover{ border-color:var(--ink); }
 .chip[aria-current="true"]{ background:var(--inv-bg); color:var(--inv-ink); border-color:var(--inv-bg); }
 
-.stage{ position:relative; isolation:isolate; perspective:1300px; perspective-origin:50% 45%; width:100%; height:calc(var(--cw) * 1.4 + 170px); margin-top:20px; touch-action:pan-y; user-select:none; -webkit-user-select:none; overflow-x:clip; overflow-y:visible; cursor:grab; }
+.stage{ position:relative; isolation:isolate; perspective:1300px; perspective-origin:50% 45%; width:100%; height:calc(var(--cw) * 1.4 + 120px); margin-top:20px; touch-action:pan-y; user-select:none; -webkit-user-select:none; overflow-x:clip; overflow-y:visible; cursor:grab; }
 .stage.dragging{ cursor:grabbing; }
 .card{ position:absolute; left:50%; top:calc(var(--cw) * 0.12 + 20px); backface-visibility:hidden; width:var(--cw); aspect-ratio:4/5; margin-left:calc(var(--cw) / -2); padding:0; border:0; border-radius:var(--radius); overflow:hidden; background:#1c2140; color:#fff; text-align:left; box-shadow:var(--shadow); cursor:pointer; transform-origin:50% calc(100% + var(--R,560px)); will-change:transform,filter; -webkit-tap-highlight-color:transparent; transition:translate .6s cubic-bezier(.5,0,.2,1),opacity .45s ease; }
 .card::after{ content:""; position:absolute; inset:0; background:var(--bg); opacity:var(--wash,0); pointer-events:none; }
