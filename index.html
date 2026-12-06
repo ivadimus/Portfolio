@@ -530,9 +530,9 @@ img{ max-width:100%; }
 @media (prefers-reduced-motion:reduce){ .proto-view::before,.proto-view::after{ animation:none; } }
 @keyframes mpRipple{ 0%{ transform:scale(1); opacity:.55; } 38%,100%{ transform:scale(1.7,2.1); opacity:0; } }
 /* full-window prototype: the other projects stand to its right */
-#proto-full-rail{ position:absolute; z-index:3; top:50%; right:max(16px, env(safe-area-inset-right,0px)); transform:translateY(-50%); display:none; flex-direction:column; gap:14px; }
+#proto-full-rail{ position:absolute; z-index:3; top:50%; right:max(22px, env(safe-area-inset-right,0px)); transform:translateY(-50%); display:none; flex-direction:column; gap:17px; }
 #proto-full.has-rail #proto-full-rail{ display:flex; }
-#proto-full-rail .app-ic{ position:relative; left:auto; top:auto; margin:0; width:60px; height:60px; transform:none; opacity:.6; transition:opacity .25s, transform .25s; }
+#proto-full-rail .app-ic{ position:relative; left:auto; top:auto; margin:0; width:72px; height:72px; transform:none; opacity:.6; transition:opacity .25s, transform .25s; }
 #proto-full-rail .app-ic.bare{ overflow:visible; }
 #proto-full-rail .app-ic:hover{ opacity:1; transform:translateY(-2px); }
 #proto-full-rail .app-ic.on{ opacity:1; box-shadow:0 0 0 3px #fff; }
@@ -1924,7 +1924,7 @@ function initApps(it) {
   let fullK = -1;
   const showFull = k => {
     fullK = k; pfStage.replaceChildren();
-    mountProto(apps[k].prototype, pfStage, innerWidth * .94 - 96, innerHeight * .9, false);
+    mountProto(apps[k].prototype, pfStage, innerWidth - 2 * 124, innerHeight * .9, false);   /* leaves a free strip for the cards on the right, and the same on the left so the device stays centred */
     pfRail.querySelectorAll('.app-ic').forEach(b => b.classList.toggle('on', +b.dataset.prail === k));
   };
   pfRail.replaceChildren(...icons.map((el, k) => {
