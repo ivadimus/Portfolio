@@ -520,6 +520,19 @@ img{ max-width:100%; }
 .deck-dots button{ width:8px; height:8px; padding:0; border:0; border-radius:99px; background:color-mix(in srgb, var(--muted) 40%, transparent); cursor:pointer; transition:width .25s, background .25s; }
 .deck-dots button.on{ width:22px; background:var(--ink); }
 .app-proto{ position:relative; }
+/* project switcher: a column of the cards to the right of the prototype, same tiles as the arc */
+.proto-rail{ position:absolute; z-index:3; top:34px; right:14px; display:flex; flex-direction:column; gap:14px; }
+.proto-rail .app-ic{ position:relative; left:auto; top:auto; margin:0; width:60px; height:60px; transform:none; opacity:.62; transition:opacity .25s, transform .25s, box-shadow .25s; }
+.proto-rail .app-ic.bare{ overflow:visible; }
+.proto-rail .app-ic:hover{ opacity:1; transform:translateY(-2px); }
+.proto-rail .app-ic.on{ opacity:1; box-shadow:0 0 0 3px var(--ink), 0 14px 26px -14px rgba(10,14,40,.6); }
+.proto-rail .app-ic.bare.on{ box-shadow:none; }
+.proto-rail .app-ic.bare.on img.glyph{ filter:drop-shadow(0 0 0 transparent) drop-shadow(0 0 6px rgba(98,114,219,.9)); }
+.proto-rail .app-ic.bare.gs:not(.on) img.glyph{ max-width:none; }
+.apps .app-proto .proto-stage{ margin-inline:0; }
+@media (max-width:1100px){ .apps .app-proto:has(.proto-rail:not(:empty)) .proto-stage{ margin-inline:88px; } .proto-rail{ right:14px; } }
+@media (max-width:640px){ .apps .app-proto:has(.proto-rail:not(:empty)) .proto-stage{ margin-inline:0 60px; } .proto-rail{ right:8px; top:20px; gap:10px; } .proto-rail .app-ic{ width:46px; height:46px; } }
+
 .app-proto.is-gated{ display:none; }
 .game-stage{ position:relative; width:100%; display:flex; justify-content:center; }
 .game-stage .game-phone{ position:relative; z-index:3; }
@@ -672,7 +685,14 @@ img{ max-width:100%; }
 #mproto-bar button{ flex:none; display:inline-flex; align-items:center; gap:2px; height:36px; padding:0 14px 0 8px; border-radius:999px; border:0; background:rgba(255,255,255,.14); color:#fff; font:600 15px/1 var(--text); cursor:pointer; }
 #mproto-bar button svg{ width:20px; height:20px; }
 #mproto-bar b{ flex:1; text-align:center; font-weight:600; font-size:15px; padding-right:80px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-#mproto iframe{ flex:1; width:100%; min-height:0; border:0; display:block; background:#fff; }
+#mproto-body{ flex:1; min-height:0; display:flex; }
+#mproto iframe{ flex:1; width:auto; min-width:0; min-height:0; border:0; display:block; background:#fff; }
+#mproto-rail{ flex:none; width:60px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 8px); background:#0b0d17; }
+#mproto-rail[hidden]{ display:none; }
+#mproto-rail .app-ic{ position:relative; left:auto; top:auto; margin:0; width:44px; height:44px; transform:none; opacity:.6; box-shadow:none; }
+#mproto-rail .app-ic.on{ opacity:1; box-shadow:0 0 0 2px #fff; }
+#mproto-rail .app-ic.bare.on{ box-shadow:none; }
+#mproto-rail .app-ic.bare{ overflow:visible; }
 
 /* theme switch, top right */
 .theme-btn{ position:fixed; z-index:70; top:calc(env(safe-area-inset-top,0px) + 14px); right:max(14px,env(safe-area-inset-right,0px)); width:44px; height:44px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; padding:0; }
@@ -1264,7 +1284,7 @@ function projectHTML(it, i) {
         ${it.apps.map((a, k) => `<button class="app-ic" type="button" data-app="${k}" aria-label="${esc(a.title)}">${a.icon ? `<img src="${esc(a.icon)}" alt="" draggable="false">` : a.glyph ? `<img class="glyph" src="${esc(a.glyph)}" alt="" draggable="false">` : `<span>${esc(a.title.charAt(0))}</span>`}</button>`).join('')}
         <div class="arc-info" aria-live="polite"><p class="arc-count"></p><h3 class="arc-title"></h3><p class="arc-text"></p><p class="arc-meta"></p><button class="jump" type="button" data-jump hidden>Try the prototype<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       </div>
-      <div class="app-proto wrap"><h3 class="proto-label" data-proto-label hidden></h3><div class="proto-stage" data-app-proto></div></div>
+      <div class="app-proto wrap"><h3 class="proto-label" data-proto-label hidden></h3><div class="proto-stage" data-app-proto></div><div class="proto-rail" data-prail aria-label="Switch project"></div></div>
       <div class="app-proto app-proto2 wrap" data-app-proto2 hidden><h3 class="proto-label" data-proto2-label></h3><div class="proto-stage" data-app-proto2-stage></div></div>
       <div class="wires-open wrap" data-wires-open-box hidden><button class="jump" type="button" data-wires-open>Wireframes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <div class="wires wrap" data-wires hidden>
@@ -1570,19 +1590,33 @@ function closeFeatureGallery() {
 
 /* phones: the prototype fills the screen; Back closes it */
 let mpEl = null;
-function openMobileProto(p, title) {
+function openMobileProto(p, title, list, idx) {
   if (!mpEl) {
     mpEl = document.createElement('div'); mpEl.id = 'mproto'; mpEl.hidden = true;
     mpEl.setAttribute('role', 'dialog'); mpEl.setAttribute('aria-modal', 'true');
-    mpEl.innerHTML = `<div id="mproto-bar"><button type="button" data-mp-back>${ICON.chevL}Back</button><b></b></div>`;
+    mpEl.innerHTML = `<div id="mproto-bar"><button type="button" data-mp-back>${ICON.chevL}Back</button><b></b></div><div id="mproto-body"><div id="mproto-rail" aria-label="Switch project"></div></div>`;
     document.body.append(mpEl);
     mpEl.querySelector('[data-mp-back]').addEventListener('click', closeMobileProto);
     addEventListener('keydown', e => { if (e.key === 'Escape' && !mpEl.hidden) mpEl.querySelector('[data-mp-back]').click(); });
   }
-  const f = document.createElement('iframe'); f.setAttribute('allow', 'fullscreen; autoplay');   /* a fresh frame each time, so it adds nothing to the browser history */
-  mpEl.querySelector('b').textContent = title || ''; f.title = (title || 'App') + ' prototype';
-  if (p.type === 'html') f.srcdoc = p.html; else { const u = protoSrc(p); f.src = (p.type === 'url' && !/^https?:/.test(u)) ? u + (u.includes('?') ? '&' : '?') + 'full=1' : u; }   /* the page cannot always tell it sits in the full-screen viewer, so say so */
-  mpEl.append(f);
+  const body = mpEl.querySelector('#mproto-body'), rail = mpEl.querySelector('#mproto-rail');
+  const load = (p, title) => {
+    body.querySelectorAll('iframe').forEach(f => f.remove());   /* a fresh frame each time, so it adds nothing to the browser history */
+    const f = document.createElement('iframe'); f.setAttribute('allow', 'fullscreen; autoplay');
+    mpEl.querySelector('b').textContent = title || ''; f.title = (title || 'App') + ' prototype';
+    if (p.type === 'html') f.srcdoc = p.html; else { const u = protoSrc(p); f.src = (p.type === 'url' && !/^https?:/.test(u)) ? u + (u.includes('?') ? '&' : '?') + 'full=1' : u; }   /* the page cannot always tell it sits in the full-screen viewer, so say so */
+    body.prepend(f);
+  };
+  /* the other projects stand in a column at the right edge: tap one to load its prototype in the same place */
+  rail.replaceChildren(); rail.hidden = !(list && list.length > 1);
+  if (list && list.length > 1) list.forEach((it, n) => {
+    const a = it.app, b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', a.title);
+    b.className = 'app-ic' + (a.icon ? ' logo' : ' white') + (a.iconWide ? ' wide' : '') + (a.glyph ? ' bare' : '') + (n === idx ? ' on' : '');
+    b.innerHTML = a.icon ? `<img src="${esc(a.icon)}" alt="" draggable="false">` : a.glyph ? `<img class="glyph" src="${esc(a.glyph)}" alt="" draggable="false">` : `<span>${esc(a.title.charAt(0))}</span>`;
+    b.addEventListener('click', () => { rail.querySelectorAll('.app-ic').forEach((x, m) => x.classList.toggle('on', m === n)); load(a.prototype, a.title); });
+    rail.append(b);
+  });
+  load(p, title);
   mpEl.hidden = false; document.documentElement.style.overflow = 'hidden';
   if (!reduce) mpEl.animate([{ opacity:0, transform:'translateY(24px)' }, { opacity:1, transform:'none' }], { duration:320, easing:'cubic-bezier(.2,.8,.2,1)' });
   mpEl.querySelector('[data-mp-back]').focus();
@@ -1828,7 +1862,7 @@ function initAppsMobile(it) {
     if (a.works) mountWorks(a, h, W, H);
     else if (a.prototype && (a.prototype.device || 'phone') === 'phone' && a.prototype.type !== 'deck' && a.prototype.type !== 'video') {   /* phone apps: no phone mockup, the app opens over the whole screen */
       const b = document.createElement('button'); b.type = 'button'; b.className = 'mproto-open';
-      b.innerHTML = `${ICON.play}View Prototype`; b.addEventListener('click', () => openMobileProto(a.prototype, a.title));
+      b.innerHTML = `${ICON.play}View Prototype`; b.addEventListener('click', () => { const list = apps.map(x => ({ app:x })).filter(x => x.app.prototype && (x.app.prototype.device || 'phone') === 'phone' && x.app.prototype.type !== 'deck' && x.app.prototype.type !== 'video' && !x.app.works); openMobileProto(a.prototype, a.title, list, list.findIndex(x => x.app === a)); });
       h.replaceChildren(b);
     }
     else if (a.prototype) mountProto(a.prototype, h, W, H, false);
@@ -1886,6 +1920,27 @@ function initApps(it) {
   });
   const wires = $('[data-wires]', pageEl), wiresNote = $('[data-wires-note]', pageEl), wiresCard = $('[data-wires-card]', pageEl), wiresStrip = $('[data-wires-strip]', pageEl);
   icons.forEach((el, k) => { const a = apps[k]; if (a.icon) el.classList.add('logo'); if (a.iconWide) el.classList.add('wide'); if (!a.icon) el.classList.add('white'); if (a.glyph) el.classList.add('bare'); if (a.glyph && a.glyphScale) { el.classList.add('gs'); el.style.setProperty('--gs', a.glyphScale); } });
+  /* the rail hugs the right side of whatever device is showing (phone, monitor); on phones it stays at the screen edge */
+  function placeRail() {
+    if (!rail) return; const d = holder.querySelector('.device,.proto-empty');
+    if (!d || innerWidth <= 640) { rail.style.left = rail.style.right = rail.style.top = ''; return; }
+    const r = d.getBoundingClientRect(), pr = protoBox.getBoundingClientRect(), left = r.right - pr.left + 44;
+    if (r.width < 20 || left + 70 > pr.width) { rail.style.left = rail.style.right = rail.style.top = ''; return; }
+    rail.style.right = 'auto'; rail.style.left = left + 'px'; rail.style.top = Math.max(0, r.top - pr.top + 14) + 'px';
+  }
+  addEventListener('resize', () => placeRail());
+  /* rail of cards next to the prototype: same icons, click = load that project's prototype in place */
+  const rail = $('[data-prail]', pageEl);
+  const railIcons = rail ? icons.map((el, k) => {
+    const b = el.cloneNode(true); b.removeAttribute('style'); b.removeAttribute('data-app'); b.dataset.prail = k; b.classList.remove('on');
+    if (el.style.getPropertyValue('--gs')) b.style.setProperty('--gs', el.style.getPropertyValue('--gs'));
+    rail.append(b); return b;
+  }) : [];
+  if (rail) rail.addEventListener('click', e => {
+    const b = e.target.closest('[data-prail]'); if (!b || b === rail) return;
+    const k = +b.dataset.prail; if (k === cur()) return;
+    goIdx(k); clearTimeout(mountT); mountApp(k, true);   // no scrolling: the prototype swaps in the same place
+  });
   let G, pos = 0, target = 0, raf = null, shown = -1, mounted = -1, mountT = null;
   function geo() {
     const w = arc.clientWidth, mob = w < 640;
@@ -1942,6 +1997,7 @@ function initApps(it) {
     if (k === shown) return; shown = k;
     const a = apps[k];
     const apply = () => { fill(a, k); fitHeight(); };
+    railIcons.forEach((b, n) => b.classList.toggle('on', n === k));
     if (reduce || !info.animate) apply();
     else info.animate([{ opacity:1 }, { opacity:0, transform:'translateY(6px)' }], { duration:140 }).onfinish = () => {
       apply(); info.animate([{ opacity:0, transform:'translateY(-6px)' }, { opacity:1, transform:'none' }], { duration:260, easing:'cubic-bezier(.2,.8,.2,1)' });
@@ -1966,6 +2022,7 @@ function initApps(it) {
     lab1.hidden = true;   // no label above the first prototype, so it stays at the same height for every project
     box2.hidden = !p2; holder2.replaceChildren();
     if (p2) { lab2.textContent = p2.label || ''; lab2.hidden = !p2.label; mountProto(p2, holder2, holder.clientWidth, Math.min(innerHeight * .74, 780), !gated); }
+    requestAnimationFrame(placeRail); setTimeout(placeRail, 600);
     if (k !== wires._k) { wiresShown = false; wires._k = k; }
     wires.hidden = !w || !run || !wiresShown;
     wOpenBox.hidden = !w || !run || wiresShown;
