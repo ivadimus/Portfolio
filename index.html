@@ -1192,7 +1192,7 @@ function kf(r, rot, rad, scale = 1) {
            transform:`perspective(1400px) rotateX(${rot}deg)`, borderRadius:rad };
 }
 /* the card squeezes into a small rounded square, travels to the header's place and only there opens into the wide band (and the same in reverse) */
-const SQ = 52, SQ_R = '50%';   /* the ball */
+const SQ = 26, SQ_R = '50%';   /* the ball */
 const ksq = (cx, cy, w = SQ, h = SQ) => kf({ l:cx - w / 2, t:cy - h / 2, w, h }, 0, SQ_R);
 const floorY = () => innerHeight - 34 - SQ / 2;   /* where the ball lands */
 const cxy = r => ({ x:r.l + r.w / 2, y:r.t + r.h / 2 });
