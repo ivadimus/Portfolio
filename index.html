@@ -575,6 +575,9 @@ body:has(#proto-full.open) .side-rail{ opacity:0; visibility:hidden; pointer-eve
 @media (prefers-reduced-motion:reduce){ .deck-card{ transition:none; } }
 .vid-empty{ position:absolute; inset:0; display:grid; place-items:center; color:rgba(255,255,255,.6); font-size:15px; }
 .game-art{ display:block; width:min(440px,80%); height:auto; margin:36px auto 4px; padding:0; filter:drop-shadow(0 14px 22px rgba(0,0,0,.35)); }
+.game-art{ animation:gameArtFloat 5s ease-in-out infinite; will-change:translate,rotate; }   /* the logo hovers gently (translate/rotate, so the reveal animation is not disturbed) */
+@keyframes gameArtFloat{ 0%,100%{ translate:0 0; rotate:-.6deg; } 50%{ translate:0 -12px; rotate:.6deg; } }
+@media (prefers-reduced-motion:reduce){ .game-art{ animation:none; } }
 .game-name{ margin:0 0 4px; font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
 .device.laptop::after{ content:""; position:absolute; left:50%; bottom:-78px; width:20%; height:74px; translate:-50% 0; background:linear-gradient(180deg,#a9adb5 0,#e4e6e9 12%,#cfd2d7 60%,#a6aab2); clip-path:polygon(7% 0,93% 0,100% 100%,0 100%); }
 .device.laptop::before{ content:""; position:absolute; left:50%; bottom:-84px; width:34%; height:8px; translate:-50% 0; border-radius:2px 2px 6px 6px; background:linear-gradient(#f0f1f3,#a5a9b1); box-shadow:0 14px 22px -10px rgba(0,0,0,.45); z-index:1; }
