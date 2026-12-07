@@ -680,7 +680,7 @@ body:has(#proto-full.open) .side-rail{ opacity:0; visibility:hidden; pointer-eve
 }
 
 @media (max-width:640px){
-  .card{ border-radius:calc(var(--cw) * .0606); }   /* same proportion as the 22px corners on the web cards */
+  .card{ border-radius:22px; }   /* the same corners as the web cards */
   :root{ --cw:min(76.8vw,360px); }   /* cards 20% larger on phones */
   .name{ font-size:54px; }
   .home{ padding-top:clamp(28px,5vh,56px); }
