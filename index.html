@@ -677,7 +677,7 @@ body:has(#proto-full.open) .side-rail{ opacity:0; visibility:hidden; pointer-eve
 }
 
 @media (max-width:640px){
-  .card{ border-radius:var(--radius); }   /* mobile keeps the original corners */
+  .card{ border-radius:calc(var(--cw) * .0606); }   /* same proportion as the 22px corners on the web cards */
   :root{ --cw:min(76.8vw,360px); }   /* cards 20% larger on phones */
   .name{ font-size:54px; }
   .home{ padding-top:clamp(28px,5vh,56px); }
@@ -1241,7 +1241,7 @@ function reveal() {
 
 async function openItem(i) {
   if (busy) return; busy = true; openIdx = i;
-  const it = ITEMS[i], card = cards[i];
+  const it = ITEMS[i], card = cards[i], cardR = getComputedStyle(card).borderTopLeftRadius;
   pageEl.innerHTML = it.type === 'about' ? aboutHTML() : projectHTML(it, i);
   paintPage(it); pageEl.scrollTop = 0;
   const heroEl = $('[data-hero]', pageEl);
@@ -1259,8 +1259,8 @@ async function openItem(i) {
     if (it.type === 'about') {   /* About Me keeps the original card flip */
       const mid = midRect(to);
       anim = flip.animate([
-        { ...kf(from, 0, '24px'),        offset:0,   easing:'cubic-bezier(.3,0,.2,1)' },
-        { ...kf(from, 0, '24px', 1.06),  offset:.16, easing:'cubic-bezier(.65,0,.3,1)' },
+        { ...kf(from, 0, cardR),        offset:0,   easing:'cubic-bezier(.3,0,.2,1)' },
+        { ...kf(from, 0, cardR, 1.06),  offset:.16, easing:'cubic-bezier(.65,0,.3,1)' },
         { ...kf(mid, -180, '20px'),      offset:.64, easing:'cubic-bezier(.45,0,.1,1)' },
         { ...kf(to, -180, rad),          offset:1 }
       ], { duration:700, fill:'forwards' });
@@ -1269,7 +1269,7 @@ async function openItem(i) {
     const c0 = cxy(from), c1 = cxy(to); backFace.style.transform = 'none';
     const fl = to.t + to.h - SQ * .3, apex = to.t + SQ / 2 + 4;   // the floor is the lower edge of the band
     anim = flip.animate([
-      { ...kf(from, 0, '24px'),                     offset:0,   easing:'cubic-bezier(.5,0,.2,1)' },
+      { ...kf(from, 0, cardR),                     offset:0,   easing:'cubic-bezier(.5,0,.2,1)' },
       { ...ksq(c0.x, c0.y),                         offset:.13, easing:'cubic-bezier(.2,.6,.3,1)' },     // card -> ball, then it jumps up
       { ...ksq(c1.x, apex, SQ * .85, SQ * 1.15),    offset:.44, easing:'cubic-bezier(.6,0,.95,.6)' },    // top of the jump
       { ...ksq(c1.x, fl, SQ * 1.4, SQ * .6),        offset:.62, easing:'cubic-bezier(.1,.7,.25,1)' },    // lands on the band's lower edge: squashed
@@ -1288,7 +1288,7 @@ async function openItem(i) {
 
 async function closeItem(after) {
   if (busy || openIdx < 0) return; busy = true; closeSkillMap();
-  const card = cards[openIdx];
+  const card = cards[openIdx], cardR = getComputedStyle(card).borderTopLeftRadius;
   if (!reduce) {
     const fades = [...pageEl.querySelectorAll('[data-reveal]')].map(el => el.animate([{ opacity:1 }, { opacity:0 }], { duration:200, fill:'forwards' }));
     await wait(200);
@@ -1303,7 +1303,7 @@ async function closeItem(after) {
       anim = flip.animate([
         { ...kf(to, -180, rad),     offset:0,   easing:'cubic-bezier(.5,0,.3,1)' },
         { ...kf(mid, -180, '20px'), offset:.36, easing:'cubic-bezier(.45,0,.15,1)' },
-        { ...kf(from, 0, '24px'),   offset:1 }
+        { ...kf(from, 0, cardR),   offset:1 }
       ], { duration:600, fill:'forwards' });
       faces = swapFaces(.584, 600, false);
     } else {
@@ -1318,7 +1318,7 @@ async function closeItem(after) {
       { ...ksq(c1.x, from.t + from.h - SQ * .3, ball, SQ * .6), offset:.5, easing:'cubic-bezier(.05,.9,.2,1)' },  // hits the card's lower edge: squashed, bounces
       { ...ksq(c1.x, c1.y - from.h * .3, SQ * .85, SQ * 1.15), offset:.66, easing:'cubic-bezier(.45,0,.55,1)' },   // shoots up fast, above the card's middle
       { ...ksq(c1.x, c1.y),                         offset:.84, easing:'cubic-bezier(.3,.6,.4,1)' },     // up to the card's centre
-      { ...kf(from, 0, '24px'),                     offset:1 }                                          // and only there turns into the card
+      { ...kf(from, 0, cardR),                     offset:1 }                                          // and only there turns into the card
     ], { duration:850, fill:'forwards' });
     faces = fadeFaces(.86, .94, 850, false);
     }
