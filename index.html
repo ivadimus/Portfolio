@@ -1912,6 +1912,17 @@ function mountDeck(p, holder, maxW, maxH) {
 
 /* ============ PHONES: projects without the icon arc ============ */
 /* Game features: one under another (title, text, screens). Apps / websites: one project per swipe, prototype already loaded. */
+/* the project icons arrive one after another with a bounce: the middle one first, then the two beside it, then the next two */
+function popIcons(icons) {
+  if (reduce) return; const n = icons.length;
+  icons.forEach((el, j) => { const d = Math.min(j, n - j);
+    el.animate([
+      { opacity:0, scale:'.2', translate:'0 -90px' },
+      { offset:.5, opacity:1, scale:'1.16', translate:'0 10px' },
+      { offset:.72, scale:'.93', translate:'0 -5px' },
+      { offset:.88, scale:'1.04', translate:'0 1px' }
+    ], { duration:700, delay:420 + d * 190, easing:'cubic-bezier(.3,.7,.4,1)', fill:'backwards' }); });
+}
 function initAppsMobile(it) {
   appsCtl = null;
   const sec = $('.apps', pageEl); if (!sec) return;
@@ -1986,7 +1997,7 @@ function initAppsMobile(it) {
   });
   row.addEventListener('touchcancel', () => { if (drag) { drag = null; settle(); place(); } });
   sec.addEventListener('click', e => { const b = e.target.closest('[data-mp]'); if (b) go(cur + +b.dataset.mp); const d = e.target.closest('[data-md]'); if (d) go(+d.dataset.md); });
-  set(0); place();
+  set(0); place(); popIcons(ics);
 }
 function initApps(it) {
   appsCtl = null;
@@ -2231,7 +2242,7 @@ function initApps(it) {
   });
   $('[data-wires-full]', pageEl).addEventListener('click', () => { const w = apps[cur()].wireframes; if (w) openWiresFull(w, wiresCard); });
 
-  geo(); render(); setInfo(0); clearTimeout(mountT); mountApp(0);
+  geo(); render(); setInfo(0); clearTimeout(mountT); mountApp(0); popIcons(icons);
   appsCtl = { resize() { geo(); render(); mounted = -1; mountApp(cur()); } };
 }
 let appsResizeT = null;
