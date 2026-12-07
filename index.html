@@ -1926,6 +1926,7 @@ function mountDeck(p, holder, maxW, maxH) {
 function popIcons(icons) {
   if (reduce) return; const n = icons.length;
   icons.forEach((el, j) => { const d = Math.min(j, n - j);
+    if (parseFloat(getComputedStyle(el).opacity) < .02) return;   /* cards that rest out of sight stay out of sight */
     el.animate([
       { opacity:0, scale:'.82' },
       { offset:.55, opacity:1, scale:'1.06' },
