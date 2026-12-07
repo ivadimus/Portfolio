@@ -1306,15 +1306,17 @@ async function closeItem(after) {
       faces = swapFaces(.584, 600, false);
     } else {
       const c0 = cxy(to), c1 = cxy(from); backFace.style.transform = 'none';
-    const fl = to.t + to.h - SQ * .3, apex = to.t + SQ / 2 + 4;
+    const fl = to.t + to.h - SQ * .3;
+    const roleEl = $('.role', home), titleBottom = roleEl ? roleEl.getBoundingClientRect().bottom : 0;
+    const apex = Math.max(to.t + SQ / 2 + 4, titleBottom + SQ / 2 + 14);   // the ball flies below the title and subtitle
     anim = flip.animate([
       { ...kf(to, 0, rad),                          offset:0,   easing:'cubic-bezier(.5,0,.3,1)' },
       { ...ksq(c0.x, fl, SQ * 1.4, SQ * .6),        offset:.2,  easing:'cubic-bezier(.1,.7,.25,1)' },    // band -> squashed ball on its own lower edge
       { ...ksq(c0.x, apex, SQ * .85, SQ * 1.15),    offset:.42, easing:'cubic-bezier(.6,0,.95,.6)' },    // springs up
       { ...ksq(c1.x, c1.y),                         offset:.86, easing:'cubic-bezier(.4,0,.2,1)' },     // falls to the card's place
       { ...kf(from, 0, '24px'),                     offset:1 }                                          // and opens into the card
-    ], { duration:1000, fill:'forwards' });
-    faces = fadeFaces(.78, .88, 1000, false);
+    ], { duration:700, fill:'forwards' });
+    faces = fadeFaces(.78, .88, 700, false);
     }
     await anim.finished;
     card.style.visibility = ''; flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel()); backFace.style.transform = '';
