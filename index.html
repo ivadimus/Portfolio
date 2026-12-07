@@ -675,6 +675,7 @@ body:has(#proto-full.open) .side-rail{ opacity:0; visibility:hidden; pointer-eve
 }
 
 @media (max-width:640px){
+  .card{ border-radius:var(--radius); }   /* mobile keeps the original corners */
   :root{ --cw:min(76.8vw,360px); }   /* cards 20% larger on phones */
   .name{ font-size:54px; }
   .home{ padding-top:clamp(28px,5vh,56px); }
@@ -731,7 +732,7 @@ body:has(#proto-full.open) .side-rail{ opacity:0; visibility:hidden; pointer-eve
 <style>html.expball .stage .card:not(.exp-on){ visibility:hidden !important; }
 .exp-ball{ position:fixed; z-index:300; border-radius:50%; pointer-events:none; will-change:transform,width,height; }
 .exp-shadow{ position:fixed; z-index:299; border-radius:50%; pointer-events:none; opacity:0; background:radial-gradient(closest-side, rgba(10,14,40,.35), transparent); }
-</style><script>document.documentElement.classList.add('expball')</script></head>
+</style><script>if(!matchMedia('(max-width:640px)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('expball')</script></head>
 <body>
 
 <main class="home" id="home">
@@ -2259,8 +2260,8 @@ if (hi >= 0) requestAnimationFrame(() => requestAnimationFrame(() => openItem(hi
 /* INTRO: the four cards arrive as balls, one after another: About Me, Game, App Design, Web Design.
    Each ball drops below its card's place, bounces up to the middle and there the real card opens out of it with a spring. */
 (function(){
-  var root=document.documentElement, clear=function(){root.classList.remove('expball')};
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches){clear();return;}
+  var MOBILE_MAX=640, root=document.documentElement, clear=function(){root.classList.remove('expball')};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||matchMedia('(max-width:'+MOBILE_MAX+'px)').matches){clear();return;}   /* mobile is unchanged */
   var ORDER=[0,1,2,3], GAP=90, T=1000, D=26;
   function drop(idx,delay){
     var card=cards[idx], rc=card.getBoundingClientRect(), cx=rc.left+rc.width/2, cy=rc.top+rc.height/2, W=card.offsetWidth, H=card.offsetHeight;
