@@ -728,6 +728,7 @@ body:has(#proto-full.open) .side-rail{ opacity:0; visibility:hidden; pointer-eve
 ::view-transition-old(root),::view-transition-new(root){ animation:none; mix-blend-mode:normal; }
 ::view-transition-old(root){ z-index:1; }
 ::view-transition-new(root){ z-index:2; }
+html.vt-rev::view-transition-old(root){ z-index:3; }
 </style>
 <style>html.expball .stage .card:not(.exp-on){ visibility:hidden !important; }
 .exp-ball{ position:fixed; z-index:300; border-radius:50%; pointer-events:none; will-change:transform,width,height; }
@@ -1190,6 +1191,17 @@ function kf(r, rot, rad, scale = 1) {
   return { left:(r.l - (w - r.w) / 2) + 'px', top:(r.t - (h - r.h) / 2) + 'px', width:w + 'px', height:h + 'px',
            transform:`perspective(1400px) rotateX(${rot}deg)`, borderRadius:rad };
 }
+/* the card squeezes into a small rounded square, travels to the header's place and only there opens into the wide band (and the same in reverse) */
+const SQ = 76, SQ_R = '20px';
+const ksq = (cx, cy) => kf({ l:cx - SQ / 2, t:cy - SQ / 2, w:SQ, h:SQ }, 0, SQ_R);
+const cxy = r => ({ x:r.l + r.w / 2, y:r.t + r.h / 2 });
+function fadeFaces(from, to, dur, toBack) {   /* cover <-> header art cross-fade, only while the shape is a small square */
+  const a = toBack ? [{ opacity:1 }, { opacity:1, offset:from }, { opacity:0, offset:to }, { opacity:0 }] : [{ opacity:0 }, { opacity:0, offset:from }, { opacity:1, offset:to }, { opacity:1 }];
+  const b = a.map(k => ({ ...k, opacity:1 - k.opacity }));
+  const content = toBack ? [{ opacity:1 }, { opacity:0, offset:.12 }, { opacity:0 }] : [{ opacity:0 }, { opacity:0, offset:.9 }, { opacity:1 }];
+  return [front.animate(a, { duration:dur, fill:'forwards' }), backFace.animate(b, { duration:dur, fill:'forwards' }),
+          ...[...front.children, ...backFace.children].filter(el => !el.classList.contains('cover')).map(el => el.animate(content, { duration:dur, fill:'forwards' }))];
+}
 // halfway state: target shape, scaled down, centred on screen
 // iOS Safari ignores backface-visibility here, so swap the faces by hand at the 90° point of the turn
 function swapFaces(at, duration, toBack) {
@@ -1240,16 +1252,16 @@ async function openItem(i) {
 
   if (!reduce) {
     flip.classList.add('show'); card.style.visibility = 'hidden';
-    const mid = midRect(to);
+    const c0 = cxy(from), c1 = cxy(to); backFace.style.transform = 'none';
     const anim = flip.animate([
-      { ...kf(from, 0, '24px'),        offset:0,   easing:'cubic-bezier(.3,0,.2,1)' },
-      { ...kf(from, 0, '24px', 1.06),  offset:.16, easing:'cubic-bezier(.65,0,.3,1)' },
-      { ...kf(mid, -180, '20px'),      offset:.64, easing:'cubic-bezier(.45,0,.1,1)' },
-      { ...kf(to, -180, rad),          offset:1 }
-    ], { duration:700, fill:'forwards' });
-    const faces = swapFaces(.391, 700, true);   // .391 = moment the flip passes 90°
+      { ...kf(from, 0, '24px'),     offset:0,   easing:'cubic-bezier(.5,0,.2,1)' },
+      { ...ksq(c0.x, c0.y),         offset:.28, easing:'cubic-bezier(.55,0,.25,1)' },   // squeezes into a square where it stands
+      { ...ksq(c1.x, c1.y),         offset:.58, easing:'cubic-bezier(.3,0,.15,1)' },     // rises to the top as a square
+      { ...kf(to, 0, rad),          offset:1 }                                          // and opens into the band there
+    ], { duration:1000, fill:'forwards' });
+    const faces = fadeFaces(.2, .3, 1000, true);
     await anim.finished;
-    pageEl.classList.add('show'); flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel());
+    pageEl.classList.add('show'); flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel()); backFace.style.transform = '';
   } else {
     card.style.visibility = 'hidden'; pageEl.classList.add('show');
   }
@@ -1265,18 +1277,18 @@ async function closeItem(after) {
     await wait(200);
     const heroEl = $('[data-hero]', pageEl);
     const to = rectOf(heroEl), rad = getComputedStyle(heroEl).borderTopLeftRadius;
-    const mid = midRect(to);
     flip.classList.add('show'); pageEl.classList.remove('show'); fades.forEach(f => f.cancel());
     home.classList.remove('leaving'); stage.classList.remove('leaving');
-    const from = rectOf(card);
+    const from = rectOf(card), c0 = cxy(to), c1 = cxy(from); backFace.style.transform = 'none';
     const anim = flip.animate([
-      { ...kf(to, -180, rad),     offset:0,   easing:'cubic-bezier(.5,0,.3,1)' },
-      { ...kf(mid, -180, '20px'), offset:.36, easing:'cubic-bezier(.45,0,.15,1)' },
-      { ...kf(from, 0, '24px'),   offset:1 }
-    ], { duration:600, fill:'forwards' });
-    const faces = swapFaces(.584, 600, false);  // .584 = moment the flip passes 90° on the way back
+      { ...kf(to, 0, rad),          offset:0,   easing:'cubic-bezier(.5,0,.3,1)' },
+      { ...ksq(c0.x, c0.y),         offset:.26, easing:'cubic-bezier(.55,0,.25,1)' },   // the band first shrinks to a square at the top
+      { ...ksq(c1.x, c1.y),         offset:.62, easing:'cubic-bezier(.3,0,.15,1)' },     // the square comes down to the card's place
+      { ...kf(from, 0, '24px'),     offset:1 }                                          // and opens into the card there
+    ], { duration:900, fill:'forwards' });
+    const faces = fadeFaces(.3, .42, 900, false);
     await anim.finished;
-    card.style.visibility = ''; flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel());
+    card.style.visibility = ''; flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel()); backFace.style.transform = '';
   } else {
     pageEl.classList.remove('show'); home.classList.remove('leaving'); stage.classList.remove('leaving');
     card.style.visibility = '';
@@ -2245,13 +2257,21 @@ if (hi >= 0) requestAnimationFrame(() => requestAnimationFrame(() => openItem(hi
   function sync(){var d=dark();b.classList.toggle('dark',d);b.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme');
     document.querySelectorAll('meta[name=theme-color]').forEach(function(x,i){if(i)x.remove()});var mm=document.querySelector('meta[name=theme-color]');if(mm){mm.removeAttribute('media');mm.setAttribute('content',d?'#0D1022':'#F4F5FA');}}
   function apply(n){r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}sync();}
+  var first=dark()?'dark':'light';   /* the theme the page opened in */
   b.addEventListener('click',function(){
     var n=dark()?'light':'dark';
     if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches){apply(n);return;}
-    /* circular reveal: the new theme grows out of the button until it covers the whole screen */
+    /* leaving the opening theme: the new one grows out of the button.
+       coming back to it: the same circle runs in reverse - the current theme shrinks from outside into the button */
+    var rev=(n===first);
     var q=b.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+    var C=function(r){return 'circle('+r+'px at '+x+'px '+y+'px)'};
+    r.classList.toggle('vt-rev',rev);
     var t=document.startViewTransition(function(){apply(n);});
-    t.ready.then(function(){r.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+R+'px at '+x+'px '+y+'px)']},{duration:700,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'});}).catch(function(){});
+    t.ready.then(function(){
+      r.animate({clipPath:rev?[C(R),C(0)]:[C(0),C(R)]},{duration:700,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards',pseudoElement:rev?'::view-transition-old(root)':'::view-transition-new(root)'});
+    }).catch(function(){});
+    t.finished.then(function(){r.classList.remove('vt-rev')},function(){r.classList.remove('vt-rev')});
   });
   sync();
 })();
