@@ -92,7 +92,7 @@ img{ max-width:100%; }
 
 .stage{ position:relative; isolation:isolate; perspective:1300px; perspective-origin:50% 45%; width:100%; height:calc(var(--cw) * 1.4 + 120px); margin-top:20px; touch-action:pan-y; user-select:none; -webkit-user-select:none; overflow-x:clip; overflow-y:visible; cursor:grab; }
 .stage.dragging{ cursor:grabbing; }
-.card{ position:absolute; left:50%; top:calc(var(--cw) * 0.12 + 20px); backface-visibility:hidden; width:var(--cw); aspect-ratio:4/5; margin-left:calc(var(--cw) / -2); padding:0; border:0; border-radius:var(--radius); overflow:hidden; background:#1c2140; color:#fff; text-align:left; box-shadow:var(--shadow); cursor:pointer; transform-origin:50% calc(100% + var(--R,560px)); will-change:transform,filter; -webkit-tap-highlight-color:transparent; transition:translate .6s cubic-bezier(.5,0,.2,1),opacity .45s ease; }
+.card{ position:absolute; left:50%; top:calc(var(--cw) * 0.12 + 20px); backface-visibility:hidden; width:var(--cw); aspect-ratio:4/5; margin-left:calc(var(--cw) / -2); padding:0; border:0; border-radius:22px; overflow:hidden; background:#1c2140; color:#fff; text-align:left; box-shadow:var(--shadow); cursor:pointer; transform-origin:50% calc(100% + var(--R,560px)); will-change:transform,filter; -webkit-tap-highlight-color:transparent; transition:translate .6s cubic-bezier(.5,0,.2,1),opacity .45s ease; }
 .card::after{ content:""; position:absolute; inset:0; background:var(--bg); opacity:var(--wash,0); pointer-events:none; }
 .stage.leaving .card:not(.is-active){ translate:0 160px; opacity:0 !important; }
 .intro,.chips-scroll,.controls,.sig{ transition:opacity .45s ease,translate .45s ease; }
@@ -728,7 +728,10 @@ body:has(#proto-full.open) .side-rail{ opacity:0; visibility:hidden; pointer-eve
 ::view-transition-old(root){ z-index:1; }
 ::view-transition-new(root){ z-index:2; }
 </style>
-</head>
+<style>html.expball .stage .card:not(.exp-on){ visibility:hidden !important; }
+.exp-ball{ position:fixed; z-index:300; border-radius:50%; pointer-events:none; will-change:transform,width,height; }
+.exp-shadow{ position:fixed; z-index:299; border-radius:50%; pointer-events:none; opacity:0; background:radial-gradient(closest-side, rgba(10,14,40,.35), transparent); }
+</style><script>document.documentElement.classList.add('expball')</script></head>
 <body>
 
 <main class="home" id="home">
@@ -2250,6 +2253,55 @@ if (hi >= 0) requestAnimationFrame(() => requestAnimationFrame(() => openItem(hi
     t.ready.then(function(){r.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+R+'px at '+x+'px '+y+'px)']},{duration:700,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'});}).catch(function(){});
   });
   sync();
+})();
+</script>
+<script>
+/* INTRO: the four cards arrive as balls, one after another: About Me, Game, App Design, Web Design.
+   Each ball drops below its card's place, bounces up to the middle and there the real card opens out of it with a spring. */
+(function(){
+  var root=document.documentElement, clear=function(){root.classList.remove('expball')};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){clear();return;}
+  var ORDER=[0,1,2,3], GAP=90, T=1000, D=26;
+  function drop(idx,delay){
+    var card=cards[idx], rc=card.getBoundingClientRect(), cx=rc.left+rc.width/2, cy=rc.top+rc.height/2, W=card.offsetWidth, H=card.offsetHeight;
+    var col=[['#2a62e0','#16277a'],['#8C9BC9','#3C4574'],['#4f9ac4','#7a2fe6'],['#8ccdcb','#8d9fe0']][idx];   /* the colours the cards actually show */
+    var ball=document.createElement('div'); ball.className='exp-ball';
+    ball.style.cssText+='left:'+cx+'px;top:'+cy+'px;width:'+D+'px;height:'+D+'px;opacity:0;background:linear-gradient(160deg,'+col[0]+','+col[1]+');box-shadow:0 14px 26px -8px rgba(20,26,80,.5)';
+    var sh=document.createElement('div'); sh.className='exp-shadow';
+    var floor=rc.height/2+80;
+    sh.style.cssText+='width:'+(D*1.5)+'px;height:'+(D*.36)+'px;left:'+(cx-D*.75)+'px;top:'+(cy+floor+D/2-D*.12)+'px';
+    document.body.append(sh,ball);
+    var intro=document.querySelector('.intro').getBoundingClientRect(), top=(intro.bottom+34)-cy,   /* starts below the title and subtitle */ sqW=D*1.4, sqH=D*.6, opt={duration:T,delay:delay,fill:'both'}, T0=.44, Y0=floor*.3, R=D/2;
+    var F=function(o,y,w,h,e){return{offset:o,opacity:1,transform:'translate(-50%,calc(-50% + '+y+'px))',width:w+'px',height:h+'px',easing:e}};
+    ball.animate([
+      F(0,top,D*.85,D*1.2,'cubic-bezier(.6,0,.95,.6)'),
+      F(.28,floor+(D-sqH)/2,sqW,sqH,'linear'),                         /* impact: squash */
+      F(.34,floor+(D-sqH)/2,sqW,sqH,'cubic-bezier(.1,.7,.25,1)'),       /* held for a beat, then springs off stretched */
+      F(.38,floor-D*.3,D*.8,D*1.28,'linear'),
+      F(T0,Y0,D,D,'linear'),                                            /* the morph takes over here, mid-flight */
+      {offset:T0+.005,opacity:0,transform:'translate(-50%,-50%)',width:D+'px',height:D+'px'},
+      {offset:1,opacity:0,transform:'translate(-50%,-50%)',width:D+'px',height:D+'px'}],opt);
+    sh.animate([{opacity:0,transform:'scale(.3)'},{offset:.28,opacity:1,transform:'scale(1.15)'},{offset:T0,opacity:.1,transform:'scale(.5)'},{opacity:0}],opt);
+    /* morph: the real card is revealed through a box that starts exactly where the ball is (round, ball-sized),
+       keeps flying to the middle and, while it flies, grows into the full card shape (circle -> rounded rectangle) */
+    setTimeout(function(){
+      card.classList.add('exp-on');
+      var grad=card.style.background; card.style.background='linear-gradient(160deg,'+col[0]+','+col[1]+')';
+      var from='inset('+(H/2+Y0-R)+'px '+(W/2-R)+'px '+(H/2-Y0-R)+'px '+(W/2-R)+'px round '+R+'px)', to='inset(0px 0px 0px 0px round 22px)', dur=T*.40, ez='cubic-bezier(.4,0,.2,1)';
+      card.animate([{clipPath:from},{clipPath:to}],{duration:dur,easing:ez,fill:'backwards'});
+      [].forEach.call(card.children,function(ch){ch.animate([{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:dur,easing:ez,fill:'backwards'});});
+      setTimeout(function(){card.style.background=grad;},dur+30);
+    },delay+T*T0);
+    setTimeout(function(){ball.remove();sh.remove();},delay+T+60);
+  }
+  function go(){
+    ORDER.forEach(function(idx,n){drop(idx,n*GAP);});
+    setTimeout(clear,(ORDER.length-1)*GAP+T*.44+50);   /* every card is already .exp-on by then */
+  }
+  var started=false;function start(){if(started)return;started=true;requestAnimationFrame(function(){requestAnimationFrame(go)});}
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(start);
+  setTimeout(start,800);
+  setTimeout(clear,7000);
 })();
 </script>
 </body>
