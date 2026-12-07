@@ -734,6 +734,7 @@ body:has(#proto-full.open) .side-rail{ opacity:0; visibility:hidden; pointer-eve
 ::view-transition-old(root){ z-index:1; }
 ::view-transition-new(root){ z-index:2; }
 html.vt-rev::view-transition-old(root){ z-index:3; }
+html:not(.vt-rev)::view-transition-new(root){ clip-path:circle(0px at var(--vx,50%) var(--vy,50%)); }   /* hidden until the circle starts, so the new theme never flashes in whole */
 </style>
 <style>html.expball .stage .card:not(.exp-on){ visibility:hidden !important; }
 .exp-ball{ position:fixed; z-index:300; border-radius:50%; pointer-events:none; will-change:transform,width,height; }
@@ -1958,13 +1959,14 @@ function initAppsMobile(it) {
   }
   sec.className = 'mpager-wrap';
   sec.innerHTML = `<div class="mpager-nav wrap row"><button class="round" type="button" data-mp="-1" aria-label="Previous project">${ICON.chevL}</button><p class="mpager-count" aria-live="polite"></p><div class="mpager-icons">${apps.map((a, k) => `<button class="app-ic${a.icon ? ' logo' : ' white'}${a.iconWide ? ' wide' : ''}${a.glyph ? ' bare' : ''}${a.iconLabel ? ' labeled' : ''}" type="button" data-md="${k}" aria-label="${esc(a.title)}">${a.icon ? `<img src="${esc(a.icon)}" alt="" draggable="false">` : a.glyph ? `<img class="glyph" src="${esc(a.glyph)}" alt="" draggable="false">` : `<span>${esc(a.title.charAt(0))}</span>`}${a.iconLabel ? `<em class="ic-label"${a.iconLabelColor || a.iconLabelScale ? ` style="${a.iconLabelColor ? `color:${a.iconLabelColor};` : ''}${a.iconLabelScale ? `--ls:${a.iconLabelScale}` : ''}"` : ''}${a.iconLabel.length > 9 ? ' data-long' : ''}>${esc(a.iconLabel)}</em>` : ''}</button>`).join('')}</div><button class="round" type="button" data-mp="1" aria-label="Next project"><span style="display:grid;transform:scaleX(-1)">${ICON.chevL}</span></button></div>
-    <div class="mpager" tabindex="0" aria-roledescription="carousel">${apps.map((a, k) => `<section class="mslide" data-ms="${k}" aria-label="${esc(a.title)}">
+    <div class="mpager" tabindex="0" aria-roledescription="carousel">${[N - 1, ...apps.keys(), 0].map((k, pos) => { const a = apps[k], tag = pos === 0 ? 's' : pos === N + 1 ? 'e' : '', real = !tag; return `<section class="mslide"${real ? ` data-ms="${k}"` : ` data-mc="${tag}" aria-hidden="true"`} aria-label="${esc(a.title)}">
       <h3>${esc(a.title)}</h3>${a.text ? `<p class="mslide-text">${esc(a.text)}</p>` : ''}${metaOf(a) ? `<p class="arc-meta">${metaOf(a)}</p>` : ''}
-      <div class="proto-stage" data-msp="${k}"></div>${a.prototype2 ? `${a.prototype2.label ? `<p class="mslide-sub">${esc(a.prototype2.label)}</p>` : ''}<div class="proto-stage" data-msp2="${k}"></div>` : ''}
-    </section>`).join('')}</div>
+      <div class="proto-stage" ${real ? `data-msp="${k}"` : `data-mcp="${tag}"`}></div>${a.prototype2 ? `${a.prototype2.label ? `<p class="mslide-sub">${esc(a.prototype2.label)}</p>` : ''}<div class="proto-stage" ${real ? `data-msp2="${k}"` : `data-mcp2="${tag}"`}></div>` : ''}
+    </section>`; }).join('')}</div>
     <div class="mpager-dots">${apps.map((a, k) => `<i data-md="${k}"></i>`).join('')}</div>`;
   const pager = sec.querySelector('.mpager'), cnt = sec.querySelector('.mpager-count'), dots = [...sec.querySelectorAll('.mpager-dots i')];
-  const mount = k => { if (k < 0 || k >= N) return; const h = sec.querySelector(`[data-msp="${k}"]`); if (!h || h._m) return; h._m = 1; const a = apps[k];
+  const mount = k => { if (k < 0 || k >= N) return; mountIn(k, sec.querySelector(`[data-msp="${k}"]`), sec.querySelector(`[data-msp2="${k}"]`)); };
+  const mountIn = (k, h, h2) => { if (!h || h._m) return; h._m = 1; const a = apps[k];
     if (a.works) mountWorks(a, h, W, H);
     else if (a.prototype && (a.prototype.device || 'phone') === 'phone' && a.prototype.type !== 'deck' && a.prototype.type !== 'video') {   /* phone apps: no phone mockup, the app opens over the whole screen */
       const b = document.createElement('button'); b.type = 'button'; b.className = 'mproto-open';
@@ -1973,7 +1975,7 @@ function initAppsMobile(it) {
     }
     else if (a.prototype) mountProto(a.prototype, h, W, H, false);
     else h.innerHTML = `<div class="proto-empty">Prototype coming soon</div>`;
-    const h2 = sec.querySelector(`[data-msp2="${k}"]`); if (h2 && a.prototype2) mountProto(a.prototype2, h2, W, H, false); };
+    if (h2 && a.prototype2) mountProto(a.prototype2, h2, W, H, false); };
   let cur = -1;
   const ics = [...sec.querySelectorAll('.mpager-icons .app-ic')];
   /* the app icons stand in a straight row and run as a carousel: the chosen one always slides to the middle; tap one to switch */
@@ -1984,11 +1986,18 @@ function initAppsMobile(it) {
     el.style.transform = `translate(${Math.sin(ang) * ARC_R}px,${(1 - Math.cos(ang)) * ARC_R - 14}px) rotate(${ang * 180 / Math.PI}deg) scale(${1 + .2 * near})`; el.style.opacity = a <= 1 ? .55 + .45 * near : Math.max(0, .55 * (2 - a) * 2 - .55);
     el.style.zIndex = 10 + Math.round(near * 2); el.classList.toggle('on', j === mod(Math.round(p), N)); el.tabIndex = a > 1.01 ? -1 : 0; });
   const place = () => placeAt(cur);
-  const set = k => { if (k === cur) return; cur = k; cnt.textContent = `${k + 1} / ${N}`; dots.forEach((d, j) => d.classList.toggle('on', j === k)); mount(k); mount(k + 1); };
+  const set = k => { if (k === cur) return; cur = k; cnt.textContent = `${k + 1} / ${N}`; dots.forEach((d, j) => d.classList.toggle('on', j === k)); mount(k); mount(k + 1);
+    if (k <= 1) mountIn(N - 1, sec.querySelector('[data-mcp="s"]'), sec.querySelector('[data-mcp2="s"]'));
+    if (k >= N - 2) mountIn(0, sec.querySelector('[data-mcp="e"]'), sec.querySelector('[data-mcp2="e"]')); };
   /* one source of truth: the icons ride the pager's own scroll position, frame by frame, so nothing restarts or jumps */
   ics.forEach(el => el.style.transition = 'none');
-  pager.addEventListener('scroll', () => { const q = pager.scrollLeft / pager.clientWidth; set(Math.max(0, Math.min(N - 1, Math.round(q)))); placeAt(Math.max(0, Math.min(N - 1, q))); }, { passive:true });
-  const go = k => pager.scrollTo({ left:Math.max(0, Math.min(N - 1, k)) * pager.clientWidth, behavior:'smooth' });
+  let loopT = 0;
+  /* endless: the copies of the last / first project sit at the two ends; once the swipe settles on a copy, it jumps (unseen) to the real one */
+  const unloop = () => { const w = pager.clientWidth, x = pager.scrollLeft; let to = -1;
+    if (Math.abs(x) < 2) to = N * w; else if (Math.abs(x - (N + 1) * w) < 2) to = w; if (to < 0) return;
+    pager.style.scrollSnapType = 'none'; pager.scrollLeft = to; requestAnimationFrame(() => requestAnimationFrame(() => { pager.style.scrollSnapType = ''; })); };
+  pager.addEventListener('scroll', () => { const q = pager.scrollLeft / pager.clientWidth - 1; set(mod(Math.round(q), N)); placeAt(q); clearTimeout(loopT); loopT = setTimeout(unloop, 90); }, { passive:true });
+  const go = k => pager.scrollTo({ left:(Math.max(-1, Math.min(N, k)) + 1) * pager.clientWidth, behavior:'smooth' });
   /* the icon row follows the finger and settles on the nearest app (at least one step for a real swipe), round and round */
   const row = sec.querySelector('.mpager-icons'); let drag = null;
   const settle = () => { pager.style.scrollSnapType = ''; };
@@ -1998,16 +2007,18 @@ function initAppsMobile(it) {
     if (!drag.dir && Math.hypot(dx, dy) > 6) { drag.dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (drag.dir === 'x') pager.style.scrollSnapType = 'none'; }
     if (drag.dir !== 'x') return;
     if (e.cancelable) e.preventDefault();
-    drag.dx = dx; pager.scrollLeft = Math.max(0, Math.min((N - 1) * pager.clientWidth, (cur - dx / STEP) * pager.clientWidth));
+    drag.dx = dx; pager.scrollLeft = Math.max(0, Math.min((N + 1) * pager.clientWidth, (cur + 1 - dx / STEP) * pager.clientWidth));
   }, { passive:false });
   row.addEventListener('touchend', () => {
     if (!drag) return; const d = drag; drag = null; if (d.dir !== 'x') return;
     settle(); let p = Math.round(cur - d.dx / STEP);
     if (p === cur && Math.abs(d.dx) > 30) p = cur + (d.dx < 0 ? 1 : -1);
-    const k = mod(p, N); if (k === cur) place(); else go(k);
+    if (p === cur) place(); else go(p);
   });
   row.addEventListener('touchcancel', () => { if (drag) { drag = null; settle(); place(); } });
   sec.addEventListener('click', e => { const b = e.target.closest('[data-mp]'); if (b) go(cur + +b.dataset.mp); const d = e.target.closest('[data-md]'); if (d) go(+d.dataset.md); });
+  pager.style.scrollSnapType = 'none'; pager.scrollLeft = pager.clientWidth; requestAnimationFrame(() => { pager.style.scrollSnapType = ''; });
+  addEventListener('resize', () => { pager.style.scrollSnapType = 'none'; pager.scrollLeft = (Math.max(cur, 0) + 1) * pager.clientWidth; requestAnimationFrame(() => { pager.style.scrollSnapType = ''; }); });
   set(0); place(); popIcons(ics);
 }
 function initApps(it) {
@@ -2333,6 +2344,7 @@ if (hi >= 0) requestAnimationFrame(() => requestAnimationFrame(() => openItem(hi
     var q=b.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
     var C=function(r){return 'circle('+r+'px at '+x+'px '+y+'px)'};
     r.classList.toggle('vt-rev',rev);
+    r.style.setProperty('--vx',x+'px'); r.style.setProperty('--vy',y+'px');
     var t=document.startViewTransition(function(){apply(n);});
     t.ready.then(function(){
       r.animate({clipPath:rev?[C(R),C(0)]:[C(0),C(R)]},{duration:matchMedia('(max-width:640px)').matches?1300:700,easing:matchMedia('(max-width:640px)').matches?'cubic-bezier(.45,0,.35,1)':'cubic-bezier(.4,0,.2,1)',fill:'forwards',pseudoElement:rev?'::view-transition-old(root)':'::view-transition-new(root)'});
