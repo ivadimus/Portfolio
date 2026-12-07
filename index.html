@@ -1192,8 +1192,9 @@ function kf(r, rot, rad, scale = 1) {
            transform:`perspective(1400px) rotateX(${rot}deg)`, borderRadius:rad };
 }
 /* the card squeezes into a small rounded square, travels to the header's place and only there opens into the wide band (and the same in reverse) */
-const SQ = 76, SQ_R = '20px';
-const ksq = (cx, cy) => kf({ l:cx - SQ / 2, t:cy - SQ / 2, w:SQ, h:SQ }, 0, SQ_R);
+const SQ = 52, SQ_R = '50%';   /* the ball */
+const ksq = (cx, cy, w = SQ, h = SQ) => kf({ l:cx - w / 2, t:cy - h / 2, w, h }, 0, SQ_R);
+const floorY = () => innerHeight - 34 - SQ / 2;   /* where the ball lands */
 const cxy = r => ({ x:r.l + r.w / 2, y:r.t + r.h / 2 });
 function fadeFaces(from, to, dur, toBack) {   /* cover <-> header art cross-fade, only while the shape is a small square */
   const a = toBack ? [{ opacity:1 }, { opacity:1, offset:from }, { opacity:0, offset:to }, { opacity:0 }] : [{ opacity:0 }, { opacity:0, offset:from }, { opacity:1, offset:to }, { opacity:1 }];
@@ -1253,13 +1254,17 @@ async function openItem(i) {
   if (!reduce) {
     flip.classList.add('show'); card.style.visibility = 'hidden';
     const c0 = cxy(from), c1 = cxy(to); backFace.style.transform = 'none';
+    const fy = floorY();
     const anim = flip.animate([
-      { ...kf(from, 0, '24px'),     offset:0,   easing:'cubic-bezier(.5,0,.2,1)' },
-      { ...ksq(c0.x, c0.y),         offset:.28, easing:'cubic-bezier(.55,0,.25,1)' },   // squeezes into a square where it stands
-      { ...ksq(c1.x, c1.y),         offset:.58, easing:'cubic-bezier(.3,0,.15,1)' },     // rises to the top as a square
-      { ...kf(to, 0, rad),          offset:1 }                                          // and opens into the band there
-    ], { duration:1000, fill:'forwards' });
-    const faces = fadeFaces(.2, .3, 1000, true);
+      { ...kf(from, 0, '24px'),                     offset:0,   easing:'cubic-bezier(.5,0,.2,1)' },
+      { ...ksq(c0.x, c0.y),                         offset:.17, easing:'cubic-bezier(.6,0,.95,.6)' },    // card -> ball, then it drops
+      { ...ksq(c0.x + (c1.x - c0.x) * .12, fy + (SQ - SQ * .6) / 2, SQ * 1.4, SQ * .6), offset:.37, easing:'linear' },   // hits the floor: squashed
+      { ...ksq(c0.x + (c1.x - c0.x) * .14, fy + (SQ - SQ * .6) / 2, SQ * 1.4, SQ * .6), offset:.41, easing:'cubic-bezier(.1,.7,.25,1)' },   // held a beat
+      { ...ksq(c0.x + (c1.x - c0.x) * .2, fy - SQ * .3, SQ * .8, SQ * 1.28), offset:.45, easing:'cubic-bezier(.1,.6,.3,1)' },   // springs off, stretched
+      { ...ksq(c1.x, c1.y),                         offset:.75, easing:'cubic-bezier(.4,0,.2,1)' },    // flies up to the header's place as a ball
+      { ...kf(to, 0, rad),                          offset:1 }                                          // and opens into the band there
+    ], { duration:1300, fill:'forwards' });
+    const faces = fadeFaces(.15, .24, 1300, true);
     await anim.finished;
     pageEl.classList.add('show'); flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel()); backFace.style.transform = '';
   } else {
@@ -1280,13 +1285,17 @@ async function closeItem(after) {
     flip.classList.add('show'); pageEl.classList.remove('show'); fades.forEach(f => f.cancel());
     home.classList.remove('leaving'); stage.classList.remove('leaving');
     const from = rectOf(card), c0 = cxy(to), c1 = cxy(from); backFace.style.transform = 'none';
+    const fy = floorY();
     const anim = flip.animate([
-      { ...kf(to, 0, rad),          offset:0,   easing:'cubic-bezier(.5,0,.3,1)' },
-      { ...ksq(c0.x, c0.y),         offset:.26, easing:'cubic-bezier(.55,0,.25,1)' },   // the band first shrinks to a square at the top
-      { ...ksq(c1.x, c1.y),         offset:.62, easing:'cubic-bezier(.3,0,.15,1)' },     // the square comes down to the card's place
-      { ...kf(from, 0, '24px'),     offset:1 }                                          // and opens into the card there
-    ], { duration:900, fill:'forwards' });
-    const faces = fadeFaces(.3, .42, 900, false);
+      { ...kf(to, 0, rad),                          offset:0,   easing:'cubic-bezier(.5,0,.3,1)' },
+      { ...ksq(c0.x, c0.y),                         offset:.17, easing:'cubic-bezier(.6,0,.95,.6)' },    // band -> ball, then it drops
+      { ...ksq(c0.x + (c1.x - c0.x) * .12, fy + (SQ - SQ * .6) / 2, SQ * 1.4, SQ * .6), offset:.37, easing:'linear' },
+      { ...ksq(c0.x + (c1.x - c0.x) * .14, fy + (SQ - SQ * .6) / 2, SQ * 1.4, SQ * .6), offset:.41, easing:'cubic-bezier(.1,.7,.25,1)' },
+      { ...ksq(c0.x + (c1.x - c0.x) * .2, fy - SQ * .3, SQ * .8, SQ * 1.28), offset:.45, easing:'cubic-bezier(.1,.6,.3,1)' },
+      { ...ksq(c1.x, c1.y),                         offset:.75, easing:'cubic-bezier(.4,0,.2,1)' },    // bounces up to the card's place as a ball
+      { ...kf(from, 0, '24px'),                     offset:1 }                                          // and opens into the card
+    ], { duration:1300, fill:'forwards' });
+    const faces = fadeFaces(.66, .76, 1300, false);
     await anim.finished;
     card.style.visibility = ''; flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel()); backFace.style.transform = '';
   } else {
