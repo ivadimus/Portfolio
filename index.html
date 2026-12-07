@@ -2308,7 +2308,7 @@ if (hi >= 0) requestAnimationFrame(() => requestAnimationFrame(() => openItem(hi
     r.classList.toggle('vt-rev',rev);
     var t=document.startViewTransition(function(){apply(n);});
     t.ready.then(function(){
-      r.animate({clipPath:rev?[C(R),C(0)]:[C(0),C(R)]},{duration:700,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards',pseudoElement:rev?'::view-transition-old(root)':'::view-transition-new(root)'});
+      r.animate({clipPath:rev?[C(R),C(0)]:[C(0),C(R)]},{duration:matchMedia('(max-width:640px)').matches?1300:700,easing:matchMedia('(max-width:640px)').matches?'cubic-bezier(.45,0,.35,1)':'cubic-bezier(.4,0,.2,1)',fill:'forwards',pseudoElement:rev?'::view-transition-old(root)':'::view-transition-new(root)'});
     }).catch(function(){});
     t.finished.then(function(){r.classList.remove('vt-rev')},function(){r.classList.remove('vt-rev')});
   });
