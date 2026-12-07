@@ -1312,14 +1312,14 @@ async function closeItem(after) {
     const ball = SQ * 1.4;
     anim = flip.animate([
       { ...kf(to, 0, rad),                          offset:0,   easing:'cubic-bezier(.5,0,.3,1)' },
-      { ...ksq(c0.x, fl, ball, SQ * .6),            offset:.17, easing:'linear' },                      // band collapses into a squashed ball at its lowest point
-      { ...ksq(c0.x, fl, ball, SQ * .6),            offset:.22, easing:'cubic-bezier(.1,.7,.25,1)' },    // contact
-      { ...ksq(c0.x, apex, SQ * .85, SQ * 1.15),    offset:.42, easing:'cubic-bezier(.6,0,.95,.6)' },    // bounces off the lower edge
-      { ...ksq(c1.x, from.t + from.h - SQ * .3, ball, SQ * .6), offset:.7, easing:'cubic-bezier(.1,.7,.25,1)' },   // lands on the card's lower edge: squashed
-      { ...ksq(c1.x, c1.y),                         offset:.88, easing:'cubic-bezier(.4,0,.2,1)' },     // bounces up to the card's centre
+      { ...ksq(c0.x, c0.y),                         offset:.2,  easing:'cubic-bezier(.5,0,.8,.5)' },     // first the band shrinks into a ball, in place
+      { ...ksq(c0.x, fl, ball, SQ * .6),            offset:.32, easing:'cubic-bezier(.1,.7,.25,1)' },    // then it drops to the band's lower edge, squashed
+      { ...ksq(c0.x, apex, SQ * .85, SQ * 1.15),    offset:.5,  easing:'cubic-bezier(.6,0,.95,.6)' },    // bounces off the lower edge
+      { ...ksq(c1.x, from.t + from.h - SQ * .3, ball, SQ * .6), offset:.76, easing:'cubic-bezier(.1,.7,.25,1)' },   // lands on the card's lower edge: squashed
+      { ...ksq(c1.x, c1.y),                         offset:.91, easing:'cubic-bezier(.4,0,.2,1)' },     // bounces up to the card's centre
       { ...kf(from, 0, '24px'),                     offset:1 }                                          // and only there turns into the card
-    ], { duration:950, fill:'forwards' });
-    faces = fadeFaces(.9, .96, 950, false);
+    ], { duration:1000, fill:'forwards' });
+    faces = fadeFaces(.93, .98, 1000, false);
     }
     await anim.finished;
     card.style.visibility = ''; flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel()); backFace.style.transform = '';
