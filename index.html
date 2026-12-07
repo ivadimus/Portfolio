@@ -1289,6 +1289,17 @@ async function openItem(i) {
   busy = false; $('.back-btn', pageEl)?.focus({ preventScroll:true });
 }
 
+/* the dot over the 'i' in the name on the home screen (where the ball gathers when a project closes) */
+function nameDot() {
+  try {
+    const el = $('#name'), tn = el.firstChild, i = tn.textContent.toLowerCase().indexOf('i'); if (i < 0) return null;
+    const rg = document.createRange(); rg.setStart(tn, i); rg.setEnd(tn, i + 1);
+    const r = rg.getClientRects()[0], cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
+    const cv = document.createElement('canvas').getContext('2d'); cv.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+    const m = cv.measureText('i'), base = r.top + (m.fontBoundingBoxAscent || fs * .9);
+    return { x:r.left + r.width / 2 + fs * .07, y:base - m.actualBoundingBoxAscent + fs * .235 };
+  } catch (e) { return null; }
+}
 async function closeItem(after) {
   if (busy || openIdx < 0) return; busy = true; closeSkillMap();
   const card = cards[openIdx], cardR = getComputedStyle(card).borderTopLeftRadius;
@@ -1310,10 +1321,9 @@ async function closeItem(after) {
       ], { duration:600, fill:'forwards' });
       faces = swapFaces(.584, 600, false);
     } else {
-      const c0 = cxy(to), c1 = cxy(from); backFace.style.transform = 'none';
+      const c1 = cxy(from), c0 = nameDot() || cxy(to); backFace.style.transform = 'none';
     const fl = to.t + to.h - SQ * .3;
     const roleEl = $('.role', home), titleBottom = roleEl ? roleEl.getBoundingClientRect().bottom : 0;
-    const apex = Math.max(to.t + SQ / 2 + 4, titleBottom + SQ / 2 + 14);   // the ball flies below the title and subtitle
     const ball = SQ * 1.4, big = Math.min(to.h * .8, SQ * 4);
     anim = flip.animate([
       { ...kf(to, 0, rad),                          offset:0,   easing:'cubic-bezier(.5,0,.3,1)' },
@@ -1917,11 +1927,11 @@ function popIcons(icons) {
   if (reduce) return; const n = icons.length;
   icons.forEach((el, j) => { const d = Math.min(j, n - j);
     el.animate([
-      { opacity:0, scale:'.2', translate:'0 -90px' },
-      { offset:.5, opacity:1, scale:'1.16', translate:'0 10px' },
-      { offset:.72, scale:'.93', translate:'0 -5px' },
-      { offset:.88, scale:'1.04', translate:'0 1px' }
-    ], { duration:700, delay:420 + d * 190, easing:'cubic-bezier(.3,.7,.4,1)', fill:'backwards' }); });
+      { opacity:0, scale:'.82' },
+      { offset:.55, opacity:1, scale:'1.06' },
+      { offset:.78, scale:'.98' },
+      { offset:.92, scale:'1.01' }
+    ], { duration:420, delay:200 + d * 100, easing:'cubic-bezier(.3,.7,.4,1)', fill:'backwards' }); });
 }
 function initAppsMobile(it) {
   appsCtl = null;
@@ -2242,7 +2252,7 @@ function initApps(it) {
   });
   $('[data-wires-full]', pageEl).addEventListener('click', () => { const w = apps[cur()].wireframes; if (w) openWiresFull(w, wiresCard); });
 
-  geo(); render(); setInfo(0); clearTimeout(mountT); mountApp(0); popIcons(icons);
+  geo(); render(); setInfo(0); clearTimeout(mountT); mountApp(0); if (!it.game) popIcons(icons);
   appsCtl = { resize() { geo(); render(); mounted = -1; mountApp(cur()); } };
 }
 let appsResizeT = null;
