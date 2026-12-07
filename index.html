@@ -1312,12 +1312,12 @@ async function closeItem(after) {
     const ball = SQ * 1.4;
     anim = flip.animate([
       { ...kf(to, 0, rad),                          offset:0,   easing:'cubic-bezier(.4,0,1,1)' },       // the band shrinks into a ball, accelerating (no slow-down)
-      { ...ksq(c0.x, c0.y),                         offset:.2,  easing:'cubic-bezier(.25,.2,.95,.55)' },   // then falls like a stone (gravity)
-      { ...ksq(c1.x, from.t + from.h - SQ * .3, ball, SQ * .6), offset:.66, easing:'cubic-bezier(.1,.7,.25,1)' },  // hits the card's lower edge: squashed, bounces
-      { ...ksq(c1.x, c1.y),                         offset:.9,  easing:'cubic-bezier(.4,0,.2,1)' },     // up to the card's centre
+      { ...ksq(c0.x, c0.y),                         offset:.2,  easing:'cubic-bezier(.3,.1,1,.55)' },   // then falls like a stone (gravity)
+      { ...ksq(c1.x, from.t + from.h - SQ * .3, ball, SQ * .6), offset:.5, easing:'cubic-bezier(.1,.7,.25,1)' },  // hits the card's lower edge: squashed, bounces
+      { ...ksq(c1.x, c1.y),                         offset:.84, easing:'cubic-bezier(.3,.6,.4,1)' },     // up to the card's centre
       { ...kf(from, 0, '24px'),                     offset:1 }                                          // and only there turns into the card
-    ], { duration:900, fill:'forwards' });
-    faces = fadeFaces(.92, .97, 900, false);
+    ], { duration:850, fill:'forwards' });
+    faces = fadeFaces(.86, .94, 850, false);
     }
     await anim.finished;
     card.style.visibility = ''; flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel()); backFace.style.transform = '';
