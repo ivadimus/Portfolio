@@ -447,12 +447,20 @@ img{ max-width:100%; }
 
 /* ============ CASE STUDY ============ */
 html.case-lock{ overflow:hidden; }
-.case-open{ display:flex; justify-content:center; margin-top:clamp(28px,4vw,48px); }
+.case-open{ display:flex; flex-direction:column; align-items:center; margin-top:clamp(28px,4vw,48px); }
+.case-open .case-body{ width:100%; }
 .case-open[hidden]{ display:none; }
-.case-btn{ display:inline-flex; align-items:center; gap:10px; height:48px; padding:0 22px 0 24px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:600 15px/1 var(--text); cursor:pointer; transition:border-color .25s, transform .2s, box-shadow .25s; }
-.case-btn:hover{ border-color:var(--ink); transform:translateY(-1px); box-shadow:0 12px 26px -14px rgba(10,14,40,.45); }
-.case-btn svg{ width:18px; height:18px; }
+.case-btn{ display:inline-flex; align-items:center; gap:10px; height:52px; padding:0 24px 0 28px; border-radius:999px; border:0; background:linear-gradient(160deg,#2a62e0,#16277a); color:#fff; font:700 16px/1 var(--text); cursor:pointer; transition:transform .2s, box-shadow .25s; box-shadow:0 14px 28px -12px rgba(30,64,175,.75), inset 0 1px 0 rgba(255,255,255,.28); }
+.case-btn:hover{ transform:translateY(-2px); box-shadow:0 18px 32px -12px rgba(30,64,175,.85), inset 0 1px 0 rgba(255,255,255,.28); }
+.case-btn:focus-visible{ outline:2px solid var(--ink); outline-offset:4px; }
+.case-btn svg{ width:18px; height:18px; transition:transform .35s cubic-bezier(.2,.8,.2,1); }
+.case-btn[aria-expanded="true"] svg{ transform:rotate(180deg); }
+.case-body{ overflow:hidden; height:0; }
+.case-body[hidden]{ display:none; }
+.case-body .case-in{ max-width:760px; margin:0 auto; padding:clamp(8px,2vw,16px) 16px 24px; }
+.case-body .case-meta{ margin-top:28px; }
 .mcase{ display:flex; margin:14px auto 0; }
+.mfeat .case-body .case-in{ padding:0 0 8px; }
 #case{ position:fixed; inset:0; z-index:90; background:var(--bg); color:var(--ink); opacity:0; transition:opacity .3s ease; }
 #case[hidden]{ display:none; }
 #case.open{ opacity:1; }
@@ -815,11 +823,6 @@ html:not(.vt-rev)::view-transition-new(root){ clip-path:circle(0px at var(--vx,5
   <div id="proto-full-stage"></div>
   <div id="proto-full-rail" aria-label="Switch project"></div>
   <button class="lb-btn" id="proto-close" type="button" aria-label="Close prototype"></button>
-</div>
-
-<div id="case" role="dialog" aria-modal="true" aria-label="Case study" hidden>
-  <div class="case-scroll"><article class="case-in" id="case-in"></article></div>
-  <button class="case-x" id="case-x" type="button" aria-label="Close case study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 
 <div id="lb" role="dialog" aria-modal="true" aria-label="Image viewer">
@@ -1293,6 +1296,50 @@ function liquid(anim, o) {
   tick();
   return { stop() { cancelAnimationFrame(raf); pud.remove(); neck.remove(); gw.style.filter = ''; } };
 }
+
+/* MORPH ENGINE: one continuous outline (a rounded rectangle whose width profile can taper, pinch and stretch) is interpolated between keyframes and drawn as a polygon,
+   so a ball really flows into a band (and back) instead of swapping shapes. spec: cx, top, w, h, r (corner px), tT/tB taper top/bottom 0..1, pn pinch 0..1 at pu, width ps */
+const MG = (() => {
+  const lerp = (a, b, t) => a + (b - a) * t, ez = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const KEYS = ['cx', 'top', 'w', 'h', 'r', 'tT', 'tB', 'pn', 'pu', 'ps'], DF = { tT:0, tB:0, pn:0, pu:.35, ps:.14 };
+  const key = (t, o, e) => ({ t, e, ...DF, ...o });
+  const D = (t, x, y, w, h, o = {}, e) => key(t, { cx:x, top:y - h / 2, w, h, r:Math.min(w, h) / 2, ...o }, e);     // centred on a point
+  const Tp = (t, x, top, w, h, r, o = {}, e) => key(t, { cx:x, top, w, h, r, ...o }, e);                           // top edge fixed
+  const Bt = (t, x, bot, w, h, r, o = {}, e) => key(t, { cx:x, top:bot - h, w, h, r, ...o }, e);                   // bottom edge fixed
+  function at(keys, t) {
+    let i = 1; while (i < keys.length - 1 && t > keys[i].t) i++;
+    const a = keys[i - 1], b = keys[i], lt = Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))), k = (b.e || ez)(lt), o = {};
+    KEYS.forEach(n => o[n] = lerp(a[n], b[n], k)); return o;
+  }
+  function pts(s) {
+    const N = 46, L = [], R = [], r = Math.max(.01, Math.min(s.r, s.w / 2, s.h / 2));
+    for (let i = 0; i <= N; i++) {
+      const u = (1 - Math.cos(Math.PI * i / N)) / 2, y = u * s.h; let hw;
+      if (y < r) hw = s.w / 2 - r + Math.sqrt(Math.max(0, r * r - (r - y) * (r - y)));
+      else if (y > s.h - r) { const d = y - (s.h - r); hw = s.w / 2 - r + Math.sqrt(Math.max(0, r * r - d * d)); }
+      else hw = s.w / 2;
+      const m = (1 - s.tT * Math.pow(1 - u, 1.5)) * (1 - s.tB * Math.pow(u, 1.5)) * (1 - s.pn * Math.exp(-Math.pow((u - s.pu) / s.ps, 2)));
+      hw *= Math.max(.02, m); L.push([s.cx - hw, s.top + y]); R.push([s.cx + hw, s.top + y]);
+    }
+    return L.concat(R.reverse());
+  }
+  const poly = p => 'polygon(' + pts(p).map(q => q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px').join(',') + ')';
+  const pathd = p => 'M' + pts(p).map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join('L') + 'Z';
+  function run(keys, dur, draw) {
+    return new Promise(res => { const t0 = performance.now(); const f = now => { const t = Math.min(1, (now - t0) / dur); draw(at(keys, t)); t < 1 ? requestAnimationFrame(f) : res(); }; draw(at(keys, 0)); requestAnimationFrame(f); });
+  }
+  let uid = 0;
+  function overlay(col) {
+    const id = 'mg' + (uid++), ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('style', 'position:fixed;inset:0;width:100%;height:100%;z-index:61;pointer-events:none;overflow:visible');
+    svg.innerHTML = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></linearGradient></defs><path fill="url(#${id})" d=""/>`;
+    document.body.append(svg); const path = svg.querySelector('path');
+    return { svg, draw:p => path.setAttribute('d', pathd(p)), fade:(ms = 160) => svg.animate([{ opacity:1 }, { opacity:0 }], { duration:ms, fill:'forwards' }).finished.then(() => svg.remove(), () => svg.remove()), remove:() => svg.remove() };
+  }
+  const fall = t => t * t, rise = t => 1 - (1 - t) * (1 - t), lin = t => t;
+  return { key, D, Tp, Bt, at, poly, pathd, run, overlay, ez, fall, rise, lin };
+})();
+window.MG = MG;
 const DROP_UP = '50% 50% 50% 50% / 38% 38% 62% 62%';   /* a hanging drop: thin top (the neck joins there), round heavy bottom */
 const DROP_R = '50% 50% 50% 50% / 40% 40% 60% 60%';   /* a drop: round head on top, narrowing tail below */
 const floorY = () => innerHeight - 34 - SQ / 2;   /* where the ball lands */
@@ -1354,7 +1401,7 @@ async function openItem(i) {
 
   if (!reduce) {
     flip.classList.add('show'); card.style.visibility = 'hidden';
-    let anim, faces, lq = null;
+    let anim, faces, lq = null, ovl = null;
     if (it.type === 'about') {   /* About Me keeps the original card flip */
       const mid = midRect(to);
       anim = flip.animate([
@@ -1366,27 +1413,29 @@ async function openItem(i) {
       faces = swapFaces(.391, 700, true);
     } else {
     const c0 = cxy(from), c1 = cxy(to); backFace.style.transform = 'none';
-    const fl = to.t + to.h - SQ * .3, apex = to.t + SQ / 2 + 4;   // the floor is the lower edge of the band
-    anim = flip.animate([
-      { ...kf(from, 0, cardR),                     offset:0,   easing:'cubic-bezier(.5,0,.2,1)' },
-      { ...ksq(c0.x, c0.y),                         offset:.13, easing:'cubic-bezier(.2,.6,.3,1)' },     // card -> ball, then it jumps up
-      { ...ksq(c1.x, apex, SQ * .85, SQ * 1.15),    offset:.44, easing:'cubic-bezier(.6,0,.95,.6)' },    // top of the jump
-      { ...ksq(c1.x, fl, SQ * 1.4, SQ * .6),        offset:.58, easing:'cubic-bezier(.1,.7,.25,1)' },    // lands on the band's lower edge: squashed
-      { ...kf({ l:c1.x - SQ * .9, t:to.t + to.h - SQ * .5, w:SQ * 1.8, h:SQ * .5 }, 0, (SQ * .25) + 'px'), offset:.62, easing:'cubic-bezier(.2,.7,.3,1)' },   // the impact: flat lens on the floor
-      { ...kf({ l:c1.x - SQ * .55, t:to.t + to.h * .2, w:SQ * 1.1, h:to.h * .8 }, 0, '50% 50% 40% 40% / 30% 30% 20% 20%'), offset:.72, easing:'cubic-bezier(.3,.6,.3,1)' },   // pulled upward by the hit: a tall drop with a thin top
-      { ...kf({ l:c1.x - to.w * .16, t:to.t + to.h * .32, w:to.w * .32, h:to.h * .68 }, 0, '50% 50% 30px 30px / 40% 40% 30px 30px'), offset:.82, easing:'cubic-bezier(.3,.5,.3,1)' },   // funnel: widens at the base
-      { ...kf({ l:c1.x - to.w * .44, t:to.t + to.h * .12, w:to.w * .88, h:to.h * .88 }, 0, (to.h * .3) + 'px'), offset:.92, easing:'cubic-bezier(.3,.5,.3,1)' },   // bowl: spreads out sideways
-      { ...kf(to, 0, rad),                          offset:1 }                                          // and settles into the band
-    ], { duration:1000, fill:'forwards' });
-    lq = liquid(anim, { bare:true, dur:1000, cells:[
-      // thin neck rising from the impact to the top of the column, then thickening into the band's body
-      [{ o:0, a:0, x:c1.x, y:to.t + to.h - SQ, w:5, h:SQ }, { o:.64, a:0, x:c1.x, y:to.t + to.h - SQ, w:5, h:SQ }, { o:.66, a:1, x:c1.x, y:to.t + to.h - SQ * .5, w:5, h:SQ },
-       { o:.74, a:1, x:c1.x, y:to.t + to.h * .45, w:6, h:to.h * .9 }, { o:.9, a:1, x:c1.x, y:to.t + to.h * .55, w:to.w * .5, h:to.h * .8 }, { o:.97, a:0, x:c1.x, y:to.t + to.h * .55, w:to.w * .6, h:to.h * .8 }]
-    ], sats:[-1, 1, -1, 1].map((sg, n) => ({ x0:c1.x, y0:to.t + to.h - SQ * .3, x1:c1.x + sg * SQ * (1.2 + .9 * n), y1:to.t + to.h - SQ * (1.4 + .5 * (n % 2)), p0:.6 + .02 * n, p1:.8 + .02 * n, r:SQ * (.2 - .02 * n), s:.4 })) });
-    faces = fadeFaces(.1, .18, 1000, true);
+    const R = parseFloat(rad) || 30, CR = parseFloat(cardR) || 22, B = to.t + to.h, apex = to.t + SQ / 2 + 4, W = from.w, H = from.h, { D, Tp, Bt } = MG;
+    // 1) the card itself flows into a small drop (its own box, clipped; the cover fades to colour)
+    const hold = flip.animate([kf(from, 0, cardR), kf(from, 0, cardR)], { duration:1e6, fill:'forwards' });
+    faces = fadeFaces(.1, .85, 200, true);
+    await MG.run([Tp(0, W / 2, 0, W, H, CR), D(.55, W / 2, H * .5, W * .36, H * .5, { tB:.55 }), D(1, W / 2, H / 2, SQ, SQ * 1.15, { tB:.3 })], 200, p => { flip.style.clipPath = MG.poly(p); });
+    flip.classList.remove('show'); hold.cancel(); flip.style.clipPath = '';
+    // 2) the drop leaps up, falls onto the band's lower edge, and the impact pulls it up and out into the band: one continuous shape
+    ovl = MG.overlay(GOO_COL[i] || GOO_COL[0]);
+    await MG.run([
+      D(0, c0.x, c0.y, SQ, SQ * 1.15, { tB:.3 }),
+      D(.26, c1.x, apex, SQ * .85, SQ * 1.15, { tB:.25 }, MG.rise),                 // up, stretched along the flight
+      D(.50, c1.x, B - SQ * .75, SQ * .8, SQ * 1.5, { tT:.5 }, MG.fall),            // falls, tail trailing above
+      Bt(.57, c1.x, B, SQ * 2, SQ * .46, SQ * .23, {}, MG.lin),                      // impact: a flat lens on the edge
+      Bt(.71, c1.x, B, SQ * 1.1, to.h * .9, SQ * .55, { tT:.9 }),                   // the hit pulls it up into a tall drop with a thin tip
+      Bt(.85, c1.x, B, to.w * .32, to.h * .97, to.h * .3, { tT:.55 }),              // the base spreads: a funnel
+      Bt(.95, c1.x, B, to.w * .9, to.h, R, { tT:.1 }),                              // and flows out sideways
+      Bt(1, c1.x, B, to.w, to.h, R)
+    ], 800, ovl.draw);
+    anim = null;
     }
-    await anim.finished; if (lq) lq.stop();
-    pageEl.classList.add('show'); flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel()); backFace.style.transform = '';
+    if (anim) await anim.finished; if (lq) lq.stop();
+    pageEl.classList.add('show'); flip.classList.remove('show'); if (anim) anim.cancel(); faces.forEach(f => f.cancel()); backFace.style.transform = '';
+    if (ovl) ovl.fade(180);
   } else {
     card.style.visibility = 'hidden'; pageEl.classList.add('show');
   }
@@ -1416,7 +1465,7 @@ async function closeItem(after) {
     flip.classList.add('show'); pageEl.classList.remove('show'); fades.forEach(f => f.cancel());
     home.classList.remove('leaving'); stage.classList.remove('leaving');
     const from = rectOf(card);
-    let anim, faces, lq = null;
+    let anim, faces, lq = null, ovl = null;
     if (ITEMS[openIdx].type === 'about') {   /* About Me keeps the original card flip */
       const mid = midRect(to);
       anim = flip.animate([
@@ -1426,34 +1475,27 @@ async function closeItem(after) {
       ], { duration:600, fill:'forwards' });
       faces = swapFaces(.584, 600, false);
     } else {
-      const c1 = cxy(from), c0 = nameDot() || cxy(to); backFace.style.transform = 'none';
-    const fl = to.t + to.h - SQ * .3;
-    const roleEl = $('.role', home), titleBottom = roleEl ? roleEl.getBoundingClientRect().bottom : 0;
-    const ball = SQ * 1.4, big = Math.min(to.h * .8, SQ * 4);
-    anim = flip.animate([
-      { ...kf(to, 0, rad),                          offset:0,   easing:'cubic-bezier(.4,0,.3,1)' },
-      { ...kf({ l:c0.x - to.w * .14, t:to.t, w:to.w * .28, h:to.h * .7 }, 0, '10px 10px 50% 50% / 8px 8px 90% 90%'), offset:.1, easing:'cubic-bezier(.4,0,.3,1)' },   // the band sags into a bowl...
-      { ...kf({ l:c0.x - SQ * 1.4, t:to.t, w:SQ * 2.8, h:Math.max(to.h * .5, c0.y - to.t - SQ * .3) }, 0, '8px 8px 50% 50% / 6px 6px 80% 80%'), offset:.2, easing:'cubic-bezier(.4,0,.4,1)' },   // ...a funnel...
-      { ...ksq(c0.x, c0.y, SQ * .95, SQ * 1.9, DROP_UP), offset:.3, easing:'cubic-bezier(.4,0,.5,1)' },   // ...and a drop hanging on a thin neck
-      { ...ksq(c0.x, c0.y + SQ * .25, SQ, SQ * 1.1, DROP_UP), offset:.34, easing:'cubic-bezier(.3,.1,1,.55)' },   // lets go: round
-      { ...ksq(c1.x, from.t - SQ * .6, SQ * .8, SQ * 1.5, DROP_R), offset:.56, easing:'cubic-bezier(.2,.6,.3,1)' },   // falls like a stone, stretching
-      { ...kf({ l:c1.x - SQ * .9, t:from.t, w:SQ * 1.8, h:SQ * .5 }, 0, (SQ * .25) + 'px'), offset:.62, easing:'cubic-bezier(.3,.6,.3,1)' },   // lands on the card's top edge as a lens
-      { ...kf({ l:c1.x - from.w * .1, t:from.t, w:from.w * .2, h:from.h * .22 }, 0, '10px 10px 50% 50% / 8px 8px 90% 90%'), offset:.72, easing:'cubic-bezier(.3,.6,.3,1)' },   // stretches down into a hanging drop
-      { ...kf({ l:c1.x - from.w * .32, t:from.t, w:from.w * .64, h:from.h * .6 }, 0, '24px 24px 60px 60px / 24px 24px 50px 50px'), offset:.86, easing:'cubic-bezier(.3,.5,.3,1)' },   // funnel widens
-      { ...kf(from, 0, cardR),                     offset:1 }                                          // and becomes the card
-    ], { duration:1000, fill:'forwards' });
-    lq = liquid(anim, { bare:true, dur:1000, cells:[
-      // thin neck from the band to the hanging drop, then it thins out and breaks
-      [{ o:0, a:0, x:c0.x, y:to.t + to.h * .5, w:5, h:to.h }, { o:.12, a:0, x:c0.x, y:to.t + to.h * .5, w:5, h:to.h }, { o:.14, a:1, x:c0.x, y:to.t + to.h * .5, w:6, h:to.h * .9 },
-       { o:.3, a:1, x:c0.x, y:(to.t + c0.y - SQ * .95) / 2, w:5, h:Math.max(8, c0.y - SQ * .95 - to.t) }, { o:.36, a:1, x:c0.x, y:to.t + 6, w:3, h:12 }, { o:.4, a:0, x:c0.x, y:to.t + 4, w:2, h:4 }],
-      // neck from the card's top edge into the stretching drop
-      [{ o:0, a:0, x:c1.x, y:from.t, w:4, h:SQ }, { o:.6, a:0, x:c1.x, y:from.t, w:4, h:SQ }, { o:.64, a:1, x:c1.x, y:from.t + SQ * .3, w:4, h:SQ * .8 },
-       { o:.72, a:1, x:c1.x, y:from.t + SQ * 1.2, w:7, h:SQ * 2.4 }, { o:.86, a:0, x:c1.x, y:from.t + from.h * .3, w:from.w * .3, h:from.h * .5 }]
-    ], sats:[-1, 1].map((sg, n) => ({ x0:c1.x, y0:from.t + SQ * .3, x1:c1.x + sg * SQ * (1.3 + n), y1:from.t - SQ * (.5 + .4 * n), p0:.58, p1:.74, r:SQ * .18, s:.4 })) });
-    faces = fadeFaces(.92, .98, 1000, false);
+      const c1 = cxy(from), c0 = nameDot() || cxy(to), cx0 = cxy(to).x; backFace.style.transform = 'none';
+      const R = parseFloat(rad) || 30, CR = parseFloat(cardR) || 22, { D, Tp } = MG;
+      flip.classList.remove('show'); faces = []; anim = null;
+      ovl = MG.overlay(GOO_COL[openIdx] || GOO_COL[0]);
+      const neckH = Math.max(to.h * .8, c0.y - to.t + SQ * .6);
+      await MG.run([
+        Tp(0, cx0, to.t, to.w, to.h, R),
+        Tp(.1, c0.x, to.t, to.w * .3, to.h * .75, to.h * .35, { tB:.3 }),                      // the band sags into a bowl
+        Tp(.22, c0.x, to.t, SQ * 2.6, neckH, SQ * .5, { tB:.5, pn:.82, pu:.4, ps:.16 }),      // a funnel, then a drop hanging on a thin neck
+        D(.31, c0.x, c0.y, SQ * 1.05, SQ * 1.7, { tT:.8 }),                                   // the neck thins; the drop is a teardrop
+        D(.36, c0.x, c0.y + SQ * .35, SQ, SQ * 1.1, { tT:.35 }, MG.fall),                      // lets go
+        D(.62, c1.x, from.t - SQ * .9, SQ * .8, SQ * 1.6, { tT:.55 }, MG.fall),                // falls like a stone, tail trailing
+        Tp(.68, c1.x, from.t, SQ * 2.3, SQ * .5, SQ * .25, {}, MG.lin),                        // hits the card's top edge: a lens
+        Tp(.79, c1.x, from.t, from.w * .22, from.h * .32, from.w * .1, { tB:.6 }),            // stretches down into a hanging drop
+        Tp(.9, c1.x, from.t, from.w * .7, from.h * .68, CR * 1.6, { tB:.25 }),                // funnel widening
+        Tp(1, c1.x, from.t, from.w, from.h, CR)
+      ], 920, ovl.draw);
     }
-    await anim.finished; if (lq) lq.stop();
-    card.style.visibility = ''; flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel()); backFace.style.transform = '';
+    if (anim) await anim.finished; if (lq) lq.stop();
+    card.style.visibility = ''; flip.classList.remove('show'); if (anim) anim.cancel(); faces.forEach(f => f.cancel()); backFace.style.transform = '';
+    if (ovl) await ovl.fade(160);
   } else {
     pageEl.classList.remove('show'); home.classList.remove('leaving'); stage.classList.remove('leaving');
     card.style.visibility = '';
@@ -1497,7 +1539,7 @@ function projectHTML(it, i) {
       </div>
       <div class="app-proto wrap"><h3 class="proto-label" data-proto-label hidden></h3><div class="proto-view-box"><button class="proto-view" type="button" data-proto-view>View Prototype<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9z" fill="currentColor"/></svg></button></div><div class="proto-stage" data-app-proto></div></div>
       <div class="app-proto app-proto2 wrap" data-app-proto2 hidden><h3 class="proto-label" data-proto2-label></h3><div class="proto-stage" data-app-proto2-stage></div></div>
-      <div class="case-open wrap" data-case-box hidden><button class="case-btn" type="button" data-case>Case study<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+      <div class="case-open wrap" data-case-box hidden><button class="case-btn" type="button" data-case aria-expanded="false">Case study<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><div class="case-body" data-case-body hidden></div></div>
       <div class="wires-open wrap" data-wires-open-box hidden><button class="jump" type="button" data-wires-open>Wireframes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <div class="wires wrap" data-wires hidden>
         <div class="wires-card" data-wires-card>
@@ -2220,32 +2262,72 @@ const CASES = {
       { h:'Outcome',
         paras:['Collections was ready within my first year at Playtika and ran for about four years. It gave the game its first permanent area for achievements, raised engagement by 10% and retention by 15%, and set the pattern that Farm Moments later improved.'] }
     ]
+  },
+  'Team vs. Team': {
+    lede:'A tournament where two teams, Blue and Red, pull a rope against each other. It launched before the game had any social layer.',
+    meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer; concept co-created with the product manager, UX designed by me'],['Launched','About three years ago, before Social'],['Status','Ran for two years; not in the game today']],
+    sections:[
+      { h:'The challenge',
+        paras:['Tournaments had always been part of the game, and at that time players were taking part less. In a regular tournament the player plays the core game, earns cups (more for better play) and climbs a table. Only the top five get real prizes, and everyone else gets very little.'],
+        goal:{ label:'Goal', text:'Raise involvement and the wish to take part in tournaments. A side goal: at a time when the game had no social layer, give players the feeling of being part of a team.' } },
+      { h:'My role',
+        paras:['I came up with the concept together with the product manager and designed the UX myself.'] },
+      { h:'Design decisions',
+        paras:['These decisions shipped in the final feature.'],
+        items:[
+          { h:'Two teams, two prizes', p:'There are two teams, Blue and Red. The player sees their own place in the table and their own team, and the more the team plays, the further it moves. There are two prizes. The personal prize for first place is far more valuable, and players in the top five get smaller prizes. The Team Prize, shown on the left of the main tournament screen, goes to every player on the winning team, so even a player outside the top five is rewarded if the team wins.', why:'Two prizes give two reasons to play: personal glory and the team’s result. A team prize for everyone on the winning side meant a player could not lose, which kept players who would never reach the top five in the tournament.' },
+          { h:'Tractors in a tug of war', p:'The idea was mine: a tug of war between tractors, which fits the farm theme.', why:'A familiar, instantly readable image of two sides pulling against each other, and it belongs to the game’s own world.' },
+          { h:'Showing who is winning', p:'The UX problem was how to show the tug of war on the main screen so that it is clear at a glance whose side is ahead. My first version used a pointer with a flag, and it was hard to read. In the final design the tractors stay in place with only a small shift, and a gauge, a dial with an arrow, tilts toward the leading team. The percentage could change during the tournament.', why:'A dial reads faster than a moving marker, and a lead that can change keeps the outcome open, which pushed players to keep playing.' },
+          { h:'Joining without friction', p:'Players could not influence the team or write to it. They just joined.', why:'With no social layer in the game yet, joining had to be a single step with nothing to manage.' }
+        ] },
+      { h:'Designed, not shipped',
+        paras:['One idea did not make it into the game.'],
+        items:[
+          { h:'Team vs Team inside Social', p:'After Teams launched, Team vs Team would become part of the social gameplay: team against team.', whyLabel:'Why not', why:'About a year later the tournament got an upgrade that was not my work, and it was decided not to launch Team vs Team through Social.' }
+        ] },
+      { h:'Impact',
+        paras:['The launch was very successful. Players wanted to come back because they wanted to win both prizes and finish the tournament successfully, and that showed across the core metrics.'],
+        stats:[['+10%','Player engagement'],['+15%','Tournament participation'],['+7%','Revenue'],['+8%','Player retention']] },
+      { h:'Why it moved the numbers',
+        items:[
+          { h:'Participation', p:'A tournament where a player could not lose was easy to join, and the team result gave every player a stake. Participation in tournaments rose by 15%.', why:'Removing the fear of leaving empty-handed lowers the cost of taking part.' },
+          { h:'Engagement and retention', p:'To win both prizes players kept returning, and the lead could change at any time. Engagement rose by 10% and retention by 8%.', why:'A live, shifting contest gives every return visit a purpose.' },
+          { h:'Revenue', p:'Players who wanted to hold their lead used boosters and helpers, and revenue rose by 7%.', why:'A close contest raises the value of every extra level won.' }
+        ] },
+      { h:'Outcome',
+        paras:['After launch the feature was a success and ran for two years. Over time it stopped reaching its goal, and players played fewer tournaments, so it was retired. It gave the game its first sense of teams before Social existed, and its two-prize structure and gauge remain a reference for later competitive features.'] }
+    ]
   }
 };
 const caseOf = title => CASES[title] || null;
-let caseOpener = null;
-function openCase(title) {
-  const c = caseOf(title); if (!c) return;
-  const g = ITEMS.find(x => x.id === 'game-design'), a = (g && g.apps || []).find(x => x.title === title) || {};
-  const cols = a.colors || ['#2563EB', '#1E3A8A', '#60A5FA'];
+function caseHTML(title) {
+  const c = caseOf(title); if (!c) return '';
   const num = n => String(n + 1).padStart(2, '0');
   const sec = (x, n) => `<section class="case-sec"><span class="case-num">${num(n)}</span><h2>${esc(x.h)}</h2>${(x.paras || []).map(p => `<p>${esc(p)}</p>`).join('')}${x.stats ? `<div class="case-stats">${x.stats.map(t => `<div><strong>${esc(t[0])}</strong><span>${esc(t[1])}</span></div>`).join('')}</div>` : ''}${x.note ? `<p class="case-note">${esc(x.note)}</p>` : ''}${x.goal ? `<div class="case-goal"><b>${esc(x.goal.label)}</b>${esc(x.goal.text)}</div>` : ''}${x.list ? `<ul>${x.list.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${x.items ? `<ul class="case-items">${x.items.map(i => `<li class="case-item"><h3>${esc(i.h)}</h3><p>${esc(i.p)}</p>${i.why ? `<p class="why"><b>${esc(i.whyLabel || 'Why')}:</b> ${esc(i.why)}</p>` : ''}</li>`).join('')}</ul>` : ''}</section>`;
-  $('#case-in').innerHTML = `<header class="case-hero" style="background:linear-gradient(150deg,${cols[0]},${cols[1]})"><p class="case-kicker">Case study · Game Design</p><h1 class="case-title">${esc(title)}</h1><p class="case-lede">${esc(c.lede)}</p>${a.glyph ? `<img src="${esc(a.glyph)}" alt="" draggable="false">` : ''}</header>
+  return `<article class="case-in"><p class="case-lede-inline case-sec" style="padding-top:12px"><span class="case-num">Case study</span></p><p class="case-lede" style="color:inherit;max-width:none;margin:0 0 4px;opacity:1;font-size:clamp(19px,2.6vw,24px);font-weight:600">${esc(c.lede)}</p>
     <dl class="case-meta">${c.meta.map(m => `<div><dt>${esc(m[0])}</dt><dd>${esc(m[1])}</dd></div>`).join('')}</dl>
-    ${c.sections.map(sec).join('')}
-    <div class="case-end"><button class="case-btn" type="button" data-case-close>Back to ${esc(title)}</button></div>`;
-  const el = $('#case'); caseOpener = document.activeElement; el.hidden = false; $('.case-scroll', el).scrollTop = 0;
-  requestAnimationFrame(() => { el.classList.add('open'); $('#case-x').focus({ preventScroll:true }); });
-  document.documentElement.classList.add('case-lock');
+    ${c.sections.map(sec).join('')}</article>`;
 }
-function closeCase() {
-  const el = $('#case'); if (el.hidden) return; el.classList.remove('open');
-  setTimeout(() => { el.hidden = true; }, reduce ? 0 : 300); document.documentElement.classList.remove('case-lock');
-  if (caseOpener && caseOpener.focus) caseOpener.focus({ preventScroll:true });
+/* the case study opens downwards in place (and folds back up), no separate screen */
+function toggleCase(btn, body, title) {
+  if (!body) return;
+  const open = btn.getAttribute('aria-expanded') !== 'true';
+  btn.setAttribute('aria-expanded', String(open));
+  const ms = reduce ? 0 : 520, ease = 'cubic-bezier(.2,.8,.2,1)';
+  if (open) {
+    body.innerHTML = caseHTML(title); body.hidden = false;
+    const h = body.scrollHeight; body.style.height = '0px';
+    const an = body.animate([{ height:'0px', opacity:0 }, { height:h + 'px', opacity:1 }], { duration:ms, easing:ease });
+    body.style.height = h + 'px';
+    an.finished.then(() => { if (btn.getAttribute('aria-expanded') === 'true') body.style.height = 'auto'; }, () => {});
+    setTimeout(() => { const r = btn.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .6) (pageEl.scrollTo ? btn.scrollIntoView({ behavior:reduce ? 'auto' : 'smooth', block:'center' }) : 0); }, 40);
+  } else {
+    const h = body.offsetHeight; body.style.height = h + 'px';
+    const an = body.animate([{ height:h + 'px', opacity:1 }, { height:'0px', opacity:0 }], { duration:ms * .8, easing:ease });
+    body.style.height = '0px';
+    an.finished.then(() => { if (btn.getAttribute('aria-expanded') !== 'true') { body.hidden = true; body.innerHTML = ''; } }, () => {});
+  }
 }
-$('#case-x').addEventListener('click', closeCase);
-$('#case').addEventListener('click', e => { if (e.target.closest('[data-case-close]')) closeCase(); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#case').hidden) { e.stopPropagation(); closeCase(); } }, true);
 /* the project icons arrive one after another with a bounce: the middle one first, then the two beside it, then the next two */
 function popIcons(icons) {
   if (reduce) return; const n = icons.length;
@@ -2266,8 +2348,8 @@ function initAppsMobile(it) {
   const W = Math.min(innerWidth, 640) - 32, H = Math.round(innerHeight * .72);
   if (it.game) {
     sec.className = 'mfeats wrap';
-    sec.innerHTML = apps.map((a, k) => `<article class="mfeat"><h3>${esc(a.title)}</h3>${a.text ? `<p>${esc(a.text)}</p>` : ''}<div class="mfeat-stage" data-mf="${k}"></div>${a.prototype && a.prototype.type === 'deck' && deckItems(a.prototype).length ? `<button class="mfeat-full" type="button" data-mfull="${k}">${ICON.rotate}View full screen</button>` : ''}${caseOf(a.title) ? `<button class="case-btn mcase" type="button" data-case="${k}">Case study<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>` : ''}</article>`).join('');
-    sec.addEventListener('click', e => { const cb = e.target.closest('[data-case]'); if (cb) { openCase(apps[+cb.dataset.case].title); return; } const b = e.target.closest('[data-mfull]'); if (b) { const a = apps[+b.dataset.mfull]; openFeatureGallery(deckItems(a.prototype), a.title); } });
+    sec.innerHTML = apps.map((a, k) => `<article class="mfeat"><h3>${esc(a.title)}</h3>${a.text ? `<p>${esc(a.text)}</p>` : ''}<div class="mfeat-stage" data-mf="${k}"></div>${a.prototype && a.prototype.type === 'deck' && deckItems(a.prototype).length ? `<button class="mfeat-full" type="button" data-mfull="${k}">${ICON.rotate}View full screen</button>` : ''}${caseOf(a.title) ? `<button class="case-btn mcase" type="button" data-case="${k}" aria-expanded="false">Case study<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><div class="case-body" data-case-body hidden></div>` : ''}</article>`).join('');
+    sec.addEventListener('click', e => { const cb = e.target.closest('[data-case]'); if (cb) { toggleCase(cb, cb.nextElementSibling, apps[+cb.dataset.case].title); return; } const b = e.target.closest('[data-mfull]'); if (b) { const a = apps[+b.dataset.mfull]; openFeatureGallery(deckItems(a.prototype), a.title); } });
     const mount = k => { const h = sec.querySelector(`[data-mf="${k}"]`); if (!h || h._m) return; h._m = 1; const a = apps[k];
       if (a.works) mountWorks(a, h, W, H); else if (a.prototype) mountProto(a.prototype, h, W, H, false); };
     if ('IntersectionObserver' in window) {
@@ -2354,7 +2436,7 @@ function initApps(it) {
   const protoBox = $('.app-proto', pageEl);
   const holder2 = $('[data-app-proto2-stage]', pageEl), box2 = $('[data-app-proto2]', pageEl), lab1 = $('[data-proto-label]', pageEl), lab2 = $('[data-proto2-label]', pageEl);
   const wOpenBox = $('[data-wires-open-box]', pageEl);
-  $('[data-case]', pageEl).addEventListener('click', () => openCase(apps[cur()].title));
+  $('[data-case]', pageEl).addEventListener('click', e => toggleCase(e.currentTarget, $('[data-case-body]', pageEl), apps[cur()].title));
   let wiresShown = false;
   $('[data-wires-open]', pageEl).addEventListener('click', () => {
     wiresShown = true; wOpenBox.hidden = true; wires.hidden = false;
@@ -2498,7 +2580,7 @@ function initApps(it) {
     box2.hidden = !p2; holder2.replaceChildren();
     if (p2) { lab2.textContent = p2.label || ''; lab2.hidden = !p2.label; mountProto(p2, holder2, holder.clientWidth, Math.min(innerHeight * .74, 780), false); }
     markSide(k);
-    const cbox = $('[data-case-box]', pageEl); if (cbox) cbox.hidden = !(run && caseOf(apps[k].title));
+    const cbox = $('[data-case-box]', pageEl); if (cbox) { cbox.hidden = !(run && caseOf(apps[k].title)); const cb0 = $('[data-case]', cbox), bd = $('[data-case-body]', cbox); cb0.setAttribute('aria-expanded', 'false'); bd.hidden = true; bd.style.height = ''; bd.innerHTML = ''; }
     requestAnimationFrame(placeSide); setTimeout(placeSide, 620);
     const vb = $('[data-proto-view]', pageEl); if (vb) vb.parentElement.hidden = !(run && withProto(k));
     if (k !== wires._k) { wiresShown = false; wires._k = k; }
@@ -2695,13 +2777,13 @@ if (hi >= 0) requestAnimationFrame(() => requestAnimationFrame(() => openItem(hi
     var floor=rc.height/2+80;
     sh.style.cssText+='width:'+(D*1.5)+'px;height:'+(D*.36)+'px;left:'+(cx-D*.75)+'px;top:'+(cy+floor+D/2-D*.12)+'px';
     document.body.append(sh,ball);
-    var intro=document.querySelector('.intro').getBoundingClientRect(), top=(intro.bottom+34)-cy,   /* starts below the title and subtitle */ sqW=D*1.4, sqH=D*.6, opt={duration:T,delay:delay,fill:'both'}, T0=.44, Y0=floor*.3, R=D/2;
-    var F=function(o,y,w,h,e){return{offset:o,opacity:1,transform:'translate(-50%,calc(-50% + '+y+'px))',width:w+'px',height:h+'px',easing:e}};
+    var intro=document.querySelector('.intro').getBoundingClientRect(), top=(intro.bottom+34)-cy,   /* starts below the title and subtitle */ sqW=D*1.4, sqH=D*.6, opt={duration:T,delay:delay,fill:'both'}, T0=.44, Y0=H/2-D/2, R=D/2, BR=['50% 50% 50% 50% / 62% 62% 38% 38%','50% 50% 50% 50% / 38% 38% 62% 62%'];
+    var F=function(o,y,w,h,e,br){return{offset:o,opacity:1,transform:'translate(-50%,calc(-50% + '+y+'px))',width:w+'px',height:h+'px',borderRadius:br||'50%',easing:e}};
     ball.animate([
-      F(0,top,D*.85,D*1.2,'cubic-bezier(.6,0,.95,.6)'),
+      F(0,top,D*.85,D*1.2,'cubic-bezier(.6,0,.95,.6)',BR[0]),
       F(.28,floor+(D-sqH)/2,sqW,sqH,'linear'),                         /* impact: squash */
       F(.34,floor+(D-sqH)/2,sqW,sqH,'cubic-bezier(.1,.7,.25,1)'),       /* held for a beat, then springs off stretched */
-      F(.38,floor-D*.3,D*.8,D*1.28,'linear'),
+      F(.38,floor-D*.3,D*.8,D*1.28,'linear',BR[1]),
       F(T0,Y0,D,D,'linear'),                                            /* the morph takes over here, mid-flight */
       {offset:T0+.005,opacity:0,transform:'translate(-50%,-50%)',width:D+'px',height:D+'px'},
       {offset:1,opacity:0,transform:'translate(-50%,-50%)',width:D+'px',height:D+'px'}],opt);
@@ -2711,8 +2793,13 @@ if (hi >= 0) requestAnimationFrame(() => requestAnimationFrame(() => openItem(hi
     setTimeout(function(){
       card.classList.add('exp-on');
       var grad=card.style.background; card.style.background='linear-gradient(160deg,'+col[0]+','+col[1]+')';
-      var from='inset('+(H/2+Y0-R)+'px '+(W/2-R)+'px '+(H/2-Y0-R)+'px '+(W/2-R)+'px round '+R+'px)', to='inset(0px 0px 0px 0px round 22px)', dur=T*.40, ez='cubic-bezier(.4,0,.2,1)';
-      card.animate([{clipPath:from},{clipPath:to}],{duration:dur,easing:ez,fill:'backwards'});
+      var dur=T*.46, ez='cubic-bezier(.4,0,.2,1)', Bt=MG.Bt, CR=22;
+      card.style.clipPath=MG.poly(Bt(0,W/2,H,D,D,D/2));
+      MG.run([Bt(0,W/2,H,D,D,D/2),                       /* the drop touches the bottom of the card... */
+              Bt(.3,W/2,H,D*.95,H*.42,D*.47,{tT:.9}),    /* ...is pulled up into a tall drop with a thin tip... */
+              Bt(.62,W/2,H,W*.4,H*.82,W*.2,{tT:.5}),     /* ...a funnel... */
+              Bt(.86,W/2,H,W*.92,H*.97,CR,{tT:.08}),     /* ...flows out sideways... */
+              Bt(1,W/2,H,W,H,CR)],dur,function(p){card.style.clipPath=MG.poly(p);}).then(function(){card.style.clipPath='';});
       [].forEach.call(card.children,function(ch){ch.animate([{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:dur,easing:ez,fill:'backwards'});});
       setTimeout(function(){card.style.background=grad;},dur+30);
     },delay+T*T0);
