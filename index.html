@@ -2392,6 +2392,32 @@ const CASES = {
         paras:['The client received one app that gathers booking, payment, marina information and chat in a single flow, for marinas in two countries.'] }
     ]
   },
+  'Mobfox': {
+    lede:'A partner app for Mobfox, an ad-tech platform: the numbers a publisher checks every day, and the deals waiting for an answer, in one place on the phone.',
+    meta:[['Client','Mobfox, a supply-side platform and programmatic ad exchange for in-app and CTV advertising'],['Role','UX/UI designer'],['Platform','iOS'],['Tools','Figma, Photoshop'],['Type','Client commission']],
+    sections:[
+      { h:'About Mobfox',
+        paras:['Mobfox is a supply-side platform (SSP) and programmatic ad exchange for direct in-app and connected TV (CTV) advertising. Publishers and app developers use it to monetize their inventory through many demand sources, with mediation and real-time analytics. Advertisers and DSPs use it to buy in-app and CTV audiences. The company stresses SDK-direct integrations and transparent supply paths.','The problems it addresses are the usual ones in programmatic: ad fraud, low viewability, brand safety, opaque supply paths, low fill rates and eCPM, and limited real-time visibility into performance.'] },
+      { h:'The challenge',
+        paras:['The client commissioned a mobile app for its partners. A publisher who monetizes through Mobfox keeps asking the same few questions: how much did I earn, how is my eCPM moving, which demand sources and ad formats perform, which deals are waiting for me, and is my traffic clean.','Those answers lived in analytics dashboards made for a desk. The app had to put them on the phone, with the few actions that cannot wait, in a way a partner can read in seconds.'],
+        goal:{ label:'Goal', text:'Give partners the key numbers and the key actions of the platform on the go: earnings, performance, deals, ad formats and quality, with no need to open a dashboard.' } },
+      { h:'My role',
+        paras:['I designed the app for the client: the UX flows and the UI, and a clickable prototype that can be tried on this page. The visual language follows mobfox.com, so the app feels like part of the same product.'] },
+      { h:'What the app answers',
+        paras:['Each part of the app answers one question a partner has.'],
+        items:[
+          { h:'Earnings first', p:'The number a publisher opens the app for sits in the header, with a trend that can be scrubbed. eCPM, fill rate, impressions and render rate are one tap away, and eCPM has its own drill-down.', why:'Earnings is the first question every partner has, so it takes the top of the screen and everything else is a tap deeper.' },
+          { h:'Reports', p:'Audience and performance reports by period, including the top demand sources, so a partner can see where the money comes from.', why:'Mobfox sells access to 200+ demand sources, according to its site. A partner needs to see which of them actually pay.' },
+          { h:'Deals', p:'Programmatic deals arrive in the app. A partner can accept or decline a deal, undo a decline, and sees a badge on the tab for what is still pending. This is the accept flow of the original design, reworked for programmatic deals.', why:'A deal waiting for an answer is the one thing that cannot wait for a desktop, so it gets its own tab and a visible count.' },
+          { h:'Ad formats', p:'The formats a partner can run: video, rewarded, interstitial, native, playable and banner, each of which can be switched on or off.', why:'Formats are the main lever a partner controls, so they sit in the app next to the numbers they change.' },
+          { h:'Quality as a report', p:'Fraud prevention, viewability and brand safety, the promises on the Mobfox site, appear as a quality view with real percentages.', why:'Trust is a claim on the site. In the app it becomes something the partner can check.' },
+          { h:'The brand on the phone', p:'The palette runs from navy to cyan, as on mobfox.com, and the system sans-serif matches both the site and iOS.', why:'The app looks like the site and feels native on the phone.' }
+        ],
+        note:'The app names, metrics and deals in the prototype are sample data.' },
+      { h:'Outcome',
+        paras:['The client received a partner app that turns the dashboard into a handful of questions with quick answers: what I earned, what performs, what needs a decision and whether the traffic is clean.'] }
+    ]
+  },
   'Vanity Badge': {
     lede:'Social 3.0: vanity items that players earn through other features and show to everyone in Social, so that other players want them too.',
     meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer'],['Context','Social 3.0, part of the Social world'],['Vanity items','Profile picture, badge and frame; the frame was not shipped'],['Status','Shipped more than 2.5 years ago, still in the game (profile pictures and badges)']],
