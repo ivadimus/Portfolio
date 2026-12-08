@@ -473,6 +473,7 @@ html.case-lock{ overflow:hidden; }
 .ds-sw b{ font-size:14px; font-weight:700; } .ds-sw code{ font:600 12.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace; opacity:.9; } .ds-sw i{ font-style:normal; font-size:12px; opacity:.72; line-height:1.3; }
 .ds-chip{ position:absolute; top:10px; right:10px; } .ds-chip em{ font:700 11px/1 var(--text); font-style:normal; padding:4px 8px; border-radius:999px; background:var(--t); color:var(--c); opacity:0; transition:opacity .2s; } .ds-sw.copied .ds-chip em{ opacity:1; }
 
+.ds-font.txt{ grid-template-columns:1fr; } .ds-font .w{ font-weight:600; color:var(--ink); font-size:14px; }
 .ds-font.img{ grid-template-columns:minmax(120px,170px) 1fr; } .ds-aa-img{ border-radius:12px; overflow:hidden; background:#2a2118; display:grid; place-items:center; padding:8px; } .ds-aa-img img{ display:block; max-width:100%; height:auto; }
 .ds-recipes{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
 .ds-recipe{ display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:16px; background:var(--bg); border:1px solid var(--line); }
@@ -2759,7 +2760,7 @@ const DESIGN = {
       ['Rewards',[['Gem pink','#EA54E8','Gem highlight'],['Gem purple','#BE25BA','Gem body'],['Gem deep','#941C80','Gem shadow'],['Coin gold','#FCDA47','Coin face']]],
       ['Interface chrome',[['Counter pill','#424648','Hammer counter'],['Night teal','#223C44','Dimmed scene'],['Night field','#27310B','Dark field'],['Path brown','#46321A','Dark path']]]
     ],
-    fonts:[{n:'Mikado',r:'All numbers, buttons and labels in the feature',img:'protos/game/ds/fm/t-100.jpg',note:'Licensed typeface, shown here as it appears in the game. Always set with a fill, a thick outline and a soft drop shadow.',g:null}],
+    fonts:[{n:'Mikado',r:'All numbers, buttons and labels in the feature',w:'Heavy · Medium',note:'Licensed typeface. In the game it is always set with a fill, a thick outline and a soft drop shadow, see the text recipes below.',textOnly:true,g:null}],
     recipes:[
       ['Reel number, active',  'protos/game/ds/fm/t-100.jpg',  ['Fill: white','Outline: deepest brown #402A17','Shadow: soft, straight down','Size: largest in the feature']],
       ['Reel number, idle',    'protos/game/ds/fm/t-15.jpg',   ['Fill: white','Outline: deepest brown #402A17','Shadow: soft, straight down','Size: one step below the active number']],
@@ -2915,7 +2916,7 @@ function dsHTML(title) {
       ${d.colors.map(g => `<div class="ds-group"><h5>${esc(g[0])}</h5><div class="ds-sws">${g[1].map(c => `<button class="ds-sw" type="button" data-ds-copy="${c[1]}" style="--c:${c[1]};--t:${dsInk(c[1])}" aria-label="${esc(c[0])} ${c[1]}, click to copy"><span class="ds-chip"><em>Copied</em></span><b>${esc(c[0])}</b><code>${c[1]}</code><i>${esc(c[2])}</i></button>`).join('')}</div></div>`).join('')}
     </section>
     <section class="ds-sec"><h4>Typefaces<span>${d.fonts.length}</span></h4>
-      <div class="ds-fonts">${d.fonts.map(f => f.img ? `<div class="ds-font img"><div class="ds-aa-img"><img src="${esc(f.img)}" alt="" loading="lazy"></div><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i>${f.note ? `<span>${esc(f.note)}</span>` : ''}</div></div>` : `<div class="ds-font"><div class="ds-aa" style="font-family:${ff(f)}">Aa</div><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i><span>${esc(f.w)}</span>${f.g ? `<a href="https://fonts.google.com/specimen/${f.g.split(':')[0]}" target="_blank" rel="noopener">Google Fonts ↗</a>` : ''}</div><p style="font-family:${ff(f)}">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</p></div>`).join('')}</div>
+      <div class="ds-fonts">${d.fonts.map(f => f.textOnly ? `<div class="ds-font txt"><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i><span class="w">${esc(f.w)}</span>${f.note ? `<span>${esc(f.note)}</span>` : ''}</div></div>` : f.img ? `<div class="ds-font img"><div class="ds-aa-img"><img src="${esc(f.img)}" alt="" loading="lazy"></div><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i>${f.note ? `<span>${esc(f.note)}</span>` : ''}</div></div>` : `<div class="ds-font"><div class="ds-aa" style="font-family:${ff(f)}">Aa</div><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i><span>${esc(f.w)}</span>${f.g ? `<a href="https://fonts.google.com/specimen/${f.g.split(':')[0]}" target="_blank" rel="noopener">Google Fonts ↗</a>` : ''}</div><p style="font-family:${ff(f)}">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</p></div>`).join('')}</div>
     </section>
     ${d.recipes ? `<section class="ds-sec"><h4>Text recipes<span>${d.recipes.length}</span></h4><div class="ds-recipes">${d.recipes.map(r => `<div class="ds-recipe"><div class="ds-recipe-img"><img src="${esc(r[1])}" alt="" loading="lazy"></div><b>${esc(r[0])}</b><ul>${r[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div></section>` : ''}
     ${d.scale ? `<section class="ds-sec"><h4>Type scale<span>${d.scale.length}</span></h4>
