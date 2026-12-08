@@ -1199,7 +1199,8 @@ function kf(r, rot, rad, scale = 1) {
 }
 /* the card squeezes into a small rounded square, travels to the header's place and only there opens into the wide band (and the same in reverse) */
 const SQ = 26, SQ_R = '50%';   /* the ball */
-const ksq = (cx, cy, w = SQ, h = SQ) => kf({ l:cx - w / 2, t:cy - h / 2, w, h }, 0, SQ_R);
+const ksq = (cx, cy, w = SQ, h = SQ, rad = SQ_R) => kf({ l:cx - w / 2, t:cy - h / 2, w, h }, 0, rad);
+const DROP_R = '50% 50% 50% 50% / 40% 40% 60% 60%';   /* a drop: round head on top, narrowing tail below */
 const floorY = () => innerHeight - 34 - SQ / 2;   /* where the ball lands */
 const cxy = r => ({ x:r.l + r.w / 2, y:r.t + r.h / 2 });
 function fadeFaces(from, to, dur, toBack) {   /* cover <-> header art cross-fade, only while the shape is a small square */
@@ -1276,7 +1277,8 @@ async function openItem(i) {
       { ...kf(from, 0, cardR),                     offset:0,   easing:'cubic-bezier(.5,0,.2,1)' },
       { ...ksq(c0.x, c0.y),                         offset:.13, easing:'cubic-bezier(.2,.6,.3,1)' },     // card -> ball, then it jumps up
       { ...ksq(c1.x, apex, SQ * .85, SQ * 1.15),    offset:.44, easing:'cubic-bezier(.6,0,.95,.6)' },    // top of the jump
-      { ...ksq(c1.x, fl, SQ * 1.4, SQ * .6),        offset:.62, easing:'cubic-bezier(.1,.7,.25,1)' },    // lands on the band's lower edge: squashed
+      { ...ksq(c1.x, fl, SQ * 1.4, SQ * .6),        offset:.58, easing:'cubic-bezier(.1,.7,.25,1)' },    // lands on the band's lower edge: squashed
+      { ...ksq(c1.x, fl - SQ * 1, SQ * .8, SQ * 2.1, DROP_R), offset:.7, easing:'cubic-bezier(.3,0,.4,1)' }, // and is pulled up out of it like a drop
       { ...kf(to, 0, rad),                          offset:1 }                                          // springs off it and opens into the band
     ], { duration:1000, fill:'forwards' });
     faces = fadeFaces(.1, .18, 1000, true);
@@ -1332,7 +1334,8 @@ async function closeItem(after) {
       { ...ksq(c0.x, c0.y),                         offset:.3,  easing:'linear' },                      // ...and shrinks to ball size
       { ...ksq(c0.x, c0.y),                         offset:.34, easing:'cubic-bezier(.3,.1,1,.55)' },   // a beat as a finished ball, then it falls like a stone
       { ...ksq(c1.x, from.t + from.h - SQ * .3, ball, SQ * .6), offset:.6, easing:'cubic-bezier(.05,.9,.2,1)' },  // hits the card's lower edge: squashed, bounces
-      { ...ksq(c1.x, c1.y - from.h * .3, SQ * .85, SQ * 1.15), offset:.74, easing:'cubic-bezier(.45,0,.55,1)' },   // shoots up above the card's middle
+      { ...ksq(c1.x, from.t + from.h - SQ * 1.3, SQ * .8, SQ * 2.1, DROP_R), offset:.66, easing:'cubic-bezier(.2,.6,.4,1)' },   // pulled up out of the edge like a drop
+      { ...ksq(c1.x, c1.y - from.h * .3, SQ * .85, SQ * 1.15), offset:.76, easing:'cubic-bezier(.45,0,.55,1)' },   // the drop flies up above the card's middle, rounding off
       { ...ksq(c1.x, c1.y),                         offset:.88, easing:'cubic-bezier(.3,.6,.4,1)' },     // down to the card's centre
       { ...kf(from, 0, cardR),                     offset:1 }                                          // and only there turns into the card
     ], { duration:1000, fill:'forwards' });
