@@ -494,9 +494,9 @@ html.case-lock{ overflow:hidden; }
 .case-item p{ margin:10px 0 0; font-size:16px; line-height:1.6; }
 .case-item .why{ margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); color:var(--muted); }
 .case-item .why b{ color:var(--ink); font-weight:600; }
-.case-stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin:24px 0 0; }
+.case-stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin:24px 0 0; }
 .case-stats div{ padding:22px 20px; border-radius:20px; background:var(--surface); border:1px solid var(--line); }
-.case-stats strong{ display:block; font-family:var(--display); font-weight:700; font-size:clamp(36px,6vw,48px); line-height:1; letter-spacing:-.03em; }
+.case-stats strong{ color:#60A5FA; font-variant-numeric:tabular-nums; display:block; font-family:var(--display); font-weight:700; font-size:clamp(30px,4.6vw,40px); line-height:1; letter-spacing:-.03em; }
 .case-stats span{ display:block; margin-top:8px; font-size:14px; color:var(--muted); }
 .case-end{ margin:56px 0 0; text-align:center; }
 @media (max-width:640px){ .case-hero{ border-radius:22px; } .case-hero img{ width:34%; opacity:.9; } .case-item{ padding:18px; } }
@@ -2384,6 +2384,20 @@ function caseHTML(title) {
     <dl class="case-meta">${c.meta.map(m => `<div><dt>${esc(m[0])}</dt><dd>${esc(m[1])}</dd></div>`).join('')}</dl>
     ${c.sections.map(sec).join('')}</article>`;
 }
+/* the figures start at zero and run up to their value once they scroll into view */
+function countUp(root) {
+  const els = [...root.querySelectorAll('.case-stats strong')];
+  const parse = el => { const m = /^(\D*)(\d+(?:\.\d+)?)(.*)$/.exec(el.textContent.trim()); return m ? { pre:m[1], n:parseFloat(m[2]), dec:(m[2].split('.')[1] || '').length, suf:m[3] } : null; };
+  els.forEach(el => { const v = parse(el); if (!v || reduce) return; el._v = v; el.textContent = v.pre + (0).toFixed(v.dec) + v.suf; });
+  if (reduce || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    const el = e.target, v = el._v; if (!v) return; const t0 = performance.now(), dur = 1400 + Math.min(v.n, 100) * 6;
+    const step = now => { const p = Math.min(1, (now - t0) / dur), k = 1 - Math.pow(1 - p, 3); el.textContent = v.pre + (v.n * k).toFixed(v.dec) + v.suf; if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }), { threshold:.9 });
+  els.forEach(el => io.observe(el));
+}
 /* the case study opens downwards in place (and folds back up), no separate screen */
 function toggleCase(btn, body, title) {
   if (!body) return;
@@ -2391,7 +2405,7 @@ function toggleCase(btn, body, title) {
   btn.setAttribute('aria-expanded', String(open));
   const ms = reduce ? 0 : 520, ease = 'cubic-bezier(.2,.8,.2,1)';
   if (open) {
-    body.innerHTML = caseHTML(title); body.hidden = false;
+    body.innerHTML = caseHTML(title); body.hidden = false; countUp(body);
     const h = body.scrollHeight; body.style.height = '0px';
     const an = body.animate([{ height:'0px', opacity:0 }, { height:h + 'px', opacity:1 }], { duration:ms, easing:ease });
     body.style.height = h + 'px';
