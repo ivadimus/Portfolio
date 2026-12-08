@@ -2052,8 +2052,6 @@ function mountDeck(p, holder, maxW, maxH) {
     arm();
   }
   function go(dir) { if (busy || N < 2) return; busy = true; show(cur + dir); setTimeout(() => busy = false, 450); }
-  dev.addEventListener('wheel', e => { const dir = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) > 0 ? 1 : -1; if (cur + dir < 0 || cur + dir > N - 1) return;   /* at the first / last screen the page scrolls on */
-    e.preventDefault(); if (Math.abs(e.deltaY) + Math.abs(e.deltaX) > 4) go(dir); }, { passive:false });
   let sx = 0, sy = 0, down = false;
   dev.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.target.closest('video[controls], .deck-play')) return; down = true; sx = e.clientX; sy = e.clientY; });
   /* fingers: swipe sideways to change the screen (also over a video); a tap moves on, except on a video, where it works its controls */
@@ -2065,7 +2063,7 @@ function mountDeck(p, holder, maxW, maxH) {
   dev.addEventListener('pointerup', e => { if (!down) return; down = false; const dx = e.clientX - sx, dy = e.clientY - sy;
     if (Math.hypot(dx, dy) < 8) go(1); else go((Math.abs(dx) > Math.abs(dy) ? -dx : dy) > 0 ? 1 : -1); });
   dots.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) show(+b.dataset.k); });
-  const hint = document.createElement('p'); hint.className = 'deck-hint'; hint.textContent = 'Scroll, swipe or click to change the screen';
+  const hint = document.createElement('p'); hint.className = 'deck-hint'; hint.textContent = 'Swipe or click to change the screen';
   const stg = document.createElement('div'); stg.className = 'deck-stage' + (p.floatSides ? ' sides-stage' : '') + (p.reserveSides ? ' reserve' : ''); stg.append(dev);
   (p.floaters || []).forEach((it, i) => { const src = typeof it === 'string' ? it : it.src, f = document.createElement('img'); f.className = 'deck-float deck-float' + i + (p.floatAround ? ' around' : '') + (p.floatSides ? ' sides ' + (it.cls || '') : ''); f.src = src; f.alt = ''; f.draggable = false; f.setAttribute('aria-hidden', 'true'); stg.append(f); });
   if (p.mascot) { const m = document.createElement('img'); m.className = 'deck-mascot' + (p.mascotLeft ? ' left' : '') + (p.mascotNoFlip ? ' noflip' : '') + (p.mascotCls ? ' ' + p.mascotCls : ''); m.src = p.mascot; m.alt = ''; m.draggable = false; m.setAttribute('aria-hidden', 'true'); stg.append(m); }
