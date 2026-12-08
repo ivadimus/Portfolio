@@ -389,6 +389,8 @@ img{ max-width:100%; }
 .app-actions{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:14px; margin-top:clamp(6px,1vw,14px); }
 .app-actions:has(.wires-open:not([hidden])){ margin-top:28px; }
 .wires-open{ display:flex; justify-content:center; margin-top:0; }
+.jump.wires-btn[aria-expanded="true"] svg{ rotate:180deg; }
+.jump.wires-btn svg{ transition:rotate .25s; }
 .jump.wires-btn{ background:#fff; color:#0D1022; box-shadow:inset 0 0 0 1px var(--line), 0 8px 18px -12px rgba(10,14,40,.35); height:52px; padding:0 24px 0 28px; font:700 16px/1 var(--text); }
 .wires-open[hidden]{ display:none; }
 .jump svg{ width:16px; height:16px; animation:jumpNudge 1.8s ease-in-out infinite; }
@@ -1559,7 +1561,7 @@ function projectHTML(it, i) {
       <div class="app-proto wrap"><h3 class="proto-label" data-proto-label hidden></h3><div class="proto-view-box"><button class="proto-view" type="button" data-proto-view>View Prototype<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9z" fill="currentColor"/></svg></button></div><div class="proto-stage" data-app-proto></div></div>
       <div class="app-proto app-proto2 wrap" data-app-proto2 hidden><h3 class="proto-label" data-proto2-label></h3><div class="proto-stage" data-app-proto2-stage></div></div>
       <div class="app-actions wrap" data-actions>
-        <div class="wires-open" data-wires-open-box hidden><button class="jump wires-btn" type="button" data-wires-open>Wireframes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="wires-open" data-wires-open-box hidden><button class="jump wires-btn" type="button" data-wires-open aria-expanded="false">Wireframes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
         <div class="case-open" data-case-box hidden><button class="case-btn" type="button" data-case aria-expanded="false">Case study<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>
       </div>
       <div class="case-body wrap" data-case-body hidden></div>
@@ -2660,8 +2662,15 @@ function initApps(it) {
   const wOpenBox = $('[data-wires-open-box]', pageEl);
   $('[data-case]', pageEl).addEventListener('click', e => toggleCase(e.currentTarget, $('[data-case-body]', pageEl), apps[cur()].title));
   let wiresShown = false;
-  $('[data-wires-open]', pageEl).addEventListener('click', () => {
-    wiresShown = true; wOpenBox.hidden = true; wires.hidden = false;
+  const wBtn = $('[data-wires-open]', pageEl);
+  wBtn.addEventListener('click', () => {
+    if (wiresShown) {   /* the same button closes the board again */
+      wiresShown = false; wBtn.setAttribute('aria-expanded', 'false');
+      if (reduce || !wires.animate) { wires.hidden = true; return; }
+      wires.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateY(24px)' }], { duration:260, easing:'ease-in' }).onfinish = () => { if (!wiresShown) wires.hidden = true; };
+      return;
+    }
+    wiresShown = true; wBtn.setAttribute('aria-expanded', 'true'); wires.hidden = false;
     wires.animate([{ opacity:0, transform:'translateY(24px)' }, { opacity:1, transform:'none' }], { duration:420, easing:'cubic-bezier(.2,.8,.2,1)' });
     const y = wires.getBoundingClientRect().top - pageEl.getBoundingClientRect().top + pageEl.scrollTop - 90;
     pageEl.scrollTo({ top:y, behavior: reduce ? 'auto' : 'smooth' });
@@ -2809,7 +2818,7 @@ function initApps(it) {
     const vb = $('[data-proto-view]', pageEl); if (vb) vb.parentElement.hidden = !(run && withProto(k));
     if (k !== wires._k) { wiresShown = false; wires._k = k; }
     wires.hidden = !w || !run || !wiresShown;
-    wOpenBox.hidden = !w || !run || wiresShown;
+    wOpenBox.hidden = !w || !run; wBtn.setAttribute('aria-expanded', String(!!wiresShown));
     if (w) {
       wiresNote.textContent = w.note || 'The flows behind the prototype, on a zoomable board.';
       wiresStrip.replaceChildren(...(w.thumbs || []).map((t, n) => {
