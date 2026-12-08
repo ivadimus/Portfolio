@@ -950,7 +950,8 @@ const PROJECTS = [
       { title:'1Platform', text:'One workspace for three B2B tools: PoC management, load testing and QA, with a shared shell and product switcher.',
         colors:['#0B1A30','#1E88E5','#16B8A6'], icon:"data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20220%2060%22%3E%3Crect%20x=%2218%22%20y=%2212%22%20width=%2212%22%20height=%2236%22%20rx=%223%22%20fill=%22%2316B8A6%22%20transform=%22skewX%28-12%29%22/%3E%3Ctext%20x=%2240%22%20y=%2243%22%20font-family=%22Inter%2CHelvetica%2CArial%2Csans-serif%22%20font-weight=%22800%22%20font-size=%2236%22%20letter-spacing=%22-1%22%20fill=%22%230B1A30%22%3EPlatform%3C/text%3E%3C/svg%3E", iconWide:true,
         tools:'Figma, Claude Code',
-        prototype:{ type:'url', src:'protos/oneplatform/index.html', device:'laptop', poster:'protos/covers/oneplatform.jpg', title:'1Platform prototype' } }
+        prototype:{ type:'url', src:'protos/oneplatform/index.html', device:'laptop', poster:'protos/covers/oneplatform.jpg', title:'1Platform prototype' },
+        wireframes:{ label:'Case study', src:'protos/oneplatform/case-study.html#wireframes', note:'What prooV does, the problem, three navigation options and the decisions behind four key screens.', thumbs:[{ src:'protos/thumbs/oneplatform-0.jpg', cap:'Shell and product switcher' }, { src:'protos/thumbs/oneplatform-1.jpg', cap:'PoC dashboard' }, { src:'protos/thumbs/oneplatform-2.jpg', cap:'Deploy to AWS' }, { src:'protos/thumbs/oneplatform-3.jpg', cap:'Live load test' }] } }
     ] }
 ];
 
@@ -2174,6 +2175,7 @@ function initApps(it) {
     wOpenBox.hidden = !w || !run || wiresShown;
     if (w) {
       wiresNote.textContent = w.note || 'The flows behind the prototype, on a zoomable board.';
+      { const t = w.label || 'Wireframes', ob = $('[data-wires-open]', pageEl), h3 = $('.wires-top h3', wires); if (ob && ob.firstChild) ob.firstChild.textContent = t; if (h3) h3.textContent = t; }   // e.g. 'Case study'
       wiresStrip.replaceChildren(...(w.thumbs || []).map((t, n) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'wthumb';
         b.setAttribute('aria-label', `Open wireframes: ${t.cap}`);
