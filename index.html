@@ -2092,6 +2092,31 @@ const CASES = {
       { h:'Outcome',
         paras:['The feature delivered its goal of partner play. It added a social reason to return, gave players a long, visible goal to reach together, and contributed measurable revenue to the game.'] }
     ]
+  },
+  'Cheese Rally': {
+    lede:'A chase event where a mouse racing a cheese car leads players through level after level to overtake the other racers.',
+    meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer, end-to-end feature ownership'],['Type','Linear chase event'],['Status','Shipped about two and a half years ago, still in the game']],
+    sections:[
+      { h:'The challenge',
+        paras:['Cheese Rally asks the player to play the core game continuously, clear as many levels as fast as possible and overtake the other participants. The goals were tied to a reward loop, progression, engagement and retention, since players come back for the prizes.'],
+        goal:{ label:'Goal', text:'Drive engagement: get players to play several sessions in a row, come back more often and clear many levels back to back.' } },
+      { h:'My role',
+        paras:['I owned the feature end to end and thought through every detail. I wrote a detailed brief for the sound designer, with examples of the sounds I wanted, and detailed briefs for the artists. I also did a lot by hand and drew some of the buttons and cars. I designed the event icon in Saga as well, including how its numbers change while the player moves forward.'] },
+      { h:'Design decisions',
+        paras:['These decisions shipped in the final feature.'],
+        items:[
+          { h:'A ranking that punishes a lost level', p:'Losing a level lowers the player in the ranking, as in a tournament. To avoid losing, players use boosters, wilds and helpers, or pay. Prizes go to the first three places. The race has three stages, each with its own chest, and on the last stage the player can win a prize card that picks any missing album card. The prize depends on the player’s level and segment.', why:'A visible ranking where every loss costs a place turns each level into a decision, which is what keeps a player in continuous play. The album card gives a second, collection-driven reason to finish the race.' },
+          { h:'Oscar, the presenter', p:'Oscar is a mouse racing a cheese car, which gives the event its name. He stands on the left of the event screen. I directed all of his animations: his look and smile, joy at a win, jumping, scratching his ear when the player is idle, and reactions to progress, a loss and the main prize. The animators made them from my briefs and I reviewed the result.', why:'A character who reacts to what the player does makes the race feel personal and keeps the screen alive even when the player is idle.' },
+          { h:'Cones instead of new tracks', p:'The Economy Group asked for races with two or three participants instead of five, for different segments and difficulty. Rather than redrawing the tracks, I closed the extra lanes with cones.', why:'One track serves every field size, so art and engineering cost stayed flat while the economy team gained a tuning lever.' },
+          { h:'The place panel in Level Start', p:'A panel on the left of Level Start shows the player their place every time they enter the core game. I designed it with the animations for opening it and for moving up or down the ranking.', why:'Showing the standing at the moment of starting a level ties each level to the race, so the player always knows what the next win or loss is worth.' },
+          { h:'Join the Race', p:'In Saga a badge shows that the race is open. In Level Start a panel with a themed picture of little cars and a Join the Race button lets the player join right before entering a level. I came up with the picture too.', why:'Joining at the moment of play removes a detour through a separate screen and lowers the cost of entry.' }
+        ] },
+      { h:'Impact',
+        paras:['Cheese Rally reached its goal. Management liked it and players responded well: the event pushed them to play more, to play more often and to clear many levels in a row. More players took part, and the feature raised engagement, session time and return to the game.'],
+        stats:[['+8%','Player engagement'],['+10%','Time in game']] },
+      { h:'Outcome',
+        paras:['The feature delivered what it was built for: continuous play, driven by a ranking players wanted to climb. The main lesson for later events is the balance between effort and prize. The last stages ask for many levels in a row, so tuning their prizes to that effort is the clearest place to improve a future race.'] }
+    ]
   }
 };
 const caseOf = title => CASES[title] || null;
