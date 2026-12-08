@@ -498,7 +498,10 @@ html.case-lock{ overflow:hidden; }
 .case-stats div{ padding:22px 20px; border-radius:20px; background:var(--surface); border:1px solid var(--line); }
 .case-stats strong{ color:#60A5FA; font-variant-numeric:tabular-nums; display:block; font-family:var(--display); font-weight:700; font-size:clamp(30px,4.6vw,40px); line-height:1; letter-spacing:-.03em; }
 .case-stats span{ display:block; margin-top:8px; font-size:14px; color:var(--muted); }
-.case-end{ margin:56px 0 0; text-align:center; }
+.case-end{ margin:48px 0 0; text-align:center; }
+.case-top{ display:inline-flex; align-items:center; gap:8px; height:46px; padding:0 22px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:600 15px/1 var(--text); cursor:pointer; transition:transform .2s, border-color .2s; }
+.case-top:hover{ border-color:var(--ink); transform:translateY(-2px); }
+.case-top svg{ width:20px; height:20px; }
 @media (max-width:640px){ .case-hero{ border-radius:22px; } .case-hero img{ width:34%; opacity:.9; } .case-item{ padding:18px; } }
 @media (prefers-reduced-motion:reduce){ #case{ transition:none; } }
 
@@ -2387,7 +2390,8 @@ function caseHTML(title) {
   const sec = (x, n) => `<section class="case-sec"><span class="case-num">${num(n)}</span><h2>${esc(x.h)}</h2>${(x.paras || []).map(p => `<p>${esc(p)}</p>`).join('')}${x.stats ? `<div class="case-stats">${x.stats.map(t => `<div><strong>${esc(t[0])}</strong><span>${esc(t[1])}</span></div>`).join('')}</div>` : ''}${x.note ? `<p class="case-note">${esc(x.note)}</p>` : ''}${x.goal ? `<div class="case-goal"><b>${esc(x.goal.label)}</b>${esc(x.goal.text)}</div>` : ''}${x.list ? `<ul>${x.list.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${x.items ? `<ul class="case-items">${x.items.map(i => `<li class="case-item"><h3>${esc(i.h)}</h3><p>${esc(i.p)}</p>${i.why ? `<p class="why"><b>${esc(i.whyLabel || 'Why')}:</b> ${esc(i.why)}</p>` : ''}</li>`).join('')}</ul>` : ''}</section>`;
   return `<article class="case-in"><p class="case-lede-inline case-sec" style="padding-top:12px"><span class="case-num">Case study</span></p><p class="case-lede" style="color:inherit;max-width:none;margin:0 0 4px;opacity:1;font-size:clamp(19px,2.6vw,24px);font-weight:600">${esc(c.lede)}</p>
     <dl class="case-meta">${c.meta.map(m => `<div><dt>${esc(m[0])}</dt><dd>${esc(m[1])}</dd></div>`).join('')}</dl>
-    ${c.sections.map(sec).join('')}</article>`;
+    ${c.sections.map(sec).join('')}
+    <div class="case-end"><button class="case-top" type="button" data-case-top><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to top</button></div></article>`;
 }
 /* the figures start at zero and run up to their value once they scroll into view */
 function countUp(root) {
@@ -2403,6 +2407,7 @@ function countUp(root) {
   }), { threshold:.9 });
   els.forEach(el => io.observe(el));
 }
+document.addEventListener('click', e => { if (e.target.closest('[data-case-top]')) pageEl.scrollTo({ top:0, behavior:reduce ? 'auto' : 'smooth' }); });
 /* the case study opens downwards in place (and folds back up), no separate screen */
 function toggleCase(btn, body, title) {
   if (!body) return;
