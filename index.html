@@ -1795,7 +1795,7 @@ function mountProto(p, holder, maxW, maxH, withCover, gate) {
     return;
   }
   /* websites: don't load until the visitor starts the prototype, so the splash screen plays from the start */
-  const lazy = (withCover || gate) && kind === 'laptop' && p.type !== 'html';
+  const lazy = (withCover && kind === 'laptop' && p.type !== 'html') || (gate && p.type === 'url');
   if (p.type === 'html') f.srcdoc = p.html; else if (lazy) { f.dataset.src = protoSrc(p); if (p.poster) scr.style.background = `#0b0d17 url("${p.poster}") top/cover no-repeat`; } else f.src = protoSrc(p);
   scr.append(f);
   if (withCover) {
@@ -1811,7 +1811,7 @@ function mountProto(p, holder, maxW, maxH, withCover, gate) {
 }
 /* websites and dashboards: a dark veil with "View Prototype"; the page loads only after the click, so its splash screen plays from the start. Phones keep the full-screen opener. */
 function addVeil(scr, p, openFull) {
-  const inPlace = /^(laptop|desktop)$/.test((p || {}).device || '');
+  const inPlace = true;   // prototypes open right where they are, nothing pops up
   const fr = scr.querySelector('iframe');
   const v = document.createElement('div'); v.className = 'proto-veil';
   v.innerHTML = '<button class="proto-veil-btn" type="button">' + (inPlace ? 'View Prototype' : 'Prototype') + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9z" fill="currentColor"/></svg></button>';
@@ -2737,6 +2737,44 @@ const CASES = {
 };
 /* ---------- Design System data: read from each working prototype (colours, type, radii, shadows) ---------- */
 const DESIGN = {
+  'Pick a Pier': {
+    note:'Calm, nautical and trustworthy: deep navy on a pale sea-mist ground, sea blue for actions, green for confirmed berths. Light and dark themes.',
+    colors:[
+      ['Brand & accent',[['Navy','#0E1F3F','Headings, primary text'],['Sea blue','#1FA6E0','Primary accent'],['Blue','#1F7FC0','Links, active'],['Deep blue','#1A5FB0','Pressed, charts']]],
+      ['Status',[['Available','#0B6B4C','Confirmed, free berth'],['Mint','#DDF3EA','Available background'],['Amber','#F2A900','Rating, attention']]],
+      ['Light theme',[['Ground','#EEF2F7','Screen background'],['Card','#FFFFFF','Cards, sheets'],['Muted','#5E6B80','Secondary text'],['Line','#D5DCE6','Borders'],['Tint','#E9F8FF','Selected fills'],['Mist','#DCE9FB','Chips, map water']]],
+      ['Dark theme',[['Ground','#0A1120','Screen background'],['Card','#121C30','Cards, sheets'],['Ink','#E3EAF6','Primary text'],['Muted','#93A1B8','Secondary text'],['Line','#24314A','Borders']]]
+    ],
+    fonts:[{n:'Plus Jakarta Sans',r:'Headlines and numbers',w:'600 · 700 · 800',g:'Plus+Jakarta+Sans:wght@400;500;600;700;800'},{n:'Inter',r:'Interface text',w:'400 · 500 · 600',g:'Inter:wght@400;500;600'}],
+    scale:[['Screen title',32,600,0],['Section title',20,700,0],['Button',16,600,0],['Body',14,400,1],['Label',13,500,1],['Caption',12.5,400,1]],
+    radii:[['Chip',12],['Control',14],['Card',16],['Panel',20],['Sheet',24]],
+    shadows:[['Card','0 12px 34px 0 rgba(14,31,63,.14)']]
+  },
+  'Mobfox': {
+    note:'Clean ad-tech dashboard on iPhone: deep sea-teal brand on cool white, a dark hero, and green or red only for results.',
+    colors:[
+      ['Brand',[['Navy','#082F49','Hero, dark screens'],['Ocean','#0C4A6E','Headers, gradients'],['Teal','#0E7490','Primary actions'],['Teal light','#0891B2','Hover, links'],['Cyan','#67E8F9','Highlights on dark'],['Violet','#6D28D9','Secondary data']]],
+      ['Neutrals',[['Ink','#0F172A','Headings'],['Slate','#475569','Body text'],['Muted','#64748B','Secondary text'],['Line','#E2E8F0','Borders'],['Ground','#F8FAFC','Screen background'],['Black','#0A0D12','Dark screen']]],
+      ['Status',[['Positive','#059669','Growth, paid'],['Positive bg','#D1FAE5','Positive fill'],['Negative','#E11D48','Drop, error'],['Negative bg','#FFE4E6','Negative fill']]]
+    ],
+    fonts:[{n:'SF Pro (system)',css:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif",r:'iPhone system font, Inter as the fallback elsewhere',w:'400 · 600 · 700 · 800',g:null}],
+    scale:[['Hero number',38,800,0],['Large figure',26,800,0],['Title',24,700,0],['Card title',17,700,0],['Button',16,600,0],['Body',15,400,0],['Label',14,400,0],['Caption',13,400,0]],
+    radii:[['Tag',8],['Control',14],['Card',16],['Device',28],['Pill',99]],
+    shadows:[]
+  },
+  'Scan4Me': {
+    note:'A dark, camera-first scanner: graphite surfaces, one electric blue with a cyan glow, and clear signal colours for success, warning and error.',
+    colors:[
+      ['Brand & accent',[['Electric blue','#2F7BFF','Primary, scan frame'],['Sky','#3CA8FA','Links, icons'],['Cyan','#3FE0F2','Glow, gradient end']]],
+      ['Surfaces',[['Ground','#12151B','App background'],['Surface','#1C2129','Cards, bars'],['Surface 2','#252B36','Raised controls'],['Stroke','#2E3542','Borders'],['Canvas','#0C0F13','Camera and page canvas']]],
+      ['Text',[['Text','#EEF2F8','Primary text'],['Muted','#8B95A7','Secondary text']]],
+      ['Signals',[['Success','#3FD89A','Saved, done'],['Warning','#FFC44D','Check, low quality'],['Danger','#FF5D6C','Error, delete']]]
+    ],
+    fonts:[{n:'Inter',r:'All interface text',w:'400 · 500 · 600 · 700 · 800',g:'Inter:wght@400;500;600;700;800'}],
+    scale:[['Screen title',22,800,0],['Title',19,700,0],['Button',16,600,0],['Row title',15,600,0],['Body',13,400,0],['Label',12,700,0],['Micro label',10.5,600,0]],
+    radii:[['Tag',6],['Control',10],['Chip',12],['Card',14],['Sheet',16],['Pill',999]],
+    shadows:[['Scan glow','0 0 8px 2px rgba(47,123,255,.75), 0 0 18px 4px rgba(63,224,242,.45)']]
+  },
   'MAGOS': {
     note:'Dark-first security console with a light twin. One violet accent on neutral graphite, status colours kept separate.',
     colors:[
@@ -2827,13 +2865,14 @@ const DESIGN = {
 const dsOf = t => DESIGN[t] || null;
 const dsInk = h => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#101528' : '#FFFFFF'; };
 function dsLoadFonts(d) {
-  const q = d.fonts.map(f => 'family=' + f.g).join('&'); if (!q) return;
+  const q = d.fonts.filter(f => f.g).map(f => 'family=' + f.g).join('&'); if (!q) return;
   const id = 'ds-fonts-' + q; if (document.getElementById(id)) return;
   const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + q + '&display=swap'; document.head.appendChild(l);
 }
 function dsHTML(title) {
   const d = dsOf(title); if (!d) return '';
-  const fam = i => `'${d.fonts[i] ? d.fonts[i].n : d.fonts[0].n}',system-ui,sans-serif`;
+  const ff = f => f.css || `'${f.n}',system-ui,sans-serif`;
+  const fam = i => ff(d.fonts[i] || d.fonts[0]);
   const total = d.colors.reduce((n, g) => n + g[1].length, 0);
   return `<div class="ds-card">
     <header class="ds-head"><div><h3>Design System</h3><p>${esc(d.note)}</p></div><span class="ds-tag">${esc(title)}</span></header>
@@ -2841,7 +2880,7 @@ function dsHTML(title) {
       ${d.colors.map(g => `<div class="ds-group"><h5>${esc(g[0])}</h5><div class="ds-sws">${g[1].map(c => `<button class="ds-sw" type="button" data-ds-copy="${c[1]}" style="--c:${c[1]};--t:${dsInk(c[1])}" aria-label="${esc(c[0])} ${c[1]}, click to copy"><span class="ds-chip"><em>Copied</em></span><b>${esc(c[0])}</b><code>${c[1]}</code><i>${esc(c[2])}</i></button>`).join('')}</div></div>`).join('')}
     </section>
     <section class="ds-sec"><h4>Typefaces<span>${d.fonts.length}</span></h4>
-      <div class="ds-fonts">${d.fonts.map(f => `<div class="ds-font"><div class="ds-aa" style="font-family:'${f.n}',system-ui,sans-serif">Aa</div><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i><span>${esc(f.w)}</span><a href="https://fonts.google.com/specimen/${f.g.split(':')[0]}" target="_blank" rel="noopener">Google Fonts ↗</a></div><p style="font-family:'${f.n}',system-ui,sans-serif">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</p></div>`).join('')}</div>
+      <div class="ds-fonts">${d.fonts.map(f => `<div class="ds-font"><div class="ds-aa" style="font-family:${ff(f)}">Aa</div><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i><span>${esc(f.w)}</span>${f.g ? `<a href="https://fonts.google.com/specimen/${f.g.split(':')[0]}" target="_blank" rel="noopener">Google Fonts ↗</a>` : ''}</div><p style="font-family:${ff(f)}">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</p></div>`).join('')}</div>
     </section>
     <section class="ds-sec"><h4>Type scale<span>${d.scale.length}</span></h4>
       <div class="ds-scale">${d.scale.map(s => `<div class="ds-ty"><div class="ds-ty-m"><b>${esc(s[0])}</b><span>${s[1]}px · ${s[2]}</span></div><div class="ds-ty-s" style="font-family:${fam(s[3])};font-weight:${s[2]};font-size:${Math.min(s[1], 64)}px">The quick brown fox</div></div>`).join('')}</div>
