@@ -444,6 +444,55 @@ img{ max-width:100%; }
 .game-play:focus-visible{ outline:2px solid var(--ink); outline-offset:6px; border-radius:999px; }
 .game-feat-sub{ margin:-14px 0 0; display:flex; align-items:center; justify-content:center; gap:10px; font-size:18px; color:var(--ink); }   /* white like the heading; dark in the light theme */
 .game-feat-sub svg{ width:34px; height:26px; flex:none; position:relative; top:5px; animation:swipeHint 2.4s ease-in-out infinite; }
+
+/* ============ CASE STUDY ============ */
+html.case-lock{ overflow:hidden; }
+.case-open{ display:flex; justify-content:center; margin-top:clamp(28px,4vw,48px); }
+.case-open[hidden]{ display:none; }
+.case-btn{ display:inline-flex; align-items:center; gap:10px; height:48px; padding:0 22px 0 24px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:600 15px/1 var(--text); cursor:pointer; transition:border-color .25s, transform .2s, box-shadow .25s; }
+.case-btn:hover{ border-color:var(--ink); transform:translateY(-1px); box-shadow:0 12px 26px -14px rgba(10,14,40,.45); }
+.case-btn svg{ width:18px; height:18px; }
+.mcase{ display:flex; margin:14px auto 0; }
+#case{ position:fixed; inset:0; z-index:90; background:var(--bg); color:var(--ink); opacity:0; transition:opacity .3s ease; }
+#case[hidden]{ display:none; }
+#case.open{ opacity:1; }
+.case-scroll{ position:absolute; inset:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:0 max(16px, env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 72px) max(16px, env(safe-area-inset-left,0px)); }
+.case-x{ position:absolute; top:calc(env(safe-area-inset-top,0px) + 16px); right:max(16px, env(safe-area-inset-right,0px)); width:48px; height:48px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; z-index:2; box-shadow:var(--shadow-sm); }
+.case-x svg{ width:22px; height:22px; }
+.case-in{ max-width:760px; margin:0 auto; }
+.case-hero{ margin:calc(env(safe-area-inset-top,0px) + 72px) 0 0; padding:clamp(28px,5vw,52px); border-radius:28px; color:#fff; position:relative; overflow:hidden; isolation:isolate; }
+.case-hero::after{ content:""; position:absolute; inset:0; background:radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.22), transparent 55%); z-index:-1; }
+.case-hero img{ position:absolute; right:clamp(8px,4vw,40px); bottom:-8%; width:min(38%,240px); filter:drop-shadow(0 18px 24px rgba(0,0,0,.35)); z-index:-1; }
+.case-kicker{ margin:0 0 14px; font-size:13px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; opacity:.85; }
+.case-title{ margin:0; font-family:var(--display); font-weight:700; font-size:clamp(38px,7vw,64px); line-height:1; letter-spacing:-.03em; }
+.case-lede{ margin:18px 0 0; max-width:30ch; font-size:clamp(17px,2.4vw,21px); line-height:1.4; opacity:.95; }
+.case-meta{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:22px 28px; margin:36px 0 0; padding:0 0 32px; border-bottom:1px solid var(--line); }
+.case-meta dt{ font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.case-meta dd{ margin:6px 0 0; font-size:16px; line-height:1.4; }
+.case-sec{ padding:clamp(36px,6vw,60px) 0 0; }
+.case-num{ font-size:13px; font-weight:600; letter-spacing:.12em; color:var(--muted); }
+.case-sec h2{ margin:8px 0 0; font-family:var(--display); font-weight:700; font-size:clamp(26px,4vw,36px); line-height:1.1; letter-spacing:-.02em; }
+.case-sec p{ margin:16px 0 0; font-size:17px; line-height:1.65; }
+.case-sec ul{ margin:16px 0 0; padding:0 0 0 1.2em; font-size:17px; line-height:1.6; }
+.case-sec li{ margin:6px 0; }
+.case-sec ul.case-items{ padding:0; }
+.case-sec ul.case-items li{ margin:0; }
+.case-goal{ margin:22px 0 0; padding:20px 22px; border-radius:18px; background:var(--surface); border:1px solid var(--line); font-size:17px; line-height:1.55; }
+.case-goal b{ display:block; margin:0 0 6px; font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.case-sec ul.case-items, .case-items{ display:grid; gap:14px; margin:24px 0 0; padding:0; list-style:none; }
+.case-item{ padding:22px 24px; border-radius:20px; border:1px solid var(--line); background:var(--bg); }
+.case-item h3{ margin:0; font-family:var(--display); font-weight:600; font-size:20px; letter-spacing:-.01em; }
+.case-item p{ margin:10px 0 0; font-size:16px; line-height:1.6; }
+.case-item .why{ margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); color:var(--muted); }
+.case-item .why b{ color:var(--ink); font-weight:600; }
+.case-stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin:24px 0 0; }
+.case-stats div{ padding:22px 20px; border-radius:20px; background:var(--surface); border:1px solid var(--line); }
+.case-stats strong{ display:block; font-family:var(--display); font-weight:700; font-size:clamp(36px,6vw,48px); line-height:1; letter-spacing:-.03em; }
+.case-stats span{ display:block; margin-top:8px; font-size:14px; color:var(--muted); }
+.case-end{ margin:56px 0 0; text-align:center; }
+@media (max-width:640px){ .case-hero{ border-radius:22px; } .case-hero img{ width:34%; opacity:.9; } .case-item{ padding:18px; } }
+@media (prefers-reduced-motion:reduce){ #case{ transition:none; } }
+
 @keyframes swipeHint{ 0%,100%{ translate:-3px 0; } 50%{ translate:3px 0; } }
 @media (prefers-reduced-motion:reduce){ .game-feat-sub svg{ animation:none; } }
 @media (max-width:640px){ .game-feat-sub{ display:none; } }   /* phones list the features one under another */
@@ -767,6 +816,11 @@ html:not(.vt-rev)::view-transition-new(root){ clip-path:circle(0px at var(--vx,5
   <button class="lb-btn" id="proto-close" type="button" aria-label="Close prototype"></button>
 </div>
 
+<div id="case" role="dialog" aria-modal="true" aria-label="Case study" hidden>
+  <div class="case-scroll"><article class="case-in" id="case-in"></article></div>
+  <button class="case-x" id="case-x" type="button" aria-label="Close case study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+
 <div id="lb" role="dialog" aria-modal="true" aria-label="Image viewer">
   <div id="lb-media"></div>
   <button class="lb-btn" id="lb-close" type="button" aria-label="Close"></button>
@@ -879,7 +933,7 @@ const PROJECTS = [
     coverArt:{ type:'phone', loopFrom:0.75, logo:'protos/game/sgh-logo-new.webp', shot:'protos/game/intro5.mp4', poster:'protos/game/intro5.jpg' },   // video plays only while the card is selected
     text:'Solitaire Grand Harvest at Playtika\nUI/UX for Retention features, Social features, LiveOps events and Rewards',
     facts:{ Focus:'Retention, LiveOps', Platforms:'iOS, Android', Tools:'Figma, Photoshop' },
-    split:true, tools:'Figma, Photoshop', appDevice:'phoneL',
+    split:true, appDevice:'phoneL',
     game:{ loopFrom:0.75, screenLogo:'protos/game/sgh-logo-new.webp', title:'Solitaire Grand Harvest', image:'protos/game/sgh-logo.png', play:'https://www.solitairegrandharvest.com/play/', clip:'protos/game/intro5.mp4', poster:'protos/game/intro5.jpg', kind:'Mobile Game' },
     colors:['#2563EB','#1E3A8A','#60A5FA'], cover:null, hero:null, images:[], ratio:'16/9',
     /* Features of the game on the arc. video: path to an mp4 of the feature (landscape), or null until added. */
@@ -1414,6 +1468,7 @@ function projectHTML(it, i) {
       </div>
       <div class="app-proto wrap"><h3 class="proto-label" data-proto-label hidden></h3><div class="proto-view-box"><button class="proto-view" type="button" data-proto-view>View Prototype<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9z" fill="currentColor"/></svg></button></div><div class="proto-stage" data-app-proto></div></div>
       <div class="app-proto app-proto2 wrap" data-app-proto2 hidden><h3 class="proto-label" data-proto2-label></h3><div class="proto-stage" data-app-proto2-stage></div></div>
+      <div class="case-open wrap" data-case-box hidden><button class="case-btn" type="button" data-case>Case study<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
       <div class="wires-open wrap" data-wires-open-box hidden><button class="jump" type="button" data-wires-open>Wireframes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <div class="wires wrap" data-wires hidden>
         <div class="wires-card" data-wires-card>
@@ -1954,6 +2009,61 @@ function mountDeck(p, holder, maxW, maxH) {
 
 /* ============ PHONES: projects without the icon arc ============ */
 /* Game features: one under another (title, text, screens). Apps / websites: one project per swipe, prototype already loaded. */
+/* ============ CASE STUDIES ============ */
+/* sections: { h, paras:[], list:[], goal:{ label, text }, items:[{ h, p, why }] }; a feature gets the button only when it has an entry here */
+const CASES = {
+  'Mining Rush': {
+    lede:'A chase-and-collect bonus level that is both a reward and a goal for the player.',
+    meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer, end-to-end feature ownership'],['Scope','Concept, screens, full animation flow, art briefs, feasibility checks with R&D'],['Type','Bonus level with a timed chase'],['Status','Shipped']],
+    sections:[
+      { h:'The challenge',
+        paras:['Solitaire Grand Harvest had only standard levels, each with its own obstacles, such as timed bombs or a frog covering cards. It had no relaxed bonus level where players simply win prizes, a pattern familiar from Candy Crush and Royal Match. The Lucky Wheel existed as a long-term goal, but nothing in the core loop offered a lighter level to aim for.'],
+        goal:{ label:'Goal', text:'Design a bonus level that is fun in itself and doubles as a goal for the player to reach.' } },
+      { h:'My role',
+        paras:['I owned the feature end to end.'],
+        list:['Concept, screens and the complete animation flow','Visual references and feasibility checks with R&D','Briefs for the artists'] },
+      { h:'Design decisions',
+        paras:['Each decision below shipped in the final feature.'],
+        items:[
+          { h:'A mole who leads the way', p:'A mole appears on the saga between levels and invites the player into a gold mine. A timer asks the player to hurry, and the maximum gold depends on the size of the cart.', why:'The invitation gives the bonus level a character and a reason to exist, and the timer creates the sense of urgency the name promises. “Rush” works twice: hurry to reach the mine, then hurry to collect inside it.' },
+          { h:'A cart that grows with progress', p:'The cart grows as the player collects helmets in regular levels. I designed the cart screen, and helmets replaced hammers as the collectible.', why:'Tying the cart to regular play makes the core game feed the bonus level. Hammers were already used by another game, so a new item kept the feature distinct.' },
+          { h:'Down the mole hole', p:'The player enters through a mole hole and descends from the saga to the bottom of the mine in one continuous animation. The transition was my idea and I designed it.', why:'A continuous descent explains where the player is going and keeps the saga and the mine feeling like one world.' },
+          { h:'A parallax popup', p:'In the popup, coins fly out of the window and move separately from it as the player tilts the phone, giving the popup real depth. I found the reference, confirmed with R&D that it was feasible, planned the effect and briefed the artists.', why:'The effect makes the reward moment feel physical. Checking feasibility early kept the scope realistic, and the team delivered it to a high standard.' },
+          { h:'An easy level, built around streaks', p:'The level is easy by design. The win rate was set with the economy team at about 97% of players, and a player cannot lose. There is no time limit and there are many wild cards. If the cards run out, the player keeps the gold already collected. Every 5 cards form a streak, and a level has 4 to 6 streaks. Each streak awards a prize, a booster or a multiplier (x2, x3, x4). Every multiplier takes the player deeper into the mine, where most of the gold lies at the bottom.', why:'A bonus level should feel generous, not stressful. Streaks give a clear rhythm and visible progress, and depth makes the growing multipliers readable at a glance. Every coin flies into the same cart used on the milestone cart screens, so the reward reads as one system.' },
+          { h:'The finish', p:'At the end the coins fly out, the player collects the prize, the mole says see you next time, and the player goes back to playing. I designed the whole animation flow.', why:'A short farewell closes the story and returns the player to the core game without a hard stop.' }
+        ] },
+      { h:'Impact',
+        paras:['Mining Rush shipped and moved the game’s core business metrics.'],
+        stats:[['+10%','Revenue'],['+7%','Player retention'],['+9%','Player engagement']] },
+      { h:'Outcome',
+        paras:['The feature met both halves of its brief. It gave players a relaxed bonus level worth reaching, and it gave the business measurable gains in revenue, retention and engagement. It was implemented to a high standard and well received by management, and the parallax popup was requested for reuse in future features of the game.'] }
+    ]
+  }
+};
+const caseOf = title => CASES[title] || null;
+let caseOpener = null;
+function openCase(title) {
+  const c = caseOf(title); if (!c) return;
+  const g = ITEMS.find(x => x.id === 'game-design'), a = (g && g.apps || []).find(x => x.title === title) || {};
+  const cols = a.colors || ['#2563EB', '#1E3A8A', '#60A5FA'];
+  const num = n => String(n + 1).padStart(2, '0');
+  const sec = (x, n) => `<section class="case-sec"><span class="case-num">${num(n)}</span><h2>${esc(x.h)}</h2>${(x.paras || []).map(p => `<p>${esc(p)}</p>`).join('')}${x.stats ? `<div class="case-stats">${x.stats.map(t => `<div><strong>${esc(t[0])}</strong><span>${esc(t[1])}</span></div>`).join('')}</div>` : ''}${x.goal ? `<div class="case-goal"><b>${esc(x.goal.label)}</b>${esc(x.goal.text)}</div>` : ''}${x.list ? `<ul>${x.list.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${x.items ? `<ul class="case-items">${x.items.map(i => `<li class="case-item"><h3>${esc(i.h)}</h3><p>${esc(i.p)}</p>${i.why ? `<p class="why"><b>Why:</b> ${esc(i.why)}</p>` : ''}</li>`).join('')}</ul>` : ''}</section>`;
+  $('#case-in').innerHTML = `<header class="case-hero" style="background:linear-gradient(150deg,${cols[0]},${cols[1]})"><p class="case-kicker">Case study · Game Design</p><h1 class="case-title">${esc(title)}</h1><p class="case-lede">${esc(c.lede)}</p>${a.glyph ? `<img src="${esc(a.glyph)}" alt="" draggable="false">` : ''}</header>
+    <dl class="case-meta">${c.meta.map(m => `<div><dt>${esc(m[0])}</dt><dd>${esc(m[1])}</dd></div>`).join('')}</dl>
+    ${c.sections.map(sec).join('')}
+    <div class="case-end"><button class="case-btn" type="button" data-case-close>Back to ${esc(title)}</button></div>`;
+  const el = $('#case'); caseOpener = document.activeElement; el.hidden = false; $('.case-scroll', el).scrollTop = 0;
+  requestAnimationFrame(() => { el.classList.add('open'); $('#case-x').focus({ preventScroll:true }); });
+  document.documentElement.classList.add('case-lock');
+}
+function closeCase() {
+  const el = $('#case'); if (el.hidden) return; el.classList.remove('open');
+  setTimeout(() => { el.hidden = true; }, reduce ? 0 : 300); document.documentElement.classList.remove('case-lock');
+  if (caseOpener && caseOpener.focus) caseOpener.focus({ preventScroll:true });
+}
+$('#case-x').addEventListener('click', closeCase);
+$('#case').addEventListener('click', e => { if (e.target.closest('[data-case-close]')) closeCase(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#case').hidden) { e.stopPropagation(); closeCase(); } }, true);
 /* the project icons arrive one after another with a bounce: the middle one first, then the two beside it, then the next two */
 function popIcons(icons) {
   if (reduce) return; const n = icons.length;
@@ -1974,8 +2084,8 @@ function initAppsMobile(it) {
   const W = Math.min(innerWidth, 640) - 32, H = Math.round(innerHeight * .72);
   if (it.game) {
     sec.className = 'mfeats wrap';
-    sec.innerHTML = apps.map((a, k) => `<article class="mfeat"><h3>${esc(a.title)}</h3>${a.text ? `<p>${esc(a.text)}</p>` : ''}<div class="mfeat-stage" data-mf="${k}"></div>${a.prototype && a.prototype.type === 'deck' && deckItems(a.prototype).length ? `<button class="mfeat-full" type="button" data-mfull="${k}">${ICON.rotate}View full screen</button>` : ''}</article>`).join('');
-    sec.addEventListener('click', e => { const b = e.target.closest('[data-mfull]'); if (b) { const a = apps[+b.dataset.mfull]; openFeatureGallery(deckItems(a.prototype), a.title); } });
+    sec.innerHTML = apps.map((a, k) => `<article class="mfeat"><h3>${esc(a.title)}</h3>${a.text ? `<p>${esc(a.text)}</p>` : ''}<div class="mfeat-stage" data-mf="${k}"></div>${a.prototype && a.prototype.type === 'deck' && deckItems(a.prototype).length ? `<button class="mfeat-full" type="button" data-mfull="${k}">${ICON.rotate}View full screen</button>` : ''}${caseOf(a.title) ? `<button class="case-btn mcase" type="button" data-case="${k}">Case study<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>` : ''}</article>`).join('');
+    sec.addEventListener('click', e => { const cb = e.target.closest('[data-case]'); if (cb) { openCase(apps[+cb.dataset.case].title); return; } const b = e.target.closest('[data-mfull]'); if (b) { const a = apps[+b.dataset.mfull]; openFeatureGallery(deckItems(a.prototype), a.title); } });
     const mount = k => { const h = sec.querySelector(`[data-mf="${k}"]`); if (!h || h._m) return; h._m = 1; const a = apps[k];
       if (a.works) mountWorks(a, h, W, H); else if (a.prototype) mountProto(a.prototype, h, W, H, false); };
     if ('IntersectionObserver' in window) {
@@ -2062,6 +2172,7 @@ function initApps(it) {
   const protoBox = $('.app-proto', pageEl);
   const holder2 = $('[data-app-proto2-stage]', pageEl), box2 = $('[data-app-proto2]', pageEl), lab1 = $('[data-proto-label]', pageEl), lab2 = $('[data-proto2-label]', pageEl);
   const wOpenBox = $('[data-wires-open-box]', pageEl);
+  $('[data-case]', pageEl).addEventListener('click', () => openCase(apps[cur()].title));
   let wiresShown = false;
   $('[data-wires-open]', pageEl).addEventListener('click', () => {
     wiresShown = true; wOpenBox.hidden = true; wires.hidden = false;
@@ -2205,6 +2316,7 @@ function initApps(it) {
     box2.hidden = !p2; holder2.replaceChildren();
     if (p2) { lab2.textContent = p2.label || ''; lab2.hidden = !p2.label; mountProto(p2, holder2, holder.clientWidth, Math.min(innerHeight * .74, 780), false); }
     markSide(k);
+    const cbox = $('[data-case-box]', pageEl); if (cbox) cbox.hidden = !(run && caseOf(apps[k].title));
     requestAnimationFrame(placeSide); setTimeout(placeSide, 620);
     const vb = $('[data-proto-view]', pageEl); if (vb) vb.parentElement.hidden = !(run && withProto(k));
     if (k !== wires._k) { wiresShown = false; wires._k = k; }
