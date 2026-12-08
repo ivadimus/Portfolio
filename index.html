@@ -2297,6 +2297,39 @@ const CASES = {
       { h:'Outcome',
         paras:['After launch the feature was a success and ran for two years. Over time it stopped reaching its goal, and players played fewer tournaments, so it was retired. It gave the game its first sense of teams before Social existed, and its two-prize structure and gauge remain a reference for later competitive features.'] }
     ]
+  },
+  'Farm Moments': {
+    lede:'A LiveOps event built around a reward loop: players spin one reel and spend energy to build and upgrade a temporary farm scene.',
+    meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','Senior UX/UI game designer, end-to-end ownership: idea, flows, mechanics, briefs and final build'],['Platforms','iOS, Android'],['Tools','Figma, Photoshop'],['Team','Concept artist, animators, R&D'],['Status','Live; replaced Collections about a year ago']],
+    sections:[
+      { h:'The challenge',
+        paras:['Collections, the previous feature, lost its appeal after three or four years, and Farm Moments was built to replace it. The game economy runs on coins, so the event also had to work as a coin sink.','The references for the mechanic were Coin Master (pick and build) and a spinner. Two constraints applied: the game already had a lucky wheel, so the new mechanic could not duplicate it, and it is a casual game, not a casino.'],
+        goal:{ label:'Goals', text:'First, let players earn prizes. Second, give them a gameplay experience that was new to the game, with a temporary scene on screen during the event that is replaced by a new one for the next launch.' } },
+      { h:'My role',
+        paras:['A product manager brought the brief from management and wrote the strategy and documentation. From there the idea, flows, mechanics, logic and design were mine.','I briefed the animators and designers and worked with R&D directly: I handed over flows and logic and explained how animations should behave. When an animation was hard to build, I found a simpler solution. I gave feedback and QA on every build until it worked as intended. The animators made all the animations, and the concept artist made the scene art.'] },
+      { h:'Design decisions',
+        paras:['These decisions shipped in the final feature.'],
+        items:[
+          { h:'Reward-first design', p:'Focus groups and checks showed that players cared less about the saved scene than about the prizes. So the prizes are always on screen, on the main screen and on the inner screens, and the scene is the wrapper. Prizes are boosters, cards, money, album card packs, harvest boosters and gems for another city feature.', why:'Collections put building first and prizes second. Research showed the order players actually wanted, so I reversed it.' },
+          { h:'One vertical reel instead of a three-reel slot', p:'My first idea was a three-reel slot. I moved to one vertical reel with a Spin button, taking about 30% of the screen on the right. A horizontal slider at the bottom did not fit the landscape layout, and a hiding slider added too much motion.', why:'A single reel is a different mechanic from the existing lucky wheel, so the two do not overlap, and it fits the landscape layout without adding motion.' },
+          { h:'Three-step objects with a reward at every milestone', p:'Each object is built in three steps. The part being built blinks and the rest stays a silhouette, which keeps a little mystery. Every milestone pays a small prize.', why:'A steady reward cadence keeps every spin feeling worthwhile, and the silhouette gives players a reason to see what comes next.' },
+          { h:'Progression: five cards, five stages', p:'Only five cards fit on the screen. Each shows a silhouette and three mini progress bars. The scene moves through five upgrade stages, from a shack to a shed, a garage and a big house, mixing upgrades with new objects. After each stage the reel upgrades and the prize range grows.', why:'A fixed set of five cards keeps the screen readable, and growing prizes make every stage a step up, not a repeat.' },
+          { h:'Spin multiplier and jackpots', p:'Players can put more energy into one spin and close up to three milestones on an object at once, so expensive objects need fewer spins. I took the idea from my Greenhouse feature. Two jackpots, small and big, add variance to the reel.', why:'The multiplier lets players choose how fast to spend energy, and the jackpots add moments of surprise to an otherwise steady loop.' },
+          { h:'A humorous finale for every scene', p:'Each scene ends with a joke, and every new scene follows the same scheme. The base theme shipped with Sam the farmer dog and a huge carrot, plus a photographer and a newspaper. The scene concepts came from the concept artist, and I worked on them with the concept artist. The current winter and ski theme has its own final scene.', why:'A joke at the end turns the last milestone into a moment players want to see and share.' },
+          { h:'A button to hide the UI', p:'One button hides the whole UI, so players can enjoy the scene or take a clean screenshot.', why:'Letting players enjoy the art without interface supports sharing, and costs almost nothing to build.' }
+        ] },
+      { h:'Designed, not shipped',
+        paras:['Ideas I designed that did not go into the live game.'],
+        items:[
+          { h:'Post-completion instead of recompletion', p:'Usually, when a player finished an event, the scene reset and they were asked to do it again. I designed the opposite: the finished scene stays until the event ends, with the reel and prize cards for energy on top, so the player can keep spinning and earning rewards. A player who finishes in one week of two gets another week of prizes. I built it as a mockup and a prototype.', whyLabel:'Status', why:'It did not go into the live game.' },
+          { h:'A catalog of finished scenes', p:'A place to look back at every completed scene.', whyLabel:'Status', why:'It stayed in post-production.' }
+        ] },
+      { h:'Impact',
+        paras:['Farm Moments launched about a year ago and replaced Collections. It has since launched more than five times with new themes, and the current one is winter and ski. A feature that keeps coming back for new launches shows that the reward-first loop keeps working.'],
+        stats:[['5+','Launches with new themes'],['1 yr','Live since replacing Collections']] },
+      { h:'Outcome',
+        paras:['Farm Moments replaced Collections and became the game’s repeating LiveOps event. It kept what worked in Collections, building a scene object by object and a new theme for each launch, and reversed the priority: prizes first, the scene second and temporary.'] }
+    ]
   }
 };
 const caseOf = title => CASES[title] || null;
