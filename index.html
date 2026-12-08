@@ -2344,6 +2344,30 @@ const CASES = {
         paras:['Farm Moments replaced Collections and became the game’s repeating LiveOps event, and its post-completion mode, a first for the game, proved itself in a successful business test and was loved by players and by management. It kept what worked in Collections, building a scene object by object and a new theme for each launch, and reversed the priority: prizes first, the scene second and temporary.'] }
     ]
   },
+  'Vanity Badge': {
+    lede:'Social 3.0: vanity items that players earn through other features and show to everyone in Social, so that other players want them too.',
+    meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer'],['Context','Social 3.0, part of the Social world'],['Vanity items','Profile picture, badge and frame; the frame was not shipped'],['Status','Shipped (profile pictures and badges)']],
+    sections:[
+      { h:'The challenge',
+        paras:['Social let players see each other in Teams and the Social Center, but there was little for a player to show. A player who finished the album, or raised a pet to the top level, got a prize and nobody else knew about it.','Social 3.0 added vanity for the player: things that are visible to others, that make other players envious and that make them want the same.'],
+        goal:{ label:'Goal', text:'Give players visible achievements to show off in Social, and an extra reason to finish other features, most of all the album.' } },
+      { h:'My role',
+        paras:['I worked out the idea of three kinds of vanity for the player: a profile picture, a badge and a frame. The idea was that a player gets each of them as an addition to another feature, so the vanity grows out of progress players already make.'] },
+      { h:'Design decisions',
+        paras:['Three vanity items were planned. Two shipped: the profile picture and the badge. The frame was never built.'],
+        items:[
+          { h:'Pet profile pictures', p:'A player starts with 4 basic profile pictures, described in the Profile case. More come from the Pet feature, where the player raises a pet to the maximum level. Finishing the pet gives a new profile picture of that pet. A player who completes the pet a second time gets a special animated profile picture, where the pet moves inside the frame.', why:'The animated picture is visible proof that a player finished the pet twice, so other players read it at a glance as a harder achievement.' },
+          { h:'Album badges', p:'Finishing the album, with every card of every set, gives a gold badge with a gold frame. A diamond badge goes to players who also complete an extra special set, which is monetized.', why:'A badge turns the end of the album into something to show, on top of the coins prize. Two tiers give the most dedicated players a second level to aim for.' },
+          { h:'Unique badges that never repeat', p:'Every album badge is unique and is never issued again. A player who finished an album two or three years ago keeps a badge that nobody can get any more.', why:'The badge shows more than the finished album: it shows how experienced a player is and how long they have been in the game. Scarcity is what makes it worth showing.' },
+          { h:'Pet moved from the farm to the profile', p:'At first a player who finished the pet got the pet on their farm, walking around. I decided to remove the pet from the farm and give a profile picture of the pet instead.', why:'Only the owner ever saw the farm, because the feature to visit other players’ farms was never built. A profile picture is seen by everyone, so it shows the achievement to other players, which is the whole point of vanity.' }
+        ] },
+      { h:'Impact',
+        paras:['The feature reached its goal. Players finished the album more often, because the badge gave them one more reason on top of the coins prize. Players liked the extra profile pictures and loved the pets: everyone had a favorite and enjoyed switching between them.','The badge was also the only way to show other players that someone had finished the album, since before that nobody else could tell. Because badges are unique and never repeat, old ones became a sign of the most experienced players.'],
+        stats:[['Higher','Album completion rate'],['2 of 3','Vanity items shipped']] },
+      { h:'Outcome',
+        paras:['Vanity worked as an extra incentive for features players already played. The frame, the third item, was never built, so it is the clearest place to extend the system later.'] }
+    ]
+  },
   'Profile': {
     lede:'A new player Profile with achievements, stats and an Appearance section. It was part of Social 2.0.',
     meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer; I built the Profile myself, with a design based on the Social Center with Teams'],['Context','Social 2.0'],['Status','Shipped (avatars and badges); vanity frames not shipped']],
