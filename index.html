@@ -1257,12 +1257,25 @@ const ksq = (cx, cy, w = SQ, h = SQ, rad = SQ_R) => kf({ l:cx - w / 2, t:cy - h 
 /* liquid: the drop stays joined to the floor by a thin neck that thins and lets go; a puddle sits at the edge. A "goo" filter fuses the pieces */
 const gw = document.createElement('div'); gw.id = 'gooWrap'; gw.style.cssText = 'position:fixed;inset:0;z-index:60;pointer-events:none;';
 flip.before(gw); gw.append(flip);
-document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.2"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6"/></filter></svg>');
+document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3.6"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"/></filter></svg>');
 const GOO_COL = [['#2a62e0','#16277a'],['#8C9BC9','#3C4574'],['#4f9ac4','#7a2fe6'],['#8ccdcb','#8d9fe0']];
 function liquid(anim, o) {
   const col = GOO_COL[o.idx] || GOO_COL[0], bg = `linear-gradient(160deg,${col[0]},${col[1]})`;
   gw.style.filter = 'url(#goo)';
-  if (o.bare) return { stop() { gw.style.filter = ''; } };
+  const col0 = GOO_COL[o.idx] || GOO_COL[0], bg0 = `linear-gradient(160deg,${col0[0]},${col0[1]})`, sat = [];
+  (o.sats || []).forEach(d => {   // little droplets that leave the drop and run into the forming shape, fused by the goo filter
+    const el = document.createElement('div'), r = d.r || SQ * .22;
+    el.style.cssText = `position:absolute;pointer-events:none;left:${d.x0 - r}px;top:${d.y0 - r}px;width:${r * 2}px;height:${r * 2}px;border-radius:50%;background:${bg0};`;
+    gw.insertBefore(el, flip); sat.push(el);
+    el.animate([{ transform:'translate(0,0) scale(1)', opacity:1 }, { transform:`translate(${d.x1 - d.x0}px,${d.y1 - d.y0}px) scale(${d.s || .5})`, opacity:1, offset:.85 }, { transform:`translate(${d.x1 - d.x0}px,${d.y1 - d.y0}px) scale(.2)`, opacity:0 }], { duration:(d.p1 - d.p0) * o.dur, delay:d.p0 * o.dur, easing:'cubic-bezier(.3,.6,.4,1)', fill:'both' });
+  });
+  (o.cells || []).forEach(cl => {   // the drop divides like a cell: two daughter blobs travel to the ends while a thin neck keeps them joined
+    const el = document.createElement('div');
+    el.style.cssText = `position:absolute;pointer-events:none;border-radius:50%;background:${bg0};`;
+    gw.insertBefore(el, flip); sat.push(el);
+    el.animate(cl.map(k => ({ offset:k.o, opacity:k.a, left:(k.x - k.r) + 'px', top:(k.y - k.r) + 'px', width:(k.r * 2) + 'px', height:(k.r * 2) + 'px' })), { duration:o.dur, fill:'both' });
+  });
+  if (o.bare) return { stop() { sat.forEach(e => e.remove()); gw.style.filter = ''; } };
   const mk = css => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;pointer-events:none;background:' + bg + ';' + css; gw.insertBefore(d, flip); return d; };
   const pud = mk(`left:${o.cx - SQ * 1.2}px;top:${o.ey - SQ * .38}px;width:${SQ * 2.4}px;height:${SQ * .4}px;border-radius:50%;transform:scale(0);`);
   const neck = mk('left:0;top:0;width:0;height:0;border-radius:99px;');
@@ -1358,11 +1371,16 @@ async function openItem(i) {
       { ...ksq(c1.x, apex, SQ * .85, SQ * 1.15),    offset:.44, easing:'cubic-bezier(.6,0,.95,.6)' },    // top of the jump
       { ...ksq(c1.x, fl, SQ * 1.4, SQ * .6),        offset:.58, easing:'cubic-bezier(.1,.7,.25,1)' },    // lands on the band's lower edge: squashed
       { ...ksq(c1.x, fl - SQ * 1, SQ * .8, SQ * 2.1, DROP_R), offset:.66, easing:'cubic-bezier(.3,0,.4,1)' }, // is pulled up out of the floor like a drop
-      { ...ksq(c1.x, to.t + to.h * .45, SQ * .85, SQ * 1.3, DROP_R), offset:.74, easing:'cubic-bezier(.4,0,.2,1)' },  // lets go of the floor and rises
-      { ...ksq(c1.x, to.t + to.h * .5, to.w * .4, to.h * .75, (to.h * .37) + 'px'), offset:.88, easing:'cubic-bezier(.3,.5,.3,1)' },  // spreads sideways like liquid...
-      { ...kf(to, 0, rad),                          offset:1 }                                          // ...and settles into the band                                          // springs off it and opens into the band
+      { ...kf({ l:c1.x - SQ * .5, t:to.t + to.h - SQ * 1.2, w:SQ, h:SQ * 1.2 }, 0, (SQ * .5) + 'px'), offset:.7, easing:'cubic-bezier(.4,0,.2,1)' },     // the cell swells...
+      { ...kf({ l:c1.x - to.w * .3, t:to.t + to.h - SQ * .72, w:to.w * .6, h:SQ * .26 }, 0, (SQ * .13) + 'px'), offset:.8, easing:'cubic-bezier(.3,.6,.3,1)' },  // ...divides: two bulbs pull apart on a thin neck
+      { ...kf({ l:c1.x - to.w * .46, t:to.t + to.h * .35, w:to.w * .92, h:to.h * .65 }, 0, (to.h * .3) + 'px'), offset:.9, easing:'cubic-bezier(.3,.5,.3,1)' },   // the neck fills out, the lower edge staying put
+      { ...kf(to, 0, rad),                          offset:1 }                                          // until it is the band                                          // springs off it and opens into the band
     ], { duration:1000, fill:'forwards' });
-    lq = liquid(anim, { bare:true });
+    lq = liquid(anim, { bare:true, dur:1000, cells:[-1, 1].map(sg => { const ey = to.t + to.h, r = Math.min(to.h * .3, SQ * .75); return [
+      { o:0, a:0, x:c1.x, y:ey - SQ * .6, r:SQ * .3 }, { o:.66, a:0, x:c1.x, y:ey - SQ * .6, r:SQ * .3 }, { o:.68, a:1, x:c1.x, y:ey - SQ * .6, r:SQ * .4 },
+      { o:.8, a:1, x:c1.x + sg * to.w * .3, y:ey - SQ * .59, r:SQ * .42 },
+      { o:.92, a:1, x:c1.x + sg * (to.w * .46 - r * .6), y:to.t + to.h * .68, r },
+      { o:.97, a:1, x:c1.x + sg * (to.w * .46 - r * .6), y:to.t + to.h * .68, r }, { o:1, a:0, x:c1.x + sg * (to.w * .46 - r * .6), y:to.t + to.h * .68, r }]; }) });
     faces = fadeFaces(.1, .18, 1000, true);
     }
     await anim.finished; if (lq) lq.stop();
@@ -1416,11 +1434,16 @@ async function closeItem(after) {
       { ...ksq(c0.x, c0.y),                         offset:.3,  easing:'linear' },                      // ...and shrinks to ball size
       { ...ksq(c0.x, c0.y),                         offset:.34, easing:'cubic-bezier(.3,.1,1,.55)' },   // a beat as a finished ball, then it falls like a stone
       { ...ksq(c1.x, from.t + SQ * .6, SQ * .85, SQ * 1.25, DROP_R), offset:.56, easing:'cubic-bezier(.2,.6,.3,1)' },   // the drop falls onto the card's top edge, still a drop
-      { ...kf({ l:c1.x - from.w * .22, t:from.t, w:from.w * .44, h:SQ * 1.1 }, 0, (SQ * .55) + 'px'), offset:.66, easing:'cubic-bezier(.3,.6,.3,1)' },  // spreads along the top edge
-      { ...kf({ l:c1.x - from.w * .42, t:from.t, w:from.w * .84, h:from.h * .5 }, 0, '30px'), offset:.84, easing:'cubic-bezier(.3,.6,.3,1)' },   // and pours down, the top edge staying put
+      { ...kf({ l:c1.x - SQ * .5, t:from.t, w:SQ, h:SQ * 1.1 }, 0, (SQ * .5) + 'px'), offset:.64, easing:'cubic-bezier(.4,0,.2,1)' },       // the cell swells on the top edge...
+      { ...kf({ l:c1.x - from.w * .3, t:from.t, w:from.w * .6, h:SQ * .26 }, 0, (SQ * .13) + 'px'), offset:.73, easing:'cubic-bezier(.3,.6,.3,1)' },  // ...divides: two bulbs pull apart on a thin neck
+      { ...kf({ l:c1.x - from.w * .46, t:from.t, w:from.w * .92, h:from.h * .5 }, 0, '30px'), offset:.86, easing:'cubic-bezier(.3,.5,.3,1)' },   // and the neck fills downward
       { ...kf(from, 0, cardR),                     offset:1 }                                          // until it is the card
     ], { duration:1000, fill:'forwards' });
-    lq = liquid(anim, { bare:true });
+    lq = liquid(anim, { bare:true, dur:1000, cells:[-1, 1].map(sg => { const r = SQ * .7; return [
+      { o:0, a:0, x:c1.x, y:from.t + SQ * .5, r:SQ * .3 }, { o:.6, a:0, x:c1.x, y:from.t + SQ * .5, r:SQ * .3 }, { o:.62, a:1, x:c1.x, y:from.t + SQ * .5, r:SQ * .4 },
+      { o:.73, a:1, x:c1.x + sg * from.w * .3, y:from.t + SQ * .13, r:SQ * .4 },
+      { o:.88, a:1, x:c1.x + sg * (from.w * .46 - r * .6), y:from.t + r * .8, r },
+      { o:.97, a:1, x:c1.x + sg * (from.w * .46 - r * .6), y:from.t + r * .8, r }, { o:1, a:0, x:c1.x + sg * (from.w * .46 - r * .6), y:from.t + r * .8, r }]; }) });
     faces = fadeFaces(.92, .98, 1000, false);
     }
     await anim.finished; if (lq) lq.stop();
