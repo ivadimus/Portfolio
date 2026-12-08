@@ -477,6 +477,7 @@ html.case-lock{ overflow:hidden; }
 .case-sec li{ margin:6px 0; }
 .case-sec ul.case-items{ padding:0; }
 .case-sec ul.case-items li{ margin:0; }
+.case-note{font-size:.88em;opacity:.7;font-style:italic;margin-top:14px}
 .case-goal{ margin:22px 0 0; padding:20px 22px; border-radius:18px; background:var(--surface); border:1px solid var(--line); font-size:17px; line-height:1.55; }
 .case-goal b{ display:block; margin:0 0 6px; font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
 .case-sec ul.case-items, .case-items{ display:grid; gap:14px; margin:24px 0 0; padding:0; list-style:none; }
@@ -2128,6 +2129,49 @@ const CASES = {
       { h:'Outcome',
         paras:['The feature delivered what it was built for: continuous play, driven by a ranking players wanted to climb. The main lesson for later events is the balance between effort and prize. The last stages ask for many levels in a row, so tuning their prizes to that effort is the clearest place to improve a future race.'] }
     ]
+  },
+  'Social': {
+    lede:'Teams and the Social Center: the first social layer in a game where every player used to play alone.',
+    meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer, end-to-end ownership, designed all four sections'],['Duration','About six months'],['Scope','A very large project, led by me'],['Sections','Feed, My Team, Top Teams, Friends'],['Status','Shipped']],
+    sections:[
+      { h:'The challenge',
+        paras:['Solitaire Grand Harvest is a solitaire game with a farm: a new field every 10 levels, and every 3 hours the Harvest turns the crop into coins. That core was a legacy one, and the game had no social layer at all. Each player sat in a closed space.','The only place to meet other players was the Saga map, with its milestone cells. A player sees about 5 to 7 cells behind and 10 to 15 ahead, so players on very different levels, say 1000, 800 and 50, almost never met there, and even then only by chance.'],
+        goal:{ label:'Goal', text:'Keep players, give them a reason to come back to the game, and raise gameplay.' },
+        note:'Context, not a result: social features are widely used in games to give players a reason to return and to build ties between them. This is background for the goal only, not an outcome of this project.' },
+      { h:'My role',
+        paras:['I led the project end to end over about six months. It was a very large project, and I thought through and designed all four sections of the Social Center myself.'] },
+      { h:'Design decisions',
+        paras:['The solution was Teams and the Social Center, in four sections. These decisions shipped.'],
+        items:[
+          { h:'Feed: a place for team talk', p:'Free text with moderation. A player can do three things: write a message, ask for a gift once every 24 hours (anyone in the team can give it), and ask for a missing card to finish an album collection.', why:'Gifts and card requests give teammates concrete ways to help each other, so the team has a reason to talk beyond chat. Helping to finish an album ties the social layer to a goal players already cared about.' },
+          { h:'My Team: the team list', p:'The list of team members, with their level and activity.', why:'Seeing who is in the team and how they play makes the team feel like real people rather than a number.' },
+          { h:'Top Teams: finding a better fit', p:'A list of the best teams. A player can leave and move to a more interesting one. The list shows how many players a team has, and a full team cannot take new members. Teams are open or closed: to join a closed team a player sends a request, the admin approves it, and if nobody does the request is cancelled after a while.', why:'Moving between teams lets players find the group that suits them, and closed teams give admins control over who joins.' },
+          { h:'Friends: connections by choice', p:'Players add friends by player ID, which they can pass on in person or through WhatsApp. They can connect Facebook, and Solitaire players from there show up with a mark. A request can be sent to anyone, the other side has to approve it, and an offer can be declined.', why:'Friends by ID and by Facebook bring players who already know each other into the game. Approval on both sides keeps the connection consensual.' }
+        ] },
+      { h:'Joining and running a team',
+        items:[
+          { h:'Quick Join', p:'The system quickly finds a team with free places.', why:'The fastest path into a team for a player who does not want to browse.' },
+          { h:'Join request', p:'The player picks a team and asks to join.', why:'For players who want a particular team.' },
+          { h:'Create your own team', p:'It costs in-game currency. The creator sets the size, the minimum level and whether the team is open or closed, and becomes the admin. If the admin leaves, the next player becomes the admin. If the last player leaves, the team is deleted.', why:'A cost makes teams a deliberate choice, and automatic hand-over means a team never falls apart when its admin leaves.' }
+        ] },
+      { h:'Designed, not shipped',
+        paras:['One idea I designed did not make it into the game.'],
+        items:[
+          { h:'Private messages', p:'Private messages to each player from the My Team list.', whyLabel:'Status', why:'Designed, but not implemented.' }
+        ] },
+      { h:'Impact',
+        paras:['Social changed the game from a single-player experience into one with people in it. Players loved it. It raised engagement and helped keep players in the game: they had teammates to return to, gifts waiting for them and albums they could finish together.'],
+        stats:[['+15%','Player engagement'],['+9%','Player retention']] },
+      { h:'What it unlocked',
+        items:[
+          { h:'More reasons to return', p:'Gifts every 24 hours and open requests in the Feed gave players a recurring reason to come back each day.', why:'A teammate who asked for help is a reason to open the game that did not exist before.' },
+          { h:'More gameplay and more sessions', p:'Players who were keeping up with a team played more, and played more often.', why:'The team made progress visible and shared, so stopping early cost more.' },
+          { h:'Faster album completion', p:'Card requests let teammates fill each other’s gaps in a collection.', why:'Helping players finish an album strengthens the goal they were already working toward.' },
+          { h:'A base for later features', p:'Greenhouse picks partners from the Friends list.', why:'Social became the foundation for partner events, so its value goes beyond its own metrics.' }
+        ] },
+      { h:'Outcome',
+        paras:['Social met its goal. It gave players a reason to keep coming back and a place to meet each other, raised engagement by 15% and retention by 9%, and became the base for later social features.'] }
+    ]
   }
 };
 const caseOf = title => CASES[title] || null;
@@ -2137,7 +2181,7 @@ function openCase(title) {
   const g = ITEMS.find(x => x.id === 'game-design'), a = (g && g.apps || []).find(x => x.title === title) || {};
   const cols = a.colors || ['#2563EB', '#1E3A8A', '#60A5FA'];
   const num = n => String(n + 1).padStart(2, '0');
-  const sec = (x, n) => `<section class="case-sec"><span class="case-num">${num(n)}</span><h2>${esc(x.h)}</h2>${(x.paras || []).map(p => `<p>${esc(p)}</p>`).join('')}${x.stats ? `<div class="case-stats">${x.stats.map(t => `<div><strong>${esc(t[0])}</strong><span>${esc(t[1])}</span></div>`).join('')}</div>` : ''}${x.goal ? `<div class="case-goal"><b>${esc(x.goal.label)}</b>${esc(x.goal.text)}</div>` : ''}${x.list ? `<ul>${x.list.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${x.items ? `<ul class="case-items">${x.items.map(i => `<li class="case-item"><h3>${esc(i.h)}</h3><p>${esc(i.p)}</p>${i.why ? `<p class="why"><b>${esc(i.whyLabel || 'Why')}:</b> ${esc(i.why)}</p>` : ''}</li>`).join('')}</ul>` : ''}</section>`;
+  const sec = (x, n) => `<section class="case-sec"><span class="case-num">${num(n)}</span><h2>${esc(x.h)}</h2>${(x.paras || []).map(p => `<p>${esc(p)}</p>`).join('')}${x.stats ? `<div class="case-stats">${x.stats.map(t => `<div><strong>${esc(t[0])}</strong><span>${esc(t[1])}</span></div>`).join('')}</div>` : ''}${x.note ? `<p class="case-note">${esc(x.note)}</p>` : ''}${x.goal ? `<div class="case-goal"><b>${esc(x.goal.label)}</b>${esc(x.goal.text)}</div>` : ''}${x.list ? `<ul>${x.list.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${x.items ? `<ul class="case-items">${x.items.map(i => `<li class="case-item"><h3>${esc(i.h)}</h3><p>${esc(i.p)}</p>${i.why ? `<p class="why"><b>${esc(i.whyLabel || 'Why')}:</b> ${esc(i.why)}</p>` : ''}</li>`).join('')}</ul>` : ''}</section>`;
   $('#case-in').innerHTML = `<header class="case-hero" style="background:linear-gradient(150deg,${cols[0]},${cols[1]})"><p class="case-kicker">Case study · Game Design</p><h1 class="case-title">${esc(title)}</h1><p class="case-lede">${esc(c.lede)}</p>${a.glyph ? `<img src="${esc(a.glyph)}" alt="" draggable="false">` : ''}</header>
     <dl class="case-meta">${c.meta.map(m => `<div><dt>${esc(m[0])}</dt><dd>${esc(m[1])}</dd></div>`).join('')}</dl>
     ${c.sections.map(sec).join('')}
