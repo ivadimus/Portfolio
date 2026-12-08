@@ -2496,6 +2496,32 @@ const CASES = {
         stats:[['18','Original mockups audited'],['9','Dead links found in the old site'],['25','Views in the new prototype'],['7','Page templates']] }
     ]
   },
+  'Orca Vision': {
+    lede:'An analytics dashboard for swim coaches, for a tablet or a laptop: everything about a swimmer and a race, taken from AI video tracking, in the coach’s hands at the pool.',
+    meta:[['Client','Orca Vision, AI video analytics for swimming'],['Role','UX/UI designer'],['Platform','Tablet and laptop'],['Users','Swim coaches, at competitions and at training'],['Data','AI video tracking from cameras in the pool'],['Tools','Figma, Photoshop, Claude'],['Type','Client commission']],
+    sections:[
+      { h:'About Orca Vision',
+        paras:['Orca Vision is a swimming analytics product. Cameras are installed in the pool, and each camera uses artificial intelligence to follow a swimmer, capture them and track their movement to the second. The system understands what the swimmer does at every moment: how they move, how they swim, which stroke they use and where they make mistakes.','All of this produces a very large amount of data about every swim. The question for the product was how to put it in front of the person who can use it, the coach.'] },
+      { h:'The challenge',
+        paras:['A coach does not have time for a report after the meet. The value of the data is in the moment: right after a swim, while the swimmer is still at the wall, the coach can point to a mistake and show what to fix. For that, the coach has to hold a tablet or a laptop right at the competition or the training session, see how the swimmer swam, what the errors were, and show the swimmer their strong and weak sides.','The app also had to be the full record of a swimmer: their data, their achievements and their participation in competitions up to the Olympics, with the option for the coach to correct those achievements.'],
+        goal:{ label:'Goal', text:'Give the coach the whole picture of a swimmer and a race on one screen, and make it fast enough to use between swims, so that mistakes are noticed and addressed right after every swim.' } },
+      { h:'My role',
+        paras:['I designed the dashboard for the client, from the structure of the data to the screens: the competition overview, the event results, the swimmer view and the head-to-head analysis, together with a clickable prototype that can be tried on this page.'] },
+      { h:'What the dashboard does',
+        paras:['The dashboard takes the coach from the whole meet, down to a race and then to a single swimmer.'],
+        items:[
+          { h:'The whole meet on one screen', p:'The competition overview has three filters, competition, gender and stage, and they update every number at once. Headline numbers show bests, gaps to the season best and the top speed. Teams work as filters: a tap on a team narrows the whole summary.', why:'A coach starts from the meet and narrows down, so the filters are at the top and the numbers react immediately.' },
+          { h:'Event results with the metrics behind the ranks', p:'A results table shows the rank and, beside it, what produced it: surface speed, underwater speed and distance, stroke frequency and distance per stroke. Rows expand to show splits without leaving the table, and the turns analysis shows the time into and out of each wall.', why:'The rank tells who won. The metrics tell why, and that is what a coach can work on.' },
+          { h:'Relative, not raw', p:'Values are shown against the average of the final or the top five, with arrows and colour: green is better, red is worse. For example “+0.03 vs field” instead of a bare speed.', why:'A number on its own does not tell a coach what to do. A comparison does.' },
+          { h:'Head-to-head, frame by frame', p:'Two swimmers are compared along the race: the time gap at every metre, a table of metrics with the better value highlighted, and the video synced with the charts, with the values at the playhead.', why:'It shows exactly where a race was won or lost, and the video lets the coach show it to the swimmer.' },
+          { h:'The swimmer’s profile and achievements', p:'Each swimmer has a profile with age, club, personal best and season best, and a way to compare them with others. Achievements and participation in competitions are kept there, and the coach can correct them.', why:'The coach is the one who knows the truth about a swimmer’s record, so the coach can edit it.' },
+          { h:'Made for the pool', p:'A dark sidebar and a light data area, readable on a laptop or a tablet at the pool. Search finds a swimmer in a moment, and notifications bring new personal bests as they happen.', why:'The screen is used standing at the edge of the water, so it has to be calm, clear and quick.' }
+        ],
+        note:'The swimmers, results and values in the prototype are sample data.' },
+      { h:'Outcome',
+        paras:['The client received a dashboard that turns the AI tracking of every swim into something a coach can use on the spot: the whole meet, each race, each swimmer, and the exact mistakes to talk about right after the swim.'] }
+    ]
+  },
   'Vanity Badge': {
     lede:'Social 3.0: vanity items that players earn through other features and show to everyone in Social, so that other players want them too.',
     meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer'],['Context','Social 3.0, part of the Social world'],['Vanity items','Profile picture, badge and frame; the frame was not shipped'],['Status','Shipped more than 2.5 years ago, still in the game (profile pictures and badges)']],
