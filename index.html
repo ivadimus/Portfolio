@@ -386,7 +386,10 @@ img{ max-width:100%; }
 .arc-info{ position:absolute; left:50%; top:var(--it); width:var(--iw); translate:-50% 0; text-align:center; display:flex; flex-direction:column; align-items:center; }
 .jump{ margin-top:auto; display:inline-flex; align-items:center; gap:8px; height:42px; padding:0 18px 0 20px; border-radius:999px; border:0; background:var(--inv-bg); color:var(--inv-ink); font:600 14px/1 var(--text); cursor:pointer; transition:transform .2s, box-shadow .2s; box-shadow:0 10px 24px -12px rgba(10,14,40,.5); }
 .jump[hidden]{ display:none; }
-.wires-open{ display:flex; justify-content:center; margin-top:28px; }
+.app-actions{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:14px; margin-top:clamp(6px,1vw,14px); }
+.app-actions:has(.wires-open:not([hidden])){ margin-top:28px; }
+.wires-open{ display:flex; justify-content:center; margin-top:0; }
+.jump.wires-btn{ background:#fff; color:#0D1022; box-shadow:inset 0 0 0 1px var(--line), 0 8px 18px -12px rgba(10,14,40,.35); height:52px; padding:0 24px 0 28px; font:700 16px/1 var(--text); }
 .wires-open[hidden]{ display:none; }
 .jump svg{ width:16px; height:16px; animation:jumpNudge 1.8s ease-in-out infinite; }
 .jump:hover{ transform:translateY(-1px); box-shadow:0 14px 28px -12px rgba(10,14,40,.55); }
@@ -449,7 +452,7 @@ img{ max-width:100%; }
 
 /* ============ CASE STUDY ============ */
 html.case-lock{ overflow:hidden; }
-.case-open{ display:flex; flex-direction:column; align-items:center; margin-top:clamp(6px,1vw,14px); }
+.case-open{ display:flex; flex-direction:column; align-items:center; margin-top:0; }
 .case-open .case-body{ width:100%; }
 .case-open[hidden]{ display:none; }
 .case-btn{ display:inline-flex; align-items:center; gap:10px; height:52px; padding:0 24px 0 28px; border-radius:999px; border:0; background:linear-gradient(160deg,#2a62e0,#16277a); color:#fff; font:700 16px/1 var(--text); cursor:pointer; transition:transform .2s, box-shadow .25s; box-shadow:0 14px 28px -12px rgba(30,64,175,.75), inset 0 1px 0 rgba(255,255,255,.28); }
@@ -1550,8 +1553,11 @@ function projectHTML(it, i) {
       </div>
       <div class="app-proto wrap"><h3 class="proto-label" data-proto-label hidden></h3><div class="proto-view-box"><button class="proto-view" type="button" data-proto-view>View Prototype<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9z" fill="currentColor"/></svg></button></div><div class="proto-stage" data-app-proto></div></div>
       <div class="app-proto app-proto2 wrap" data-app-proto2 hidden><h3 class="proto-label" data-proto2-label></h3><div class="proto-stage" data-app-proto2-stage></div></div>
-      <div class="case-open wrap" data-case-box hidden><button class="case-btn" type="button" data-case aria-expanded="false">Case study<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><div class="case-body" data-case-body hidden></div></div>
-      <div class="wires-open wrap" data-wires-open-box hidden><button class="jump" type="button" data-wires-open>Wireframes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="app-actions wrap" data-actions>
+        <div class="wires-open" data-wires-open-box hidden><button class="jump wires-btn" type="button" data-wires-open>Wireframes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="case-open" data-case-box hidden><button class="case-btn" type="button" data-case aria-expanded="false">Case study<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>
+      </div>
+      <div class="case-body wrap" data-case-body hidden></div>
       <div class="wires wrap" data-wires hidden>
         <div class="wires-card" data-wires-card>
           <div class="wires-top">
@@ -2718,7 +2724,7 @@ function initApps(it) {
     box2.hidden = !p2; holder2.replaceChildren();
     if (p2) { lab2.textContent = p2.label || ''; lab2.hidden = !p2.label; mountProto(p2, holder2, holder.clientWidth, Math.min(innerHeight * .74, 780), false); }
     markSide(k);
-    const cbox = $('[data-case-box]', pageEl); if (cbox) { cbox.hidden = !(run && caseOf(apps[k].title)); const cb0 = $('[data-case]', cbox), bd = $('[data-case-body]', cbox); cb0.setAttribute('aria-expanded', 'false'); bd.hidden = true; bd.style.height = ''; bd.innerHTML = ''; }
+    const cbox = $('[data-case-box]', pageEl); if (cbox) { cbox.hidden = !(run && caseOf(apps[k].title)); const cb0 = $('[data-case]', cbox), bd = $('[data-case-body]', pageEl); cb0.setAttribute('aria-expanded', 'false'); bd.hidden = true; bd.style.height = ''; bd.innerHTML = ''; }
     requestAnimationFrame(placeSide); setTimeout(placeSide, 620);
     const vb = $('[data-proto-view]', pageEl); if (vb) vb.parentElement.hidden = !(run && withProto(k));
     if (k !== wires._k) { wiresShown = false; wires._k = k; }
