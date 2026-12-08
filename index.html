@@ -1208,6 +1208,7 @@ const GOO_COL = [['#2a62e0','#16277a'],['#8C9BC9','#3C4574'],['#4f9ac4','#7a2fe6
 function liquid(anim, o) {
   const col = GOO_COL[o.idx] || GOO_COL[0], bg = `linear-gradient(160deg,${col[0]},${col[1]})`;
   gw.style.filter = 'url(#goo)';
+  if (o.bare) return { stop() { gw.style.filter = ''; } };
   const mk = css => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;pointer-events:none;background:' + bg + ';' + css; gw.insertBefore(d, flip); return d; };
   const pud = mk(`left:${o.cx - SQ * 1.2}px;top:${o.ey - SQ * .38}px;width:${SQ * 2.4}px;height:${SQ * .4}px;border-radius:50%;transform:scale(0);`);
   const neck = mk('left:0;top:0;width:0;height:0;border-radius:99px;');
@@ -1307,7 +1308,7 @@ async function openItem(i) {
       { ...ksq(c1.x, to.t + to.h * .5, to.w * .4, to.h * .75, (to.h * .37) + 'px'), offset:.88, easing:'cubic-bezier(.3,.5,.3,1)' },  // spreads sideways like liquid...
       { ...kf(to, 0, rad),                          offset:1 }                                          // ...and settles into the band                                          // springs off it and opens into the band
     ], { duration:1000, fill:'forwards' });
-    lq = liquid(anim, { cx:c1.x, ey:to.t + to.h, idx:i, dur:1000, a:.56, b:.64, c:.74, e:.86 });
+    lq = liquid(anim, { bare:true });
     faces = fadeFaces(.1, .18, 1000, true);
     }
     await anim.finished; if (lq) lq.stop();
@@ -1360,11 +1361,12 @@ async function closeItem(after) {
       { ...ksq(c0.x, c0.y, big, big),               offset:.16, easing:'cubic-bezier(.3,0,.4,1)' },   // the band first pulls into a round ball (never an oval)...
       { ...ksq(c0.x, c0.y),                         offset:.3,  easing:'linear' },                      // ...and shrinks to ball size
       { ...ksq(c0.x, c0.y),                         offset:.34, easing:'cubic-bezier(.3,.1,1,.55)' },   // a beat as a finished ball, then it falls like a stone
-      { ...ksq(c1.x, from.t + from.h - SQ * .3, ball, SQ * .6), offset:.6, easing:'cubic-bezier(.05,.9,.2,1)' },  // falls onto the card's lower edge and flattens into a puddle
-      { ...ksq(c1.x, from.t + from.h - SQ * .5, from.w * .75, SQ, SQ * .5 + 'px'), offset:.78, easing:'cubic-bezier(.3,.6,.3,1)' },  // spreads along the edge
-      { ...kf(from, 0, cardR),                     offset:1 }                                          // and the card pours up out of it
+      { ...ksq(c1.x, from.t + SQ * .6, SQ * .85, SQ * 1.25, DROP_R), offset:.56, easing:'cubic-bezier(.2,.6,.3,1)' },   // the drop falls onto the card's top edge, still a drop
+      { ...kf({ l:c1.x - from.w * .22, t:from.t, w:from.w * .44, h:SQ * 1.1 }, 0, (SQ * .55) + 'px'), offset:.66, easing:'cubic-bezier(.3,.6,.3,1)' },  // spreads along the top edge
+      { ...kf({ l:c1.x - from.w * .42, t:from.t, w:from.w * .84, h:from.h * .5 }, 0, '30px'), offset:.84, easing:'cubic-bezier(.3,.6,.3,1)' },   // and pours down, the top edge staying put
+      { ...kf(from, 0, cardR),                     offset:1 }                                          // until it is the card
     ], { duration:1000, fill:'forwards' });
-    lq = liquid(anim, { cx:c1.x, ey:from.t + from.h, idx:openIdx, dur:1000, a:.56, b:0, c:.01, e:.97 });
+    lq = liquid(anim, { bare:true });
     faces = fadeFaces(.92, .98, 1000, false);
     }
     await anim.finished; if (lq) lq.stop();
