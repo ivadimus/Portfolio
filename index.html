@@ -472,6 +472,15 @@ html.case-lock{ overflow:hidden; }
 .ds-sw:hover{ transform:translateY(-2px); } .ds-sw:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
 .ds-sw b{ font-size:14px; font-weight:700; } .ds-sw code{ font:600 12.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace; opacity:.9; } .ds-sw i{ font-style:normal; font-size:12px; opacity:.72; line-height:1.3; }
 .ds-chip{ position:absolute; top:10px; right:10px; } .ds-chip em{ font:700 11px/1 var(--text); font-style:normal; padding:4px 8px; border-radius:999px; background:var(--t); color:var(--c); opacity:0; transition:opacity .2s; } .ds-sw.copied .ds-chip em{ opacity:1; }
+
+.ds-font.img{ grid-template-columns:minmax(120px,170px) 1fr; } .ds-aa-img{ border-radius:12px; overflow:hidden; background:#2a2118; display:grid; place-items:center; padding:8px; } .ds-aa-img img{ display:block; max-width:100%; height:auto; }
+.ds-recipes{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+.ds-recipe{ display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:16px; background:var(--bg); border:1px solid var(--line); }
+.ds-recipe-img{ height:96px; border-radius:10px; overflow:hidden; background:#2a2118; border:1px solid var(--line); display:grid; place-items:center; } .ds-recipe-img img{ max-width:100%; max-height:100%; display:block; object-fit:contain; }
+.ds-recipe b{ font-size:14px; } .ds-recipe ul{ margin:0; padding-left:16px; font-size:12.5px; color:var(--muted); line-height:1.5; }
+.ds-assets{ display:grid; grid-template-columns:repeat(auto-fill,minmax(142px,1fr)); gap:12px; }
+.ds-asset{ margin:0; display:flex; flex-direction:column; gap:8px; } .ds-asset div{ height:128px; border-radius:14px; overflow:hidden; background:#2a2118; display:grid; place-items:center; border:1px solid var(--line); } .ds-asset img{ max-width:100%; max-height:100%; display:block; object-fit:contain; } .ds-asset div.cov img{ width:100%; height:100%; object-fit:cover; }
+.ds-asset figcaption{ font-size:12.5px; font-weight:600; color:var(--muted); }
 .ds-fonts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
 .ds-font{ display:grid; grid-template-columns:auto 1fr; gap:6px 18px; align-items:center; padding:20px; border-radius:16px; background:var(--bg); border:1px solid var(--line); }
 .ds-aa{ font-size:56px; line-height:1; font-weight:600; min-width:84px; } .ds-font b{ display:block; font-size:17px; } .ds-font i{ display:block; font-style:normal; font-size:13px; color:var(--muted); margin-top:2px; } .ds-font span{ display:block; font-size:12.5px; color:var(--muted); margin-top:6px; } .ds-font a{ display:inline-block; margin-top:8px; font-size:12.5px; font-weight:600; color:var(--ink); }
@@ -2737,6 +2746,32 @@ const CASES = {
 };
 /* ---------- Design System data: read from each working prototype (colours, type, radii, shadows) ---------- */
 const DESIGN = {
+  'Farm Moments': {
+    game:true,
+    note:'The look of the Farm Moments feature: warm wood, cream paper and a juicy green call to action over a painted farm. Colours and text recipes are sampled from the live feature screens; assets are cropped from them.',
+    colors:[
+      ['Call to action: green',[['Lime light','#E4F8B6','Button highlight'],['Lime','#90DA56','Button top'],['Spin green','#2CAB40','Button body'],['Deep green','#197225','Button shadow, label outline']]],
+      ['Wood and frames',[['Sign wood','#BF6D26','Title plate, timer'],['Wood dark','#8D4C17','Plate edge'],['Rim brown','#8D4017','Button rim, base'],['Outline brown','#4F321D','Badge text outline'],['Deepest brown','#402A17','Number outline']]],
+      ['Reel',[['Reel red','#C3281F','Frame'],['Reel red base','#A23725','Frame body'],['Reel deep','#951212','Frame shadow'],['Reel cream','#EECEA7','Number rows']]],
+      ['Highlight gold',[['Gold light','#FFDF42','Active row top'],['Gold','#FEC41D','Active row'],['Gold deep','#F69B20','Active row bottom'],['Title yellow','#F4D94D','Logo, stage text']]],
+      ['Cream and peach',[['Cream light','#FFF4D1','Card, panel'],['Cream','#EFDDAD','Card body'],['Button cream','#F4DDB2','Round buttons'],['Cream shadow','#C9B38D','Card edge'],['Peach','#FEB97F','Rewards banner'],['Banner text','#804C48','Banner heading']]],
+      ['Blue accents',[['Sky light','#CCF2FC','Badge highlight'],['Aqua','#3ED5F6','Progress fill'],['Aqua deep','#15B1E7','Progress shadow'],['Badge blue','#439CFE','Multiplier badge'],['Eye blue','#3F88EA','Preview button']]],
+      ['Rewards',[['Paw pink','#EA54E8','Paw gem'],['Paw purple','#BE25BA','Gem body'],['Paw deep','#941C80','Gem shadow'],['Coin gold','#FCDA47','Coin face']]],
+      ['Interface chrome',[['Counter pill','#424648','Hammer counter'],['Night teal','#223C44','Dimmed scene'],['Night field','#27310B','Dark field'],['Path brown','#46321A','Dark path']]]
+    ],
+    fonts:[{n:'Mikado',r:'All numbers, buttons and labels in the feature',img:'protos/game/ds/fm/t-100.jpg',note:'Licensed typeface, shown here as it appears in the game. Always set with a fill, a thick outline and a soft drop shadow.',g:null}],
+    recipes:[
+      ['Reel number, active',  'protos/game/ds/fm/t-100.jpg',  ['Fill: white','Outline: deepest brown #402A17','Shadow: soft, straight down','Size: largest in the feature']],
+      ['Reel number, idle',    'protos/game/ds/fm/t-15.jpg',   ['Fill: white','Outline: deepest brown #402A17','Shadow: soft, straight down','Size: one step below the active number']],
+      ['Button label',         'protos/game/ds/fm/t-spin.jpg', ['Fill: white','Outline: deep green #197225','Shadow: soft, straight down','Sits on the Spin button']],
+      ['Multiplier and count', 'protos/game/ds/fm/t-mult.jpg', ['Fill: white','Outline: brown #4F321D','Used on badges, tickets and reward cards']],
+      ['Stage label',          'protos/game/ds/fm/t-stage.jpg',['Fill: title yellow #F4D94D','Outline: wood brown #723109','Sits on the wooden title plate']],
+      ['Banner heading',       'protos/game/ds/fm/t-heading.jpg',['Fill: banner brown #804C48','No outline, no shadow','Sits on the peach banner']],
+      ['Counter',              'protos/game/ds/fm/t-997.jpg',  ['Fill: white','No outline','Sits on the dark counter pill']],
+      ['Timer',                'protos/game/ds/fm/t-timer.jpg',['Fill: cream','Sits on the wooden timer pill']]
+    ],
+    assets:[['Buttons and controls', [['Spin button', 'protos/game/ds/fm/spin.jpg', '', '#8D4318'], ['Multiplier badge', 'protos/game/ds/fm/x1.jpg', '', '#8F4519'], ['Info', 'protos/game/ds/fm/info.jpg', '', '#203944'], ['Back', 'protos/game/ds/fm/back.jpg', '', '#323C3C'], ['Close', 'protos/game/ds/fm/close.jpg', '', '#84BCD6'], ['Preview', 'protos/game/ds/fm/eye.jpg', '', '#A6B89E'], ['Arrow, left', 'protos/game/ds/fm/arrow-l.jpg', '', '#343C1C'], ['Arrow, right', 'protos/game/ds/fm/arrow-r.jpg', '', '#32411B']]], ['Counters and progress', [['Hammer counter', 'protos/game/ds/fm/hammer.jpg', '', '#253D45'], ['Timer pill', 'protos/game/ds/fm/timer.jpg', '', '#D69F53'], ['Progress bar', 'protos/game/ds/fm/bar.jpg', '', '#28220A'], ['Check', 'protos/game/ds/fm/check.jpg', '', '#3C2914'], ['Lock', 'protos/game/ds/fm/lock.jpg', '', '#F9EABB']]], ['Rewards', [['Coin', 'protos/game/ds/fm/coin.jpg', '', '#FCBA7E'], ['Paw gem', 'protos/game/ds/fm/gem.jpg', '', '#FAB983'], ['Jumbo ticket', 'protos/game/ds/fm/tkt1.jpg', '', '#FDBA7F'], ['Jumbo ticket, purple', 'protos/game/ds/fm/tkt2.jpg', '', '#FCBA7F'], ['Portrait frame', 'protos/game/ds/fm/portrait.jpg', '', '#FCB97E'], ['Jumbo, reel prize', 'protos/game/ds/fm/jumbo.jpg', '', '#3C2A13'], ['Reward card', 'protos/game/ds/fm/chipcard1.jpg', '', '#F5DBA9']]], ['Containers', [['Reel', 'protos/game/ds/fm/reel.jpg', '', '#576043'], ['Rewards banner', 'protos/game/ds/fm/banner.jpg', '', '#D0AF79'], ['Title plate', 'protos/game/ds/fm/sign.jpg', '', '#BF9561'], ['Stage card', 'protos/game/ds/fm/card.jpg', '', '#92673B']]], ['Characters and props', [['Mascot dog', 'protos/game/dog-carrot.webp', '', '#F1E3C2'], ['Saw', 'protos/game/saw.webp', '', '#F1E3C2'], ['Brush', 'protos/game/brush.webp', '', '#F1E3C2'], ['Hammer, feature icon', 'protos/game/g-hammer.webp', '', '#F1E3C2']]], ['Scenes', [['Story: night', 'protos/game/ds/fm/scene-1.jpg', '', 'cover'], ['Story: kitchen', 'protos/game/ds/fm/scene-2.jpg', '', 'cover'], ['Story: garden', 'protos/game/ds/fm/scene-3.jpg', '', 'cover'], ['Story: winter', 'protos/game/ds/fm/scene-4.jpg', '', 'cover'], ['Farm map', 'protos/game/ds/fm/scene-5.jpg', '', 'cover']]]]
+  },
   'Pick a Pier': {
     note:'Calm, nautical and trustworthy: deep navy on a pale sea-mist ground, sea blue for actions, green for confirmed berths. Light and dark themes.',
     colors:[
@@ -2880,15 +2915,17 @@ function dsHTML(title) {
       ${d.colors.map(g => `<div class="ds-group"><h5>${esc(g[0])}</h5><div class="ds-sws">${g[1].map(c => `<button class="ds-sw" type="button" data-ds-copy="${c[1]}" style="--c:${c[1]};--t:${dsInk(c[1])}" aria-label="${esc(c[0])} ${c[1]}, click to copy"><span class="ds-chip"><em>Copied</em></span><b>${esc(c[0])}</b><code>${c[1]}</code><i>${esc(c[2])}</i></button>`).join('')}</div></div>`).join('')}
     </section>
     <section class="ds-sec"><h4>Typefaces<span>${d.fonts.length}</span></h4>
-      <div class="ds-fonts">${d.fonts.map(f => `<div class="ds-font"><div class="ds-aa" style="font-family:${ff(f)}">Aa</div><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i><span>${esc(f.w)}</span>${f.g ? `<a href="https://fonts.google.com/specimen/${f.g.split(':')[0]}" target="_blank" rel="noopener">Google Fonts ↗</a>` : ''}</div><p style="font-family:${ff(f)}">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</p></div>`).join('')}</div>
+      <div class="ds-fonts">${d.fonts.map(f => f.img ? `<div class="ds-font img"><div class="ds-aa-img"><img src="${esc(f.img)}" alt="" loading="lazy"></div><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i>${f.note ? `<span>${esc(f.note)}</span>` : ''}</div></div>` : `<div class="ds-font"><div class="ds-aa" style="font-family:${ff(f)}">Aa</div><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i><span>${esc(f.w)}</span>${f.g ? `<a href="https://fonts.google.com/specimen/${f.g.split(':')[0]}" target="_blank" rel="noopener">Google Fonts ↗</a>` : ''}</div><p style="font-family:${ff(f)}">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</p></div>`).join('')}</div>
     </section>
-    <section class="ds-sec"><h4>Type scale<span>${d.scale.length}</span></h4>
+    ${d.recipes ? `<section class="ds-sec"><h4>Text recipes<span>${d.recipes.length}</span></h4><div class="ds-recipes">${d.recipes.map(r => `<div class="ds-recipe"><div class="ds-recipe-img"><img src="${esc(r[1])}" alt="" loading="lazy"></div><b>${esc(r[0])}</b><ul>${r[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div></section>` : ''}
+    ${d.scale ? `<section class="ds-sec"><h4>Type scale<span>${d.scale.length}</span></h4>
       <div class="ds-scale">${d.scale.map(s => `<div class="ds-ty"><div class="ds-ty-m"><b>${esc(s[0])}</b><span>${s[1]}px · ${s[2]}</span></div><div class="ds-ty-s" style="font-family:${fam(s[3])};font-weight:${s[2]};font-size:${Math.min(s[1], 64)}px">The quick brown fox</div></div>`).join('')}</div>
-    </section>
-    <section class="ds-sec"><h4>Shape${d.shadows.length ? ' and depth' : ''}</h4>
+    </section>` : ''}
+    ${(d.assets || []).length ? `<section class="ds-sec"><h4>Assets<span>${d.assets.reduce((n, g) => n + g[1].length, 0)}</span></h4>${d.assets.map(g => `<div class="ds-group"><h5>${esc(g[0])}</h5><div class="ds-assets">${g[1].map(x => `<figure class="ds-asset"><div${x[3] === 'cover' ? ' class="cov"' : x[3] ? ` style="background:${x[3]}"` : ''}><img src="${esc(x[1])}" alt="" loading="lazy" draggable="false"></div><figcaption>${esc(x[0])}</figcaption></figure>`).join('')}</div></div>`).join('')}</section>` : ''}
+    ${d.radii ? `<section class="ds-sec"><h4>Shape${d.shadows.length ? ' and depth' : ''}</h4>
       <div class="ds-shapes">${d.radii.map(r => `<div class="ds-shape"><span style="border-radius:${typeof r[1] === 'number' ? r[1] + 'px' : r[1]}"></span><b>${esc(r[0])}</b><i>${typeof r[1] === 'number' ? r[1] + 'px' : r[1]}</i></div>`).join('')}${d.shadows.map(s => `<div class="ds-shape"><span class="sh" style="box-shadow:${s[1]}"></span><b>${esc(s[0])}</b><i>shadow</i></div>`).join('')}</div>
-    </section>
-    <p class="ds-foot">Values are read from the working prototype, so they match what you see above.</p>
+    </section>` : ''}
+    <p class="ds-foot">${d.game ? 'Colours are sampled from the feature screens; assets are cropped from them, so they carry a little of the scene behind.' : 'Values are read from the working prototype, so they match what you see above.'}</p>
   </div>`;
 }
 
