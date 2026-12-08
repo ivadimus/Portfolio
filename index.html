@@ -1273,7 +1273,7 @@ function liquid(anim, o) {
     const el = document.createElement('div');
     el.style.cssText = `position:absolute;pointer-events:none;border-radius:50%;background:${bg0};`;
     gw.insertBefore(el, flip); sat.push(el);
-    el.animate(cl.map(k => ({ offset:k.o, opacity:k.a, left:(k.x - k.r) + 'px', top:(k.y - k.r) + 'px', width:(k.r * 2) + 'px', height:(k.r * 2) + 'px' })), { duration:o.dur, fill:'both' });
+    el.animate(cl.map(k => ({ offset:k.o, opacity:k.a, left:(k.x - (k.w ?? k.r * 2) / 2) + 'px', top:(k.y - (k.h ?? k.r * 2) / 2) + 'px', width:(k.w ?? k.r * 2) + 'px', height:(k.h ?? k.r * 2) + 'px' })), { duration:o.dur, fill:'both' });
   });
   if (o.bare) return { stop() { sat.forEach(e => e.remove()); gw.style.filter = ''; } };
   const mk = css => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;pointer-events:none;background:' + bg + ';' + css; gw.insertBefore(d, flip); return d; };
@@ -1292,6 +1292,7 @@ function liquid(anim, o) {
   tick();
   return { stop() { cancelAnimationFrame(raf); pud.remove(); neck.remove(); gw.style.filter = ''; } };
 }
+const DROP_UP = '50% 50% 50% 50% / 38% 38% 62% 62%';   /* a hanging drop: thin top (the neck joins there), round heavy bottom */
 const DROP_R = '50% 50% 50% 50% / 40% 40% 60% 60%';   /* a drop: round head on top, narrowing tail below */
 const floorY = () => innerHeight - 34 - SQ / 2;   /* where the ball lands */
 const cxy = r => ({ x:r.l + r.w / 2, y:r.t + r.h / 2 });
@@ -1370,17 +1371,17 @@ async function openItem(i) {
       { ...ksq(c0.x, c0.y),                         offset:.13, easing:'cubic-bezier(.2,.6,.3,1)' },     // card -> ball, then it jumps up
       { ...ksq(c1.x, apex, SQ * .85, SQ * 1.15),    offset:.44, easing:'cubic-bezier(.6,0,.95,.6)' },    // top of the jump
       { ...ksq(c1.x, fl, SQ * 1.4, SQ * .6),        offset:.58, easing:'cubic-bezier(.1,.7,.25,1)' },    // lands on the band's lower edge: squashed
-      { ...ksq(c1.x, fl - SQ * 1, SQ * .8, SQ * 2.1, DROP_R), offset:.66, easing:'cubic-bezier(.3,0,.4,1)' }, // is pulled up out of the floor like a drop
-      { ...kf({ l:c1.x - SQ * .5, t:to.t + to.h - SQ * 1.2, w:SQ, h:SQ * 1.2 }, 0, (SQ * .5) + 'px'), offset:.7, easing:'cubic-bezier(.4,0,.2,1)' },     // the cell swells...
-      { ...kf({ l:c1.x - to.w * .3, t:to.t + to.h - SQ * .72, w:to.w * .6, h:SQ * .26 }, 0, (SQ * .13) + 'px'), offset:.8, easing:'cubic-bezier(.3,.6,.3,1)' },  // ...divides: two bulbs pull apart on a thin neck
-      { ...kf({ l:c1.x - to.w * .46, t:to.t + to.h * .35, w:to.w * .92, h:to.h * .65 }, 0, (to.h * .3) + 'px'), offset:.9, easing:'cubic-bezier(.3,.5,.3,1)' },   // the neck fills out, the lower edge staying put
-      { ...kf(to, 0, rad),                          offset:1 }                                          // until it is the band                                          // springs off it and opens into the band
+      { ...kf({ l:c1.x - SQ * .9, t:to.t + to.h - SQ * .5, w:SQ * 1.8, h:SQ * .5 }, 0, (SQ * .25) + 'px'), offset:.62, easing:'cubic-bezier(.2,.7,.3,1)' },   // the impact: flat lens on the floor
+      { ...kf({ l:c1.x - SQ * .55, t:to.t + to.h * .2, w:SQ * 1.1, h:to.h * .8 }, 0, '50% 50% 40% 40% / 30% 30% 20% 20%'), offset:.72, easing:'cubic-bezier(.3,.6,.3,1)' },   // pulled upward by the hit: a tall drop with a thin top
+      { ...kf({ l:c1.x - to.w * .16, t:to.t + to.h * .32, w:to.w * .32, h:to.h * .68 }, 0, '50% 50% 30px 30px / 40% 40% 30px 30px'), offset:.82, easing:'cubic-bezier(.3,.5,.3,1)' },   // funnel: widens at the base
+      { ...kf({ l:c1.x - to.w * .44, t:to.t + to.h * .12, w:to.w * .88, h:to.h * .88 }, 0, (to.h * .3) + 'px'), offset:.92, easing:'cubic-bezier(.3,.5,.3,1)' },   // bowl: spreads out sideways
+      { ...kf(to, 0, rad),                          offset:1 }                                          // and settles into the band
     ], { duration:1000, fill:'forwards' });
-    lq = liquid(anim, { bare:true, dur:1000, cells:[-1, 1].map(sg => { const ey = to.t + to.h, r = Math.min(to.h * .3, SQ * .75); return [
-      { o:0, a:0, x:c1.x, y:ey - SQ * .6, r:SQ * .3 }, { o:.66, a:0, x:c1.x, y:ey - SQ * .6, r:SQ * .3 }, { o:.68, a:1, x:c1.x, y:ey - SQ * .6, r:SQ * .4 },
-      { o:.8, a:1, x:c1.x + sg * to.w * .3, y:ey - SQ * .59, r:SQ * .42 },
-      { o:.92, a:1, x:c1.x + sg * (to.w * .46 - r * .6), y:to.t + to.h * .68, r },
-      { o:.97, a:1, x:c1.x + sg * (to.w * .46 - r * .6), y:to.t + to.h * .68, r }, { o:1, a:0, x:c1.x + sg * (to.w * .46 - r * .6), y:to.t + to.h * .68, r }]; }) });
+    lq = liquid(anim, { bare:true, dur:1000, cells:[
+      // thin neck rising from the impact to the top of the column, then thickening into the band's body
+      [{ o:0, a:0, x:c1.x, y:to.t + to.h - SQ, w:5, h:SQ }, { o:.64, a:0, x:c1.x, y:to.t + to.h - SQ, w:5, h:SQ }, { o:.66, a:1, x:c1.x, y:to.t + to.h - SQ * .5, w:5, h:SQ },
+       { o:.74, a:1, x:c1.x, y:to.t + to.h * .45, w:6, h:to.h * .9 }, { o:.9, a:1, x:c1.x, y:to.t + to.h * .55, w:to.w * .5, h:to.h * .8 }, { o:.97, a:0, x:c1.x, y:to.t + to.h * .55, w:to.w * .6, h:to.h * .8 }]
+    ], sats:[-1, 1, -1, 1].map((sg, n) => ({ x0:c1.x, y0:to.t + to.h - SQ * .3, x1:c1.x + sg * SQ * (1.2 + .9 * n), y1:to.t + to.h - SQ * (1.4 + .5 * (n % 2)), p0:.6 + .02 * n, p1:.8 + .02 * n, r:SQ * (.2 - .02 * n), s:.4 })) });
     faces = fadeFaces(.1, .18, 1000, true);
     }
     await anim.finished; if (lq) lq.stop();
@@ -1429,21 +1430,25 @@ async function closeItem(after) {
     const roleEl = $('.role', home), titleBottom = roleEl ? roleEl.getBoundingClientRect().bottom : 0;
     const ball = SQ * 1.4, big = Math.min(to.h * .8, SQ * 4);
     anim = flip.animate([
-      { ...kf(to, 0, rad),                          offset:0,   easing:'cubic-bezier(.5,0,.3,1)' },
-      { ...ksq(c0.x, c0.y, big, big),               offset:.16, easing:'cubic-bezier(.3,0,.4,1)' },   // the band first pulls into a round ball (never an oval)...
-      { ...ksq(c0.x, c0.y),                         offset:.3,  easing:'linear' },                      // ...and shrinks to ball size
-      { ...ksq(c0.x, c0.y),                         offset:.34, easing:'cubic-bezier(.3,.1,1,.55)' },   // a beat as a finished ball, then it falls like a stone
-      { ...ksq(c1.x, from.t + SQ * .6, SQ * .85, SQ * 1.25, DROP_R), offset:.56, easing:'cubic-bezier(.2,.6,.3,1)' },   // the drop falls onto the card's top edge, still a drop
-      { ...kf({ l:c1.x - SQ * .5, t:from.t, w:SQ, h:SQ * 1.1 }, 0, (SQ * .5) + 'px'), offset:.64, easing:'cubic-bezier(.4,0,.2,1)' },       // the cell swells on the top edge...
-      { ...kf({ l:c1.x - from.w * .3, t:from.t, w:from.w * .6, h:SQ * .26 }, 0, (SQ * .13) + 'px'), offset:.73, easing:'cubic-bezier(.3,.6,.3,1)' },  // ...divides: two bulbs pull apart on a thin neck
-      { ...kf({ l:c1.x - from.w * .46, t:from.t, w:from.w * .92, h:from.h * .5 }, 0, '30px'), offset:.86, easing:'cubic-bezier(.3,.5,.3,1)' },   // and the neck fills downward
-      { ...kf(from, 0, cardR),                     offset:1 }                                          // until it is the card
+      { ...kf(to, 0, rad),                          offset:0,   easing:'cubic-bezier(.4,0,.3,1)' },
+      { ...kf({ l:c0.x - to.w * .14, t:to.t, w:to.w * .28, h:to.h * .7 }, 0, '10px 10px 50% 50% / 8px 8px 90% 90%'), offset:.1, easing:'cubic-bezier(.4,0,.3,1)' },   // the band sags into a bowl...
+      { ...kf({ l:c0.x - SQ * 1.4, t:to.t, w:SQ * 2.8, h:Math.max(to.h * .5, c0.y - to.t - SQ * .3) }, 0, '8px 8px 50% 50% / 6px 6px 80% 80%'), offset:.2, easing:'cubic-bezier(.4,0,.4,1)' },   // ...a funnel...
+      { ...ksq(c0.x, c0.y, SQ * .95, SQ * 1.9, DROP_UP), offset:.3, easing:'cubic-bezier(.4,0,.5,1)' },   // ...and a drop hanging on a thin neck
+      { ...ksq(c0.x, c0.y + SQ * .25, SQ, SQ * 1.1, DROP_UP), offset:.34, easing:'cubic-bezier(.3,.1,1,.55)' },   // lets go: round
+      { ...ksq(c1.x, from.t - SQ * .6, SQ * .8, SQ * 1.5, DROP_R), offset:.56, easing:'cubic-bezier(.2,.6,.3,1)' },   // falls like a stone, stretching
+      { ...kf({ l:c1.x - SQ * .9, t:from.t, w:SQ * 1.8, h:SQ * .5 }, 0, (SQ * .25) + 'px'), offset:.62, easing:'cubic-bezier(.3,.6,.3,1)' },   // lands on the card's top edge as a lens
+      { ...kf({ l:c1.x - from.w * .1, t:from.t, w:from.w * .2, h:from.h * .22 }, 0, '10px 10px 50% 50% / 8px 8px 90% 90%'), offset:.72, easing:'cubic-bezier(.3,.6,.3,1)' },   // stretches down into a hanging drop
+      { ...kf({ l:c1.x - from.w * .32, t:from.t, w:from.w * .64, h:from.h * .6 }, 0, '24px 24px 60px 60px / 24px 24px 50px 50px'), offset:.86, easing:'cubic-bezier(.3,.5,.3,1)' },   // funnel widens
+      { ...kf(from, 0, cardR),                     offset:1 }                                          // and becomes the card
     ], { duration:1000, fill:'forwards' });
-    lq = liquid(anim, { bare:true, dur:1000, cells:[-1, 1].map(sg => { const r = SQ * .7; return [
-      { o:0, a:0, x:c1.x, y:from.t + SQ * .5, r:SQ * .3 }, { o:.6, a:0, x:c1.x, y:from.t + SQ * .5, r:SQ * .3 }, { o:.62, a:1, x:c1.x, y:from.t + SQ * .5, r:SQ * .4 },
-      { o:.73, a:1, x:c1.x + sg * from.w * .3, y:from.t + SQ * .13, r:SQ * .4 },
-      { o:.88, a:1, x:c1.x + sg * (from.w * .46 - r * .6), y:from.t + r * .8, r },
-      { o:.97, a:1, x:c1.x + sg * (from.w * .46 - r * .6), y:from.t + r * .8, r }, { o:1, a:0, x:c1.x + sg * (from.w * .46 - r * .6), y:from.t + r * .8, r }]; }) });
+    lq = liquid(anim, { bare:true, dur:1000, cells:[
+      // thin neck from the band to the hanging drop, then it thins out and breaks
+      [{ o:0, a:0, x:c0.x, y:to.t + to.h * .5, w:5, h:to.h }, { o:.12, a:0, x:c0.x, y:to.t + to.h * .5, w:5, h:to.h }, { o:.14, a:1, x:c0.x, y:to.t + to.h * .5, w:6, h:to.h * .9 },
+       { o:.3, a:1, x:c0.x, y:(to.t + c0.y - SQ * .95) / 2, w:5, h:Math.max(8, c0.y - SQ * .95 - to.t) }, { o:.36, a:1, x:c0.x, y:to.t + 6, w:3, h:12 }, { o:.4, a:0, x:c0.x, y:to.t + 4, w:2, h:4 }],
+      // neck from the card's top edge into the stretching drop
+      [{ o:0, a:0, x:c1.x, y:from.t, w:4, h:SQ }, { o:.6, a:0, x:c1.x, y:from.t, w:4, h:SQ }, { o:.64, a:1, x:c1.x, y:from.t + SQ * .3, w:4, h:SQ * .8 },
+       { o:.72, a:1, x:c1.x, y:from.t + SQ * 1.2, w:7, h:SQ * 2.4 }, { o:.86, a:0, x:c1.x, y:from.t + from.h * .3, w:from.w * .3, h:from.h * .5 }]
+    ], sats:[-1, 1].map((sg, n) => ({ x0:c1.x, y0:from.t + SQ * .3, x1:c1.x + sg * SQ * (1.3 + n), y1:from.t - SQ * (.5 + .4 * n), p0:.58, p1:.74, r:SQ * .18, s:.4 })) });
     faces = fadeFaces(.92, .98, 1000, false);
     }
     await anim.finished; if (lq) lq.stop();
