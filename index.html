@@ -1027,7 +1027,8 @@ const PROJECTS = [
         link:{ href:'https://www.tandu.co.il', label:'tandu.co.il' },
         prototype:{ type:'url', src:'protos/tandu/bare.html', device:'laptop', poster:'protos/covers/tandu.jpg', title:'Tandu website prototype' },
         wireframes:{ src:'protos/tandu/wireframes.html#wireframes', note:'Three key pages and the decisions behind them.', thumbs:[{ src:'protos/thumbs/tandu-0.jpg', cap:'Home' }, { src:'protos/thumbs/tandu-1.jpg', cap:'Safe & Smart Cities' }, { src:'protos/thumbs/tandu-2.jpg', cap:'Projects' }] } },
-      { title:'One Platform', tools:'Figma, Photoshop, Claude', text:'A web platform for running proof-of-concept trials with software vendors: your PoCs, vendors and results in one place.',
+      { title:'One Platform', tools:'Figma, Photoshop, Claude', text:'The enterprise dashboard of prooV, a proof-of-concept platform: run PoCs with several vendors, test them in a secure environment and compare the results in one place.',
+        link:{ href:'https://proov.io', label:'proov.io' },
         colors:['#0B5FD6','#0A2A5E','#5EE6D0'],
         prototype:{ type:'url', src:'protos/oneplatform/index.html', device:'laptop', poster:'protos/covers/oneplatform.jpg', title:'One Platform prototype' } }
     ] }
@@ -2525,6 +2526,28 @@ const CASES = {
         paras:['The client received a dashboard that turns the AI tracking of every swim into something a coach can use on the spot: the whole meet, each race, each swimmer, and the exact mistakes to talk about right after the swim.'] }
     ]
   },
+  'One Platform': {
+    lede:'The enterprise dashboard for prooV, a proof-of-concept platform: one place to find vendors, run several PoCs side by side, test them and compare the results.',
+    meta:[['Client','prooV, Israel (proov.io)'],['Role','UX, UI and product logic for the platform dashboard, from the client’s brief'],['Scope','Shell, overview, ecosystem, environments, analytics, repository and testing dashboards'],['Tools','Figma, Photoshop, Claude'],['Type','Client commission'],['Prototype','Rebuilt as a working prototype with sample data']],
+    sections:[
+      { h:'About prooV',
+        paras:['prooV describes itself as a PoC-as-a-Service platform that helps enterprises identify, evaluate and adopt new technologies. Enterprises and independent software vendors (ISVs) use it to discover each other and run proofs of concept in a secure, remote testing environment instead of inside the enterprise’s own network.','Its products include the PoC Platform, prooV Lab for richer test environments, SafeZone and Red Cloud for red-team testing. It is aimed at heads of innovation, IT teams, enterprise architects and CISOs, and works with enterprises in regulated industries such as finance and healthcare.'] },
+      { h:'The challenge',
+        paras:['A traditional PoC is slow and runs one vendor at a time: paperwork, access to internal systems, security reviews, then a test that is hard to compare with the next one. prooV moves this into one cloud platform, where several PoCs can run in parallel against the same criteria.','That promise needs an interface that carries a whole PoC: finding vendors, setting up the test, running it and reading the result, without sending the user between tools.'],
+        goal:{ label:'Goal', text:'A single dashboard where an enterprise team can see all its PoCs, add vendors, launch tests and decide which vendor wins, without leaving the platform.' } },
+      { h:'My role',
+        paras:['The client supplied the brief and the product concept. I designed the UX, the UI and the logic of the dashboard screens. The prototype in this portfolio is a rebuild with sample data: the shell and the main dashboards follow the original Figma mock-ups, and the remaining sections are designed in the same system.'] },
+      { h:'What the dashboard does and why',
+        items:[
+          { h:'Overview built around PoCs', p:'The first screen shows the PoCs in progress as cards, each with a progress bar, the number of vendors and a ring with the days left. Suggested vendors sit below them.', why:'A PoC is a project with a deadline, so the user first needs to know what is running and what is about to end.' },
+          { h:'Ecosystem for finding vendors', p:'A catalogue of vendors that can be added to a PoC in one click, shown as a short list on the overview and in full on its own page.', why:'Discovery is half of the platform’s value, so it is one click away from every PoC.' },
+          { h:'Test environments in a few steps', p:'The user picks the PoC, reviews the setup and deploys it to AWS, with a live status while it deploys.', why:'The environment is the hardest part of a classic PoC, so the interface reduces it to a short guided flow.' },
+          { h:'Analytics for comparing vendors', p:'A vendor scorecard, progress against plan and a short insight put the vendors of one PoC next to each other.', why:'The platform runs PoCs in parallel precisely to compare them, so comparison is a screen of its own.' },
+          { h:'Repository and testing dashboards', p:'Projects, scripts, test execution with a live run, results, reports, monitoring and bug tracking, each with charts for response time, load and alerts.', why:'The same sections that engineers use are in the same shell as the manager’s overview, so both read one version of the truth.' }
+        ] },
+      { h:'Outcome',
+        paras:['The client received a dashboard design that puts the whole PoC cycle, from choosing vendors to reading test results, inside one consistent interface.'] }
+    ] },
   'Tandu': {
     lede:'The website of Tandu Technologies & Security Systems, a consulting and project management firm for security, infrastructure and smart cities: designed and built by me, from the client’s brief, so that every service leads to proof.',
     meta:[['Client','Tandu Technologies & Security Systems Ltd., Israel'],['Role','I designed and built the whole website myself, from the client’s brief'],['Languages','English and Hebrew'],['Scope','Structure, wireframes, UI, working prototype'],['Tools','Figma, Photoshop, Claude'],['Type','Client commission']],
