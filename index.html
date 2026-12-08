@@ -634,6 +634,12 @@ body:has(#proto-full.open) .side-rail{ opacity:0; visibility:hidden; pointer-eve
 .deck-card.playing .deck-play{ display:none; }
 .deck-card:not(.is-front) .deck-play{ display:none; }
 .deck-count{ margin:6px 0 0; font-size:13px; font-weight:600; color:var(--muted); letter-spacing:.04em; font-variant-numeric:tabular-nums; }
+.deck-nav{ display:flex; align-items:center; justify-content:center; gap:clamp(14px,3vw,30px); }
+.deck-navc{ display:flex; flex-direction:column; align-items:center; gap:10px; }
+.deck-arrow{ flex:none; width:42px; height:42px; padding:0; display:grid; place-items:center; border:0; border-radius:50%; color:#fff; background:linear-gradient(180deg,#2a62e0,#16277a); box-shadow:0 6px 14px rgba(22,39,122,.32); cursor:pointer; transition:transform .2s, box-shadow .2s; }
+.deck-arrow:hover{ transform:translateY(-2px); box-shadow:0 9px 18px rgba(22,39,122,.4); }
+.deck-arrow:active{ transform:scale(.94); }
+.deck-arrow svg{ width:20px; height:20px; }
 .deck-hint{ margin:0; font-size:13px; color:var(--muted); }
 @media (prefers-reduced-motion:reduce){ .deck-card{ transition:none; } }
 .vid-empty{ position:absolute; inset:0; display:grid; place-items:center; color:rgba(255,255,255,.6); font-size:15px; }
@@ -2077,7 +2083,16 @@ function mountDeck(p, holder, maxW, maxH) {
     addEventListener('resize', fitMole); dev.addEventListener('transitionend', e => { if (e.propertyName === 'width') fitMole(); });
     requestAnimationFrame(fitMole); setTimeout(fitMole, 400);
   }
-  const wrap = document.createElement('div'); wrap.className = 'deck-wrap' + (p.machine ? ' has-machine' : ''); wrap.append(stg, dots, hint);
+  const wrap = document.createElement('div'); wrap.className = 'deck-wrap' + (p.machine ? ' has-machine' : '');
+  const ARW = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const prev = document.createElement('button'), next = document.createElement('button');
+  prev.type = next.type = 'button'; prev.className = 'deck-arrow'; next.className = 'deck-arrow';
+  prev.setAttribute('aria-label', 'Previous screen'); next.setAttribute('aria-label', 'Next screen');
+  prev.innerHTML = ARW('M15 5l-7 7 7 7'); next.innerHTML = ARW('M9 5l7 7-7 7');
+  prev.onclick = () => go(-1); next.onclick = () => go(1);
+  const mid = document.createElement('div'); mid.className = 'deck-navc'; mid.append(dots, hint);
+  const nav = document.createElement('div'); nav.className = 'deck-nav'; nav.append(...(N > 1 ? [prev, mid, next] : [mid]));
+  wrap.append(stg, nav);
   holder.replaceChildren(wrap); show(0);
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { vis = es[0].isIntersecting; arm(); }, { threshold:.3 }).observe(dev);
   document.addEventListener('visibilitychange', arm);
