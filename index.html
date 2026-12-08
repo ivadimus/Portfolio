@@ -2346,17 +2346,18 @@ const CASES = {
     meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer; I built the Profile myself, with a design based on the Social Center with Teams'],['Context','Social 2.0'],['Status','Shipped (avatars and badges); vanity frames not shipped']],
     sections:[
       { h:'The challenge',
-        paras:['The game already had a Profile, but it was out of date, not interesting and full of information that did not matter. The Profile was part of Social 2.0. Once Social let players see each other, the Profile had to show who a player is.'],
+        paras:['The game already had a Profile, but it was out of date, not interesting and full of information that did not matter. The Profile was part of Social 2.0. Once Social let players see each other, the Profile had to show who a player is.','It was also hard to find. The Profile opened only when a player tapped their own marker on the Saga, a small blue pin that gave no sign it could be tapped, so most players never opened it. The game did have stats, but they were clumsy, and this was a chance to present them properly.'],
         goal:{ label:'Goal', text:'A Profile where the player sees their achievements and stats, can change their name, sees their level, copies their user ID, and sees their team (if they have one) and their game stats. The achievement numbers let players in the Social Center see how advanced another player is.' } },
       { h:'My role',
         paras:['I built the Profile completely. Its design is based on the Social Center with Teams, so it uses the same visual language, layout and components and feels like part of one system.'] },
       { h:'Design decisions',
         paras:['These decisions shipped in the final feature.'],
         items:[
+          { h:'Your profile picture on the Saga', p:'In the old design the player moved between milestones as a small blue pin that did not look tappable. My idea was a single marker that is both the pin and the player’s profile picture, so players see their own profile right on the Saga.', why:'Players already knew their profile picture from the Social Center and Teams, so they understood at once that it could be tapped. One familiar element replaced a hidden entry point.' },
           { h:'Appearance: a place for earned vanity items', p:'A new section where the player sets up vanity items earned in other features. Three kinds were planned: avatars, vanity badges and vanity frames. Avatars and badges shipped.', why:'It gives items earned elsewhere in the game a permanent place to be shown, and a reason to earn them.' },
           { h:'Avatars: four sources', p:'Four base avatars, characters from the game. Your own face: the player can connect Facebook and use their own photo. Pet avatars: the rest come from the Pet event, where the player feeds a character with cookies collected in gameplay through 5 stages of growing up and gets the character as an avatar at the end. Animated avatars: a player who completes Pet again gets an animated, unique avatar, while the others are static.', why:'Avatars with different sources serve different players: a quick character, a personal photo, or a long-term reward. The animated avatar is a visible status for those who go the extra mile.' },
           { h:'Vanity badges from Albums', p:'Finishing all the albums gives a special badge. The player puts it next to the avatar, other players see it in the Social Center, and a tap shows where it was earned. There are two versions: a gold regular badge and a diamond special badge, earned by finishing a special, hard set of cards in the album that could only be bought. The diamond badge has its own design and an animation, so other players notice it. I did not work on the Albums themselves.', why:'A badge is a hard achievement, so it had to look special, and the diamond badge had to read as better still. That is why gold became the base badge and diamond the special one. I tried a simpler silver base badge but chose gold. The badge gives one more reason to finish an album.' },
-          { h:'Info and Stats', p:'The game had no stats before, so I added them, and part of them is visible to other players: first try wins (levels completed on the first attempt), longest card streak (five cards in a row without a mistake earn a prize, and the stats show the record), longest win streak, seasons completed, albums completed, and team helps made.', why:'Each stat shows a different kind of player: skill, persistence, spending and teamwork.' },
+          { h:'Info and Stats', p:'The game already had stats, but they were clumsy. I redesigned them and presented them properly, and part of them is visible to other players: first try wins (levels completed on the first attempt), longest card streak (five cards in a row without a mistake earn a prize, and the stats show the record), longest win streak, seasons completed, albums completed, and team helps made.', why:'Each stat shows a different kind of player: skill, persistence, spending and teamwork.' },
           { h:'Seasons and team helps', p:'Seasons are a big event with a main prize, and in practice mostly paying players finish a season, so this number is how they show off. Team helps counts how many times the player helped the team and how many prizes they sent.', why:'Seasons give high-engagement players a way to be seen. Team helps lets a team admin judge a join request and see whether a player is a team player.' }
         ] },
       { h:'Designed, not shipped',
@@ -2365,16 +2366,17 @@ const CASES = {
           { h:'Vanity frames', p:'A third kind of vanity item, frames around the avatar.', whyLabel:'Why not', why:'The feature they were meant to come from was never assigned.' }
         ] },
       { h:'Impact',
-        paras:['The Profile was very well received: 90% of players loved it. The game had nothing like it before, and players could now share their statistics and see each other’s data, including when a team accepted a new member. It raised engagement and improved Social by 5%, because players shared and compared their data.'],
-        stats:[['90%','Players loved the feature'],['+5%','Social'],['New','First player-stats layer in the game']] },
+        paras:['The Profile was very well received: 90% of players loved it. Players could now share their statistics and see each other’s data, including when a team accepted a new member. It raised engagement and improved Social by 5%, because players shared and compared their data. The biggest change was discovery: with the profile picture on the Saga, far more players found the Profile and used it.'],
+        stats:[['90%','Players loved the feature'],['~+70%','Players who opened the Profile'],['~+80%','Uses of the feature'],['+5%','Social']] },
       { h:'Why it moved the numbers',
         items:[
+          { h:'Discovery', p:'The profile picture on the Saga turned a hidden pin into an obvious button. The number of players who opened the Profile rose by roughly 70%, and uses of the feature by roughly 80%.', why:'A feature nobody can find has no impact. A familiar picture told players it was tappable.' },
           { h:'Something players could show', p:'Stats, badges and avatars gave players a way to show who they are, and 90% of players loved it.', why:'A visible identity makes players care about what they earn.' },
           { h:'Social', p:'Players shared and compared their data, and admins looked at stats when accepting someone into a team. Social rose by 5%.', why:'The Profile gives the Social Center the information that makes joining and accepting decisions easy.' },
           { h:'Engagement', p:'Badges, avatars and stats gave players more reasons to finish albums, complete Pet and keep their streaks.', why:'Each stat points to a goal, so the Profile directs play.' }
         ] },
       { h:'Outcome',
-        paras:['The Profile turned an outdated page into the place where players show who they are. It added the game’s first stats, gave earned items a permanent home, and strengthened Social.'] }
+        paras:['The Profile turned an outdated page into the place where players show who they are. It presented stats properly, made the Profile easy to find with the player’s picture on the Saga, gave earned items a permanent home, and strengthened Social.'] }
     ]
   }
 };
