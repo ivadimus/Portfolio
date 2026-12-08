@@ -2038,6 +2038,37 @@ const CASES = {
       { h:'Outcome',
         paras:['The feature met both halves of its brief. It gave players a relaxed bonus level worth reaching, and it gave the business measurable gains in revenue, retention and engagement. It was implemented to a high standard and well received by management, and the parallax popup was requested for reuse in future features of the game.'] }
     ]
+  },
+  'Greenhouse': {
+    lede:'A partner event where two players grow an exotic flower together, watered by playing the core game.',
+    meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer, end-to-end feature ownership'],['Duration','About six months'],['Scope','A very large project'],['Depends on','Social: partners are picked from the player’s friends'],['Status','Shipped']],
+    sections:[
+      { h:'The challenge',
+        paras:['Playing in a pair had become a popular pattern in games: one player depends on the other, the two push each other to keep playing, and together they win a shared prize. Solitaire Grand Harvest had no feature built around a partner. The idea of growing something over time, as in games where the player raises a hero, added a second hook.'],
+        goal:{ label:'Goal', text:'Design a partner feature in which two players depend on each other, return to the game for each other, and share a prize.' } },
+      { h:'My role',
+        paras:['I owned the feature end to end, over about six months. It was a very large project and it relies on Social, since partners come from the player’s friends list.'] },
+      { h:'Design decisions',
+        paras:['These decisions shipped in the final feature.'],
+        items:[
+          { h:'A greenhouse of exotic flowers', p:'The concept of flowers in a gallery grew out of work between the concept team and me. Seven flowers were drawn at first. A player usually grows three or four flowers, with at most four pots. The player picks an empty pot, then a partner from their friends in Social. The partnership cannot be cancelled. After that, the game starts.', why:'Choosing a partner from existing friends builds on the social layer the game already had, and a fixed partnership makes the two players matter to each other.' },
+          { h:'A slot machine packed as a watering machine', p:'The player plays the core game and earns spirals, which are the energy. Spirals spin a machine, the combinations give water, and water waters the flower. I invented the machine entirely.', why:'The game wanted to avoid slot machines. Packing the slot as a watering unit that turns energy into water kept the satisfying spin while fitting the theme. Management liked it.' },
+          { h:'Outcomes that scale', p:'No match gives the minimum water. A small jackpot is three drops, a medium one is three glasses, and a big one is three buckets, the most water. A multiplier lets the player spend energy faster. Multipliers go up to x50 and scale down automatically with the energy the player has.', why:'Water in drops, glasses and buckets reads instantly without numbers. Automatic scaling means players never have to calculate how much energy they can afford.' },
+          { h:'Milestones and a flower grown by two', p:'Three milestones carry prizes, and the last gives the most: the finished flower. The flower grows through four stages: a pot, a sprout, a medium plant and a finished flower. Two players grow one flower together and share a big prize, and the main prize is for all four flowers. I gave the idea for the flower animations.', why:'Visible growth makes progress easy to read, and a shared flower means each player’s effort shows up in the partner’s screen as well.' }
+        ] },
+      { h:'Designed, not shipped',
+        paras:['Ideas I designed that did not make it into the game.'],
+        items:[
+          { h:'Talking to the partner', p:'Communication between the two players, and at least a ping to the partner once an hour as a notification from the game.', whyLabel:'Problem', why:'Bring a partner back to the game when they have drifted away.' },
+          { h:'Ending a partnership', p:'A way to end a partnership.', whyLabel:'Problem', why:'Players got stuck with a partner who did not play, which caused frustration.' },
+          { h:'Partner indicator', p:'A rating or indicator of partners, showing who completed the previous feature and who did not.', whyLabel:'Problem', why:'Help players choose a partner who is likely to keep playing.' }
+        ] },
+      { h:'Impact',
+        paras:['Greenhouse increased revenue by 5%. It also raised player engagement, and players returned to the game more often.'],
+        stats:[['+5%','Revenue']] },
+      { h:'Outcome',
+        paras:['The feature delivered its goal of partner play. It added a social reason to return, gave players a long, visible goal to reach together, and contributed measurable revenue to the game.'] }
+    ]
   }
 };
 const caseOf = title => CASES[title] || null;
@@ -2047,7 +2078,7 @@ function openCase(title) {
   const g = ITEMS.find(x => x.id === 'game-design'), a = (g && g.apps || []).find(x => x.title === title) || {};
   const cols = a.colors || ['#2563EB', '#1E3A8A', '#60A5FA'];
   const num = n => String(n + 1).padStart(2, '0');
-  const sec = (x, n) => `<section class="case-sec"><span class="case-num">${num(n)}</span><h2>${esc(x.h)}</h2>${(x.paras || []).map(p => `<p>${esc(p)}</p>`).join('')}${x.stats ? `<div class="case-stats">${x.stats.map(t => `<div><strong>${esc(t[0])}</strong><span>${esc(t[1])}</span></div>`).join('')}</div>` : ''}${x.goal ? `<div class="case-goal"><b>${esc(x.goal.label)}</b>${esc(x.goal.text)}</div>` : ''}${x.list ? `<ul>${x.list.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${x.items ? `<ul class="case-items">${x.items.map(i => `<li class="case-item"><h3>${esc(i.h)}</h3><p>${esc(i.p)}</p>${i.why ? `<p class="why"><b>Why:</b> ${esc(i.why)}</p>` : ''}</li>`).join('')}</ul>` : ''}</section>`;
+  const sec = (x, n) => `<section class="case-sec"><span class="case-num">${num(n)}</span><h2>${esc(x.h)}</h2>${(x.paras || []).map(p => `<p>${esc(p)}</p>`).join('')}${x.stats ? `<div class="case-stats">${x.stats.map(t => `<div><strong>${esc(t[0])}</strong><span>${esc(t[1])}</span></div>`).join('')}</div>` : ''}${x.goal ? `<div class="case-goal"><b>${esc(x.goal.label)}</b>${esc(x.goal.text)}</div>` : ''}${x.list ? `<ul>${x.list.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${x.items ? `<ul class="case-items">${x.items.map(i => `<li class="case-item"><h3>${esc(i.h)}</h3><p>${esc(i.p)}</p>${i.why ? `<p class="why"><b>${esc(i.whyLabel || 'Why')}:</b> ${esc(i.why)}</p>` : ''}</li>`).join('')}</ul>` : ''}</section>`;
   $('#case-in').innerHTML = `<header class="case-hero" style="background:linear-gradient(150deg,${cols[0]},${cols[1]})"><p class="case-kicker">Case study · Game Design</p><h1 class="case-title">${esc(title)}</h1><p class="case-lede">${esc(c.lede)}</p>${a.glyph ? `<img src="${esc(a.glyph)}" alt="" draggable="false">` : ''}</header>
     <dl class="case-meta">${c.meta.map(m => `<div><dt>${esc(m[0])}</dt><dd>${esc(m[1])}</dd></div>`).join('')}</dl>
     ${c.sections.map(sec).join('')}
