@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1Platform — Case study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: product designer's case study, calm and specific, every claim tied to a screen
+   IDEA: the shell is the story: one rail, one switcher, three products
+   PICTURE: real screens from the prototype with numbered pins, next to the 2022 Figma explorations
+   COLOUR and TYPE: the product's own palette (navy rail, action blue, teal brand), Open Sans like the product
+   LAYOUT: hero, company, problem, users, process, navigation options, shell, annotated key screens, decisions, outcome */
+:root{color-scheme:light;--navy:#0b1a30;--blue:#1e88e5;--blue2:#1565c0;--teal:#16b8a6;--ink:#1d2633;--mut:#5f6b7a;--line:#e3e8ef;--bg:#f5f7fa;--card:#fff;--sh:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.07)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Open Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,38px);font-weight:800;letter-spacing:-.015em}
+h3{font-size:18px;font-weight:700}
+p{margin:0 0 1em}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--blue)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,18px)}
+.band{padding:clamp(52px,7vw,96px) 0}
+.band.w{background:#fff}
+.band.d{background:var(--navy);color:#dfe7f2}.band.d .lead{color:#a9b8cc}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:14px}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mut);max-width:68ch}
+.sh{margin-bottom:40px}.sh .lead{margin-top:14px}
+.toc{position:sticky;top:0;z-index:5;background:rgba(245,247,250,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.toc .wrap{display:flex;gap:2px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.toc a{flex:none;padding:7px 14px;border-radius:99px;text-decoration:none;color:var(--mut);font-weight:600;font-size:14px}
+.toc a:hover{background:#fff;color:var(--blue)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 24px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 10px 20px -10px rgba(30,136,229,.8)}
+.btn.s{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.hero{padding:clamp(48px,7vw,90px) 0 clamp(40px,5vw,64px);background:radial-gradient(80% 120% at 90% 0%,#dcecfb 0%,transparent 60%),radial-gradient(60% 90% at 0% 100%,#d9f4f0 0%,transparent 60%)}
+.brand{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:22px;margin-bottom:28px}
+.brand i{width:8px;height:24px;background:var(--teal);border-radius:2px;transform:skewX(-12deg);margin-right:4px}
+.hero .lead{margin-top:20px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 28px;margin:34px 0;font-size:14px;color:var(--mut);max-width:980px}
+.meta b{display:block;color:var(--ink);font-size:15px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.heroimg{margin-top:clamp(40px,5vw,64px);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(11,26,48,.35);border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:start}
+.steps{counter-reset:s;display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:start}
+.steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+.steps b{display:block}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stat{background:var(--card);border-radius:14px;padding:20px;box-shadow:var(--sh)}
+.stat b{display:block;font-size:clamp(28px,3vw,38px);font-weight:800;line-height:1.1;color:var(--navy)}
+.stat span{font-size:14px;color:var(--mut)}
+.src{font-size:13px;color:var(--mut);margin-top:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:var(--card);border-radius:14px;padding:24px;box-shadow:var(--sh)}
+.card h3{margin-bottom:8px}.card p{color:var(--mut);margin:0}
+.card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;margin-bottom:16px;font-weight:800}
+.card .q{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--ink)}
+.card .q em{font-style:normal;color:var(--mut);display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.band.d .card{background:#13253f;box-shadow:none}.band.d .card p{color:#a9b8cc}.band.d h3{color:#fff}
+.proc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-radius:14px;box-shadow:var(--sh);overflow:hidden}
+.proc div{padding:22px 20px;border-right:1px solid var(--line)}.proc div:last-child{border:0}
+.proc i{font-style:normal;font-size:12px;font-weight:800;color:var(--teal)}.proc h3{margin:6px 0}.proc p{font-size:14px;color:var(--mut);margin:0}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.opt{background:#fff;border-radius:14px;box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
+.opt figure{margin:0;background:#eef2f7;padding:16px;display:grid;place-items:center;aspect-ratio:400/300}
+.opt figure img{border-radius:6px;box-shadow:0 6px 16px rgba(16,24,40,.12);max-height:100%}
+.opt .b{padding:20px;flex:1}.opt h3{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.opt ul{margin:0;padding:0;list-style:none;font-size:14px;color:var(--mut);display:grid;gap:6px}
+.opt li::before{content:"–";margin-right:8px}.opt li.p::before{content:"+";color:#27a35a;font-weight:800}.opt li.m::before{content:"−";color:#e5484d;font-weight:800}
+.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#eef2f7;color:var(--mut);white-space:nowrap}.tag.on{background:#e3f7f4;color:#0f8a7c}
+.opt.win{box-shadow:0 0 0 2px var(--teal),var(--sh)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pair figure{margin:0}.pair img{border-radius:10px}.pair figcaption{font-size:14px;color:var(--mut);margin-top:10px}
+/* annotated frames */
+.wfrow{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(24px,3vw,44px);align-items:start;padding:clamp(36px,4vw,56px) 0;border-top:1px solid var(--line)}
+.wfrow:first-of-type{border-top:0}
+.shot{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 20px 44px -18px rgba(11,26,48,.35);border:1px solid var(--line);background:#fff}
+.pin{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--teal);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(22,184,166,.25),0 4px 10px rgba(0,0,0,.2)}
+.notes .k{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.08em;text-transform:uppercase}
+.notes h3{font-size:clamp(22px,2.2vw,28px);font-weight:800;margin:6px 0 10px}
+.notes>p{color:var(--mut)}
+.notes ol{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:14px}
+.notes li{display:grid;grid-template-columns:28px 1fr;gap:12px;font-size:15px}
+.notes li i{width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}
+.notes li b{display:block}
+.notes li span{color:var(--mut)}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.dec .card h3{display:flex;gap:10px}.dec .card h3 i{font-style:normal;color:var(--teal)}
+.dec .why{margin-top:12px;font-size:14px;color:var(--ink)}.dec .why b{color:var(--teal)}
+.end{text-align:center}.end .lead{margin:16px auto 28px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:28px}
+.metrics div{background:#13253f;border-radius:12px;padding:18px;font-size:14px;color:#a9b8cc}.metrics b{display:block;color:#fff;font-size:15px;margin-bottom:4px}
+@media(max-width:900px){.two,.wfrow,.pair{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.proc{grid-template-columns:minmax(0,1fr)}.proc div{border-right:0;border-bottom:1px solid var(--line)}}
+@media(max-width:560px){.pin{width:22px;height:22px;margin:-11px 0 0 -11px;font-size:11px}.stats{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+ <div class="wrap">
+  <div class="brand"><i></i>Platform</div>
+  <div class="eyebrow">Case study · B2B SaaS · 2022</div>
+  <h1>1Platform: three testing products,<br>one workspace</h1>
+  <p class="lead">prooV helps large companies test startup software before they buy it. Over time it grew into three separate tools: PoC management, load testing and QA. 1Platform is the shell that brings them together, with one navigation model, one product switcher and one design system, so a team can move from a PoC to its load test and its bug list without starting over.</p>
+  <div class="meta">
+   <div>Client<b>prooV</b></div>
+   <div>Role<b>Product designer: UX, IA, UI, prototype</b></div>
+   <div>Platform<b>Desktop web app, 1280+</b></div>
+   <div>Scope<b>Shell + 3 products, 25+ screens</b></div>
+   <div>Tools<b>Figma, Claude Code</b></div>
+  </div>
+  <div class="cta"><a class="btn" href="index.html">Open the prototype →</a><a class="btn s" href="#wireframes">Jump to key screens</a></div>
+  <div class="heroimg"><img src="img/switcher.jpg" alt="1Platform with the product switcher open over the PoC dashboard" width="1280" height="800"></div>
+ </div>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="wrap">
+ <a href="#company">The company</a><a href="#problem">Problem</a><a href="#users">Users</a><a href="#process">Process</a><a href="#nav">Navigation</a><a href="#shell">Shell</a><a href="#wireframes">Key screens</a><a href="#decisions">Decisions</a><a href="#outcome">Outcome</a>
+</div></nav>
+
+<section class="band w" id="company"><div class="wrap two">
+ <div>
+  <div class="eyebrow">The company</div>
+  <h2>prooV turns a months-long pilot into a managed service</h2>
+  <p class="lead" style="margin-top:16px">Before a bank or an insurer buys software from a startup, it runs a proof of concept (PoC): a short, real trial on its own systems. In practice most PoCs stall before they start. The enterprise has no free team to set one up, it cannot hand customer data to an unknown vendor, and it is not sure the startup can deliver.</p>
+  <p>prooV takes those blockers away:</p>
+  <ol class="steps">
+   <li><span><b>Pick vendors from a vetted catalogue.</b>The enterprise describes what it wants to test and invites startups from prooV's ecosystem.</span></li>
+   <li><span><b>Test in an isolated copy of production.</b>prooV spins up a sandbox that mirrors the customer's stack, filled with data generated from the customer's data structure, so no real data leaves the company.</span></li>
+   <li><span><b>Measure and compare.</b>Vendors deploy into the sandbox, prooV tracks agreed KPIs, and the team compares vendors side by side before deciding.</span></li>
+  </ol>
+ </div>
+ <div>
+  <div class="stats">
+   <div class="stat"><b>~1,000</b><span>vetted startups in the catalogue</span></div>
+   <div class="stat"><b>125</b><span>enterprise customers, including GE, AWS and AIG</span></div>
+   <div class="stat"><b>$21.1M</b><span>raised through Series B</span></div>
+   <div class="stat"><b>AWS</b><span>available on AWS Marketplace and Service Catalog</span></div>
+  </div>
+  <p class="src">Figures as reported by <a href="https://techcrunch.com/2017/08/02/proov-scores-14-million-series-b-for-proof-of-concept-platform/" target="_blank" rel="noopener">TechCrunch, Aug 2017</a> and <a href="https://proov.io/poc-testing/" target="_blank" rel="noopener">proov.io</a>.</p>
+ </div>
+</div></section>
+
+<section class="band" id="problem"><div class="wrap">
+ <div class="sh"><div class="eyebrow">The problem</div><h2>Three products, three ways to do the same thing</h2>
+ <p class="lead">Around the core PoC platform prooV built two more tools: <b>Quantify Testing</b> for load and performance tests, and <b>QA TESTBOX</b> for QA cycles. They served the same customers, often in the same PoC, but each had its own entry point, menu and visual language.</p></div>
+ <div class="cards">
+  <div class="card"><div class="ic" style="background:#e5484d">1</div><h3>Context is lost between tools</h3><p>An innovation lead comparing two vendors needs their PoC progress, load test results and open bugs. That meant three products and three mental models.</p></div>
+  <div class="card"><div class="ic" style="background:#f5b400">2</div><h3>Every new product adds a new menu</h3><p>There was no rule for where a product's sections live, so each launch made the whole offer harder to learn.</p></div>
+  <div class="card"><div class="ic" style="background:#1e88e5">3</div><h3>Cross-sell is invisible</h3><p>A PoC customer had no natural way to discover that load testing or QA was one click away.</p></div>
+  <div class="card"><div class="ic" style="background:#8a6fd1">4</div><h3>Triple the design and dev cost</h3><p>Three sets of tables, cards and charts meant every improvement had to be built three times.</p></div>
+ </div>
+ <div class="card" style="margin-top:18px;background:var(--navy);color:#fff">
+  <h3 style="color:#fff">Goal</h3>
+  <p style="color:#c9d6e6">One shell that every product plugs into. Switch product in one click without losing your place, keep the menu short no matter how many products are added, and build every screen from one component set.</p>
+ </div>
+</div></section>
+
+<section class="band w" id="users"><div class="wrap">
+ <div class="sh"><div class="eyebrow">Users</div><h2>Who uses it, and what they need to answer</h2></div>
+ <div class="cards">
+  <div class="card"><div class="ic" style="background:#1aa0e6">V</div><h3>Innovation lead</h3><p>Runs several PoCs at once, invites vendors, reports to management.</p><div class="q"><em>Main question</em>Which vendor should we buy, and are we on schedule to decide?</div></div>
+  <div class="card"><div class="ic" style="background:#1565c0">Q</div><h3>QA and performance engineer</h3><p>Writes test scripts, runs load tests against the vendor's solution, reads results.</p><div class="q"><em>Main question</em>Does it hold up under our real load, and where does it break?</div></div>
+  <div class="card"><div class="ic" style="background:#0f9d8a">QA</div><h3>IT and security admin</h3><p>Owns the sandboxes, access and the cloud bill.</p><div class="q"><em>Main question</em>What is running, who can reach it, and what does it cost us?</div></div>
+ </div>
+</div></section>
+
+<section class="band" id="process"><div class="wrap">
+ <div class="sh"><div class="eyebrow">Process</div><h2>From audit to a working prototype</h2></div>
+ <div class="proc">
+  <div><i>01</i><h3>Audit</h3><p>Listed every section of the three products and found the overlaps: dashboards, reports, projects, settings.</p></div>
+  <div><i>02</i><h3>Navigation options</h3><p>Explored three navigation models in Figma and tested them against a menu of 25+ items.</p></div>
+  <div><i>03</i><h3>Shell and switcher</h3><p>Defined the rail, product switcher, contextual sidebar and header that every product shares.</p></div>
+  <div><i>04</i><h3>Dashboards</h3><p>Designed one dashboard per product on the same skeleton: KPIs, main table, charts.</p></div>
+  <div><i>05</i><h3>Prototype</h3><p>Rebuilt the design as a clickable HTML prototype and designed the sections that were still empty.</p></div>
+ </div>
+</div></section>
+
+<section class="band w" id="nav"><div class="wrap">
+ <div class="sh"><div class="eyebrow">Navigation</div><h2>Three ways to fit three products in one menu</h2>
+ <p class="lead">The hardest question was where the products' menus live. I took the same PoC dashboard and tried it in three navigation models.</p></div>
+ <div class="opts">
+  <div class="opt"><figure><img src="img/nav-a.jpg" alt="Option A: one long sidebar with every product's sections grouped" loading="lazy"></figure><div class="b"><h3>A. One long sidebar <span class="tag">Rejected</span></h3><ul><li class="p">Everything visible at once</li><li class="m">25+ items and a scroll, even for a one-product customer</li><li class="m">Grows with every new product</li></ul></div></div>
+  <div class="opt"><figure><img src="img/nav-b.jpg" alt="Option B: icon-only rail" loading="lazy"></figure><div class="b"><h3>B. Icon-only rail <span class="tag">Rejected</span></h3><ul><li class="p">Maximum room for tables and charts</li><li class="m">Niche sections like “Deploy to AWS” have no clear icon</li><li class="m">Depends on hover, slow to learn</li></ul></div></div>
+  <div class="opt win"><figure><img src="img/figma-expanded.jpg" alt="Option C: rail, product switcher and contextual sidebar" loading="lazy"></figure><div class="b"><h3>C. Rail + switcher + context <span class="tag on">Chosen</span></h3><ul><li class="p">The sidebar shows only the current product's sections</li><li class="p">Products are added to the switcher, not to the menu</li><li class="m">One extra click to change product, which is a rare action</li></ul></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="shell"><div class="wrap">
+ <div class="sh"><div class="eyebrow">The shell</div><h2>One frame, every product</h2>
+ <p class="lead">Three layers, each with one job. The dark rail holds what is global: product switcher, docs, help, settings and profile. The sidebar holds the current product's sections. The header holds search and notifications across all products. The sidebar collapses, so tables and charts get the full width when they need it.</p></div>
+ <div class="pair">
+  <figure><img src="img/figma-expanded.jpg" alt="Sidebar expanded, 2022 Figma" loading="lazy"><figcaption>Sidebar expanded: the product menu with sub-sections of My PoCs.</figcaption></figure>
+  <figure><img src="img/figma-collapsed.jpg" alt="Sidebar collapsed, 2022 Figma" loading="lazy"><figcaption>Sidebar collapsed: the dashboard gains 232 px for wide tables.</figcaption></figure>
+  <figure><img src="img/figma-quantify.jpg" alt="Quantify Testing dashboard in the shell, 2022 Figma" loading="lazy"><figcaption>Quantify Testing in the same shell: only the sidebar and the content change.</figcaption></figure>
+  <figure><img src="img/figma-qa.jpg" alt="QA TESTBOX dashboard in the shell, 2022 Figma" loading="lazy"><figcaption>QA TESTBOX: same KPI cards, same table and chart components.</figcaption></figure>
+ </div>
+</div></section>
+
+<section class="band w" id="wireframes" style="padding-top:clamp(52px,7vw,96px)"><div class="wrap">
+ <div class="sh"><div class="eyebrow">Key screens</div><h2>Four screens and the decisions behind them</h2><p class="lead">Screens from the working prototype. Numbered pins match the notes.</p></div>
+
+ <div class="wfrow">
+  <div class="shot"><img src="img/switcher.jpg" alt="Product switcher open" loading="lazy" width="1280" height="800">
+   <span class="pin" style="left:23%;top:5.6%">1</span><span class="pin" style="left:4.4%;top:10.3%">2</span><span class="pin" style="left:19.5%;top:36.7%">3</span><span class="pin" style="left:64%;top:3.8%">4</span></div>
+  <div class="notes"><div class="k">01 · Shell</div><h3>Switch product without losing your place</h3><p>The switcher sits right above the menu it changes, where the eye starts reading.</p>
+   <ol><li><i>1</i><p><b>Product switcher</b><span>Each product keeps its colour tile, so you always know where you are. New products are added here, not to the menu.</span></p></li>
+   <li><i>2</i><p><b>Global rail</b><span>The grid icon opens the same switcher from anywhere, even with the sidebar collapsed.</span></p></li>
+   <li><i>3</i><p><b>Contextual sidebar</b><span>Only the current product's sections. Sub-sections open in place, with no second panel.</span></p></li>
+   <li><i>4</i><p><b>Cross-product search and alerts</b><span>Search finds screens and PoCs in every product. A failed load test shows up here even while you work in the PoC tool.</span></p></li></ol></div>
+ </div>
+
+ <div class="wfrow">
+  <div class="shot"><img src="img/pocs.jpg" alt="PoC dashboard" loading="lazy" width="1280" height="800">
+   <span class="pin" style="left:41%;top:29%">1</span><span class="pin" style="left:34.5%;top:35.8%">2</span><span class="pin" style="left:37%;top:20%">3</span><span class="pin" style="left:41%;top:70.2%">4</span></div>
+  <div class="notes"><div class="k">02 · proov</div><h3>Every PoC shows its deadline</h3><p>PoCs rarely fail outright. They drift past their end date. The dashboard puts time first.</p>
+   <ol><li><i>1</i><p><b>Days-to-end ring</b><span>The countdown is the most visible number on the card. A PoC with little time and low progress stands out without a filter.</span></p></li>
+   <li><i>2</i><p><b>Vendors as a link</b><span>The vendor count leads straight to the side-by-side comparison, the screen that drives the buying decision.</span></p></li>
+   <li><i>3</i><p><b>Progress bar</b><span>Milestones done out of five, so “62%” means the same thing on every PoC.</span></p></li>
+   <li><i>4</i><p><b>Status tabs</b><span>Active, completed and terminated PoCs are separated, so the default view is only what needs attention.</span></p></li></ol></div>
+ </div>
+
+ <div class="wfrow">
+  <div class="shot"><img src="img/deploy.jpg" alt="Deploy to AWS, configure step" loading="lazy" width="1280" height="800">
+   <span class="pin" style="left:37%;top:20.1%">1</span><span class="pin" style="left:72%;top:44.2%">2</span><span class="pin" style="left:52%;top:45.9%">3</span><span class="pin" style="left:66%;top:65.8%">4</span></div>
+  <div class="notes"><div class="k">03 · proov</div><h3>Spin up a sandbox in four steps</h3><p>Creating a test environment used to need a ticket to IT. Here an innovation lead can do it, and IT keeps control of cost.</p>
+   <ol><li><i>1</i><p><b>Four clear steps</b><span>Select PoC, configure, review, deploy. Completed steps turn green and can be revisited.</span></p></li>
+   <li><i>2</i><p><b>Sizes with prices</b><span>Instance types are shown as plain specs and an hourly price, not as AWS jargon alone.</span></p></li>
+   <li><i>3</i><p><b>Night schedule on by default</b><span>Sandboxes are only used in working hours. Stopping them at night and at weekends cuts the bill by about 45%.</span></p></li>
+   <li><i>4</i><p><b>Cost before commitment</b><span>The monthly estimate updates live and stays next to the Continue button, so the cost is seen before deploying, not on the invoice.</span></p></li></ol></div>
+ </div>
+
+ <div class="wfrow">
+  <div class="shot"><img src="img/exec.jpg" alt="Load test execution, live" loading="lazy" width="1280" height="800">
+   <span class="pin" style="left:35%;top:19.7%">1</span><span class="pin" style="left:70%;top:27.2%">2</span><span class="pin" style="left:80%;top:45%">3</span><span class="pin" style="left:49.4%;top:62%">4</span></div>
+  <div class="notes"><div class="k">04 · Quantify Testing</div><h3>Watch a load test as it runs</h3><p>Load tests take minutes. The screen gives constant feedback, so nobody restarts a test that is still running.</p>
+   <ol><li><i>1</i><p><b>Setup in plain controls</b><span>Script, virtual users, duration and region: the four settings that matter, locked while the test runs.</span></p></li>
+   <li><i>2</i><p><b>Four live numbers</b><span>Active users, hits per second, response time and errors, the same KPIs used later in Reports.</span></p></li>
+   <li><i>3</i><p><b>Live chart</b><span>The ramp-up of users against throughput shows the moment the system stops scaling.</span></p></li>
+   <li><i>4</i><p><b>One safe stop</b><span>Start turns into a red Stop. When the run ends it is saved to Results automatically, with a link to it.</span></p></li></ol></div>
+ </div>
+</div></section>
+
+<section class="band" id="decisions"><div class="wrap">
+ <div class="sh"><div class="eyebrow">Decisions</div><h2>Rules that keep three products feeling like one</h2></div>
+ <div class="dec">
+  <div class="card"><h3><i>01</i>One dashboard skeleton</h3><p>Every product's overview is KPI cards, then the main table, then charts.</p><div class="why"><b>Why:</b> learn one layout, read all three products. One set of components to build and maintain.</div></div>
+  <div class="card"><h3><i>02</i>Colour means product, blue means action</h3><p>Each product owns a tile colour. Blue is only used for things you can click.</p><div class="why"><b>Why:</b> colour stays a signal. You know which product you are in and what is interactive at a glance.</div></div>
+  <div class="card"><h3><i>03</i>Show cost where it is created</h3><p>Environments and the deploy flow show cost per day and per month next to the action.</p><div class="why"><b>Why:</b> the people who start sandboxes are not the people who pay for them. Visible cost changes behaviour.</div></div>
+  <div class="card"><h3><i>04</i>Long tasks always give feedback</h3><p>Deploys stream a log, load tests stream a chart, and both finish with a link to the result.</p><div class="why"><b>Why:</b> silent progress leads to double runs and support tickets.</div></div>
+  <div class="card"><h3><i>05</i>Global stays global</h3><p>Search, notifications, help and settings work the same in every product.</p><div class="why"><b>Why:</b> an alert from Quantify must reach a user who is working in the PoC tool.</div></div>
+  <div class="card"><h3><i>06</i>Designed to scale to product five</h3><p>Adding a product means a switcher entry and its own sidebar. Nothing else moves.</p><div class="why"><b>Why:</b> prooV kept launching tools (Lab, SafeZone, Red Cloud). The shell had to absorb them without a redesign.</div></div>
+ </div>
+</div></section>
+
+<section class="band d" id="outcome"><div class="wrap">
+ <div class="sh"><div class="eyebrow">Outcome</div><h2 style="color:#fff">From Figma mock-ups to a working prototype</h2>
+ <p class="lead">The 2022 work defined the shell and a dashboard for each of the three products. For this portfolio I rebuilt it as a clickable prototype and designed the 13 sections that were still empty in the menus, among them Environments, Analytics, Deploy to AWS, Script, Execution, Monitoring and Projects Request, all in the same system.</p></div>
+ <h3 style="color:#fff">What I would measure after launch</h3>
+ <div class="metrics">
+  <div><b>Time to first PoC</b>From sign-up to the first vendor deployed in a sandbox.</div>
+  <div><b>Second-product adoption</b>Share of PoC customers who open Quantify or QA TESTBOX within 30 days.</div>
+  <div><b>Switches per session</b>How often users move between products, and from which screens.</div>
+  <div><b>Idle sandbox cost</b>Spend on environments that ran with no tests, before and after the night schedule.</div>
+ </div>
+ <div class="end" style="margin-top:56px"><h2 style="color:#fff">Try it yourself</h2><p class="lead">Switch products, start a load test, deploy a sandbox, approve a QA request.</p><a class="btn" href="index.html">Open the prototype →</a></div>
+</div></section>
+
+</body>
+</html>

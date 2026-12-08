@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1Platform prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: shipped B2B SaaS, calm and data-first, true to the 2022 Figma mock-ups
+   IDEA: the 1Platform shell itself, one product switcher hosting three tools
+   PICTURE: the working app is the picture, rail + sidebar + live dashboards
+   COLOUR and TYPE: navy rail, white cards on light grey, blue #1e88e5 actions, teal brand, Open Sans
+   LAYOUT: rail 56px, sidebar 232px (collapsible), content up to 1240px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f8,#0f141b);--card:light-dark(#fff,#18202b);--ink:light-dark(#1d2633,#e6ebf2);--mute:light-dark(#6b7685,#8d99a8);
+--line:light-dark(#e6e9ee,#26303d);--side:light-dark(#fff,#141b24);--rail:#0b1a30;--blue:#1e88e5;--blue-s:light-dark(#e8f2fd,#13304d);
+--teal:#16b8a6;--green:#27c26c;--amber:#f5b400;--red:#e5484d;--sh:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Open Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:grid;grid-template-columns:56px auto minmax(0,1fr);min-height:100vh}
+.rail{background:var(--rail);color:#b9c6d8;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;position:sticky;top:0;height:100vh}
+.rail .lg{width:34px;height:34px;border-radius:50%;background:#1aa0e6;display:grid;place-items:center;color:#fff;font-weight:700;margin-bottom:10px}
+.rail button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
+.rail button:hover,.rail button.on{background:#1b2c47;color:#fff}
+.rail .sp{flex:1}.av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#8aa0bd,#43546d);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.side{width:232px;background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow:auto;transition:width .2s ease}
+.side.col{width:0;border:0;overflow:hidden}
+.prod{position:relative;padding:14px 12px 10px}
+.pbtn{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border-radius:10px;text-align:left}
+.pbtn:hover{background:var(--bg)}
+.tile{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.pbtn b{display:block;font-size:14px;white-space:nowrap}.pbtn small{color:var(--mute);font-size:12px}
+.menu{position:absolute;left:12px;right:12px;top:64px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,.18);padding:6px;z-index:20;display:none}
+.menu.open{display:block}
+.menu button{display:flex;gap:10px;align-items:center;width:100%;padding:8px;border-radius:8px;text-align:left}
+.menu button:hover,.menu button.on{background:var(--blue-s)}
+.menu .tile{width:30px;height:30px;font-size:12px}
+.nav{padding:6px 10px 20px}
+.nav a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.nav a:hover{background:var(--bg)}
+.nav a.on{background:var(--blue-s);color:var(--blue);font-weight:600}
+.nav .sub{padding-left:42px;font-size:13px;position:relative}
+.nav .sub::before{content:"";position:absolute;left:30px;top:50%;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.6}
+.main{display:flex;flex-direction:column;min-height:100vh}
+.top{height:60px;display:flex;align-items:center;gap:14px;padding:0 24px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.brand{font-weight:700;font-size:20px;display:flex;align-items:center;gap:2px;letter-spacing:-.3px}
+.brand i{width:6px;height:20px;background:var(--teal);border-radius:2px;display:inline-block;margin-right:4px;transform:skewX(-12deg)}
+.top .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:0 10px;height:36px;width:min(260px,30vw);color:var(--mute)}
+.search input{border:0;outline:0;background:none;width:100%}
+.ib{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--mute);position:relative}
+.ib:hover{background:var(--bg);color:var(--ink)}
+.badge{position:absolute;top:3px;right:2px;background:#f08a24;color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:0 4px;line-height:15px}
+.view{padding:24px;max-width:1240px;width:100%}
+h1{font-size:20px;margin:0 0 16px;font-weight:600}
+h2{font-size:15px;margin:0 0 12px;font-weight:600}
+.row{flex-wrap:wrap;display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:12px}
+.link{color:var(--blue);font-weight:600;font-size:13px}
+.card{background:var(--card);border-radius:12px;box-shadow:var(--sh);padding:16px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.poc{display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .15s}
+.poc:hover{transform:translateY(-2px)}
+.poc .hd{display:flex;justify-content:space-between;font-weight:700}
+.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+.poc p{margin:0;color:var(--mute);font-size:13px;line-height:1.45}
+.poc .ft{display:flex;justify-content:space-between;align-items:flex-end;font-size:12px;color:var(--mute)}
+.ring{width:58px;height:58px;position:relative;display:grid;place-items:center;text-align:center}
+.ring svg{position:absolute;inset:0}
+.ring b{font-size:16px;color:var(--ink);line-height:1}.ring small{font-size:7px;line-height:1;display:block;text-transform:uppercase;color:var(--mute)}
+.tabs{display:flex;gap:4px;justify-content:center;margin:28px 0 12px;flex-wrap:wrap}
+.tabs button{padding:8px 26px;border-bottom:3px solid transparent;font-weight:600;color:var(--mute)}
+.tabs button.on{color:var(--ink);border-color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--mute);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line)}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.st{font-weight:600}.st.Active,.st.Completed,.st.Passed{color:var(--green)}.st.Terminated,.st.Failed{color:var(--red)}.st.Running{color:var(--blue)}
+.tbl{padding:4px 4px 8px}.scroll{overflow-x:auto}
+.dark th{background:#1f4f86;color:#fff;border:0}.dark tbody tr:nth-child(even){background:var(--blue-s)}
+.kpi{display:flex;justify-content:space-between;align-items:center}
+.kpi b{font-size:32px;line-height:1.1;display:block;margin-top:6px}
+.kpi .bar{margin-top:10px;width:150px}.kpi .bar i{background:var(--blue)}
+.kpi .em{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:18px}.sum b{font-size:28px;display:block;line-height:1.1}.sum small{color:var(--mute)}
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.btn{height:40px;padding:0 18px;border-radius:8px;background:var(--blue);color:#fff;font-weight:600}
+.btn.o{background:none;border:1px solid var(--blue);color:var(--blue)}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 6px}
+select,input.f{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card);font-size:15px}
+input.f[readonly]{background:var(--bg)}
+.hero{background:linear-gradient(100deg,#1e88e5,#1565c0);color:#fff;border-radius:12px;padding:14px 18px;margin-bottom:20px}
+.vend{display:flex;gap:12px;align-items:center}.vend .tile{width:44px;height:44px;border-radius:10px}
+.vend b{display:block}.vend small{color:var(--mute);font-size:12px;line-height:1.35;display:block}
+.chip{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--blue-s);color:var(--blue);font-weight:600;white-space:nowrap}
+.crumb{color:var(--mute);font-size:13px;margin-bottom:6px}.crumb a{color:var(--blue);cursor:pointer}
+.stub{text-align:center;padding:60px 20px;color:var(--mute)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#1d2633;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.note{font-size:12px;color:var(--mute);margin-top:24px}
+.tl{display:flex;flex-direction:column;gap:12px}.tl div{display:flex;gap:10px}.tl i{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;background:var(--line)}.tl i.d{background:var(--green)}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn svg.i{width:16px;height:16px}
+.card .card.tbl{box-shadow:none;padding:0}
+.btn.sm{height:32px;padding:0 12px;font-size:13px}.btn.g{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}.btn.r{background:var(--red)}.btn[disabled]{opacity:.5;cursor:default}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:20px;white-space:nowrap;background:color-mix(in srgb,var(--c,var(--mute)) 14%,transparent);color:var(--c,var(--mute))}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{--c:var(--green)}.pill.warn{--c:#d99a00}.pill.bad{--c:var(--red)}.pill.info{--c:var(--blue)}
+.tb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}
+.li{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;text-align:left}
+.li:hover{background:var(--bg)}.li.on{background:var(--blue-s);color:var(--blue);font-weight:600}
+.li small{margin-left:auto;color:var(--mute);font-weight:400}
+.code{font:12.5px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;background:#0f1722;color:#d6deeb;border-radius:10px;padding:14px 0;overflow:auto;counter-reset:l}
+.code div{padding:0 16px 0 52px;position:relative;white-space:pre}
+.code div::before{counter-increment:l;content:counter(l);position:absolute;left:0;width:36px;text-align:right;color:#4c5b70}
+.code .k{color:#c792ea}.code .s{color:#c3e88d}.code .c{color:#637777;font-style:italic}.code .n{color:#f78c6c}.code .f{color:#82aaff}
+.steps{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.step{flex:1;min-width:130px;display:flex;align-items:center;gap:10px;font-weight:600;color:var(--mute);font-size:13px;padding-bottom:10px;border-bottom:3px solid var(--line)}
+.step b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--mute);font-size:12px;flex:none}
+.step.on{color:var(--ink);border-color:var(--blue)}.step.on b{background:var(--blue);color:#fff}
+.step.done{border-color:var(--green)}.step.done b{background:var(--green);color:#fff}
+.opt{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:left;width:100%;background:var(--card)}
+.opt:hover{border-color:var(--blue)}.opt.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-s)}
+.opt>span>small{display:block;color:var(--mute);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--blue)}input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px}
+.log{font:12px/1.7 ui-monospace,Menlo,monospace;background:var(--bg);border-radius:8px;padding:10px 12px;height:170px;overflow:auto;color:var(--mute)}
+.log b{color:var(--green);font-weight:600}
+.ov{position:fixed;inset:0;background:rgba(10,20,35,.45);display:grid;place-items:center;z-index:60;padding:20px;animation:fi .15s}
+.ov .card{width:min(460px,100%);padding:20px}
+@keyframes fi{from{opacity:0}}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(380px,100%);background:var(--card);box-shadow:-12px 0 32px rgba(16,24,40,.18);z-index:60;transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dhd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dhd h2{margin:0}.dbody{overflow:auto;padding:8px 10px;flex:1}
+.ntf{display:flex;gap:12px;padding:12px 10px;border-radius:8px;font-size:13px;width:100%;text-align:left}
+.ntf+.ntf{margin-top:2px}.ntf.un{background:var(--blue-s)}.ntf small{display:block;color:var(--mute);font-size:12px}
+.ntf .em{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.ntf .em svg{width:16px;height:16px}
+.res{position:absolute;top:44px;right:0;width:300px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(16,24,40,.18);padding:6px;z-index:30;display:none;color:var(--ink)}
+.res.on{display:block}.res button{display:flex;justify-content:space-between;width:100%;padding:8px 10px;border-radius:6px;text-align:left;font-size:13px}
+.res button:hover,.res button.on{background:var(--blue-s)}.res small{color:var(--mute)}
+.ftype{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:9px;font-weight:700;flex:none}
+.scg{display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr));gap:10px 16px;align-items:center;font-size:13px}.scg .bar{height:8px}.scg .v{display:flex;align-items:center;gap:8px}.scg .v .bar{flex:1}.scg .v b{width:18px;text-align:right}
+.sc{display:grid;grid-template-columns:120px minmax(0,1fr) 36px;gap:10px;align-items:center;font-size:13px;margin:8px 0}
+.sc .bar{height:8px}.sc b{text-align:right;font-variant-numeric:tabular-nums}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}.lgd span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.mini b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.mini small{color:var(--mute);font-size:12px}
+.phone{width:200px;aspect-ratio:9/18.5;border-radius:30px;border:8px solid #1d2633;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;flex:none;margin-inline:auto}
+.phone .ph{height:64px;padding:22px 12px 0;color:#fff;font-weight:700;font-size:13px}
+.phone .pb{padding:10px;display:grid;gap:8px}.phone .pb i{display:block;height:46px;border-radius:8px;background:var(--card);box-shadow:var(--sh)}
+.empty{color:var(--mute);text-align:center;padding:30px}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.set small{display:block;color:var(--mute)}
+.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.g12{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.appv{grid-template-columns:auto minmax(0,1fr)}
+.rail .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#8aa0bd,#43546d);margin-top:6px}.rail .av:hover{background:linear-gradient(135deg,#a3b6d0,#55688a)}
+@media(max-width:900px){.g21,.g12,.appv{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:1fr}.mini{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:900px){.side{position:fixed;left:56px;z-index:30;box-shadow:var(--sh)}.app{grid-template-columns:56px minmax(0,1fr)}.top{padding:0 12px;gap:6px}.view{padding:16px}.search{display:none}}
+@media(max-width:600px){.scg{grid-template-columns:96px repeat(3,minmax(0,1fr));gap:8px}.scg .v .bar{display:none}.scg>span:not(.v){font-size:11px!important}.view{padding:16px}.tabs button{padding:8px 12px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;color:var(--mute)}.sum b{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Platform">
+    <div class="lg">V</div>
+    <button id="appsBtn" title="Switch product" aria-label="Switch product"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h2v2H5zM11 5h2v2h-2zM17 5h2v2h-2zM5 11h2v2H5zM11 11h2v2h-2zM17 11h2v2h-2zM5 17h2v2H5zM11 17h2v2h-2zM17 17h2v2h-2z"/></svg></button>
+    <div class="sp"></div>
+    <button title="Docs" aria-label="Docs" data-go="docs"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></button>
+    <button title="Help" aria-label="Help" data-drawer="help"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5M12 17h.01"/></svg></button>
+    <button title="Settings" aria-label="Settings" data-go="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></button>
+    <button class="av" data-go="settings" title="Guy Hawkins" aria-label="Profile and settings">GH</button>
+  </nav>
+  <aside class="side" id="side">
+    <div class="prod">
+      <button class="pbtn" id="pbtn" aria-haspopup="true" aria-expanded="false"></button>
+      <div class="menu" id="menu" role="menu"></div>
+    </div>
+    <div class="nav" id="nav"></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="ib" id="fold" aria-label="Collapse menu" title="Collapse menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M10 12h10M4 18h16M7 9l-3 3 3 3"/></svg></button>
+      <div class="brand"><i></i>Platform</div>
+      <div class="sp"></div>
+      <label class="search" style="margin:0;font-weight:400;position:relative"><svg class="i" viewBox="0 0 24 24" style="width:16px"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="Search screens, PoCs…" aria-label="Search" autocomplete="off"><div class="res" id="res" role="listbox"></div></label>
+      <button class="ib" aria-label="Help" data-drawer="help"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5M12 17h.01"/></svg></button>
+      <button class="ib" aria-label="Messages" data-drawer="msg"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg></button>
+      <button class="ib" aria-label="Notifications" data-drawer="ntf"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span class="badge" id="nb">4</span></button>
+    </header>
+    <main class="view" id="view"></main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<aside class="drawer" id="drawer" aria-label="Panel"></aside>
+<div id="modal"></div>
+<script>
+{
+/* ---------- products and navigation ---------- */
+const P={
+ proov:{name:'proov - PoC\'s',sub:'Software',c:'#1aa0e6',l:'V',home:'proov-overview',nav:[
+  ['proov-overview','Overview','M4 6h16M4 12h16M4 18h10'],['proov-ecosystem','Ecosystem','M3 17h18l-2-6H5zM7 11l2-5h6l2 5'],
+  ['proov-pocs','My PoCs','M4 4h6v16H4zM14 4h6v16h-6z',[['proov-pocs','PoC details'],['proov-env','Environments'],['proov-vendors','Vendors'],['proov-analytics','Analytics'],['proov-reports','Reports'],['proov-deploy','Deploy to AWS']]],
+  ['proov-repo','Repository','M3 7h7l2 2h9v10H3z']]},
+ quantify:{name:'Quantify Testing',sub:'Software',c:'#1565c0',l:'Q',home:'quantify-dashboard',nav:[
+  ['quantify-dashboard','Overview','M4 6h16M4 12h16M4 18h10',[['quantify-dashboard','Dashboard']]],['quantify-projects','Projects','M4 5h16v14H4zM4 9h16'],
+  ['quantify-script','Script','M8 4h8v16H8zM11 8h2'],['quantify-exec','Execution','M12 3a9 9 0 1 0 9 9M12 7v5l3 2'],['quantify-results','Results','M5 5h14v14H5zM9 13l2 2 4-4'],
+  ['quantify-reports','Reports','M5 20V10M12 20V4M19 20v-7'],['quantify-monitor','Monitoring','M3 5h18v11H3zM8 20h8']]},
+ qa:{name:'QA TESTBOX',sub:'Software',c:'#0f9d8a',l:'QA',home:'qa-dashboard',nav:[
+  ['qa-dashboard','Overview','M4 6h16M4 12h16M4 18h10',[['qa-dashboard','Dashboard']]],['qa-bugs','View Bugs','M9 7a3 3 0 0 1 6 0v2H9zM7 9h10v6a5 5 0 0 1-10 0zM3 13h4M17 13h4'],
+  ['qa-requests','Projects Request','M5 4h14v16H5zM9 9h6M9 13h6'],['qa-app','View application','M3 5h18v12H3zM8 21h8'],['qa-reports','Reports','M5 20V10M12 20V4M19 20v-7']]}
+};
+
+/* ---------- sample data ---------- */
+const pocs=[
+ {id:1,n:'ChatBot',d:'Evaluate conversational bots for tier-1 support deflection.',s:'11/01/2021',e:'03/31/2022',left:59,v:4,st:'Active',p:62},
+ {id:2,n:'Cyber Solutions Evaluation',d:'Compare EDR vendors on detection rate and false positives.',s:'11/01/2021',e:'03/31/2022',left:59,v:3,st:'Active',p:48},
+ {id:3,n:'Data Pipeline Monitoring',d:'Test observability tools on the ingestion pipeline.',s:'12/15/2021',e:'02/28/2022',left:30,v:3,st:'Active',p:75},
+ {id:4,n:'Cloud Cost Optimizer',d:'Measure savings from automated rightsizing on AWS.',s:'01/10/2022',e:'04/10/2022',left:68,v:2,st:'Active',p:20},
+ {id:5,n:'Identity Management',d:'SSO and MFA rollout for the partner portal.',s:'06/01/2021',e:'10/01/2021',left:0,v:3,st:'Completed',p:100},
+ {id:6,n:'Fraud Detection ML',d:'Score transactions in real time with vendor models.',s:'05/01/2021',e:'09/15/2021',left:0,v:2,st:'Completed',p:100},
+ {id:7,n:'Legacy CRM Migration',d:'Move contacts and pipelines to a new CRM.',s:'03/01/2021',e:'05/01/2021',left:0,v:2,st:'Terminated',p:40}];
+const vendors=[['Help','Modern IT Ticketing Help Desk','#2f6fed','?'],['Lead Notification bot','This bot sends update on lead changes','#13a36e','L'],['Zapier','Best automation for busy people','#ff4a00','Z'],
+ ['Azure Pipelines','Monitor build and release activity in your project','#0a6fd6','A'],['Sentry','Stop guessing with access to app errors','#362d59','S'],['monday.com','Work OS where teams create workflow apps','#ff3d57','m'],
+ ['DocuSign eSignature','Send and sign agreements','#f5b400','D'],['Google Drive','Cloud files for every team','#1fa463','G'],['Azure Boards','Plan, track and discuss work','#0078d4','B']];
+const runs=[['1','Login_Flow','Proov_Project','1/8/22 7:16:33 AM','00:02:10','Failed',20],['2','IMD_Script','Proov_Project','1/9/22 7:41:43 AM','00:05:00','Completed',5],
+ ['3','IMD_Script','Proov_Project','1/9/22 9:39:47 AM','00:04:59','Completed',5],['4','IMD_Script','Proov_Project','1/21/22 6:57:13 AM','00:04:59','Completed',5],['5','IMD_Script','Proov_Project','1/24/22 3:26:48 PM','00:01:00','Completed',5]];
+const bugs=[['Orangeworks',2],['Exam App',5],['newproject_qa',6],['NCL Testing',2],['smart card',2],['Rubin_CF',2],['Qwerty',4],['demo proj',1],['newdemo',6],['Proline_Quantum',2],['QCloud_QAProject',1]];
+const envs=[
+ {n:'chatbot-staging',poc:1,r:'us-east-1',i:'t3.large × 2',st:'Running',c:38.4,up:'99.9%'},
+ {n:'chatbot-vendor-sandbox',poc:1,r:'us-east-1',i:'t3.medium × 4',st:'Running',c:26.1,up:'99.4%'},
+ {n:'edr-lab',poc:2,r:'eu-west-1',i:'m5.xlarge × 3',st:'Running',c:71.6,up:'98.7%'},
+ {n:'pipeline-observability',poc:3,r:'us-west-2',i:'m5.large × 2',st:'Stopped',c:0,up:'—'},
+ {n:'rightsizing-baseline',poc:4,r:'us-east-1',i:'t3.large × 1',st:'Running',c:19.2,up:'100%'}];
+const reports=[
+ {n:'ChatBot — weekly status #9',poc:1,t:'Weekly',d:'01/24/2022',sz:'1.2 MB'},
+ {n:'EDR vendor comparison',poc:2,t:'Vendor',d:'01/21/2022',sz:'3.4 MB'},
+ {n:'Pipeline monitoring — weekly status #5',poc:3,t:'Weekly',d:'01/20/2022',sz:'0.9 MB'},
+ {n:'Identity Management — final report',poc:5,t:'Final',d:'10/04/2021',sz:'5.8 MB'},
+ {n:'Fraud Detection ML — final report',poc:6,t:'Final',d:'09/20/2021',sz:'4.1 MB'}];
+const folders=['All files','Contracts','Requirements','Vendor docs','Test results','Architecture'];
+const files=[
+ {n:'NDA_ChatBot_vendors.pdf',f:1,poc:1,sz:'240 KB',d:'01/22/2022',o:'Guy Hawkins'},
+ {n:'Support deflection requirements.docx',f:2,poc:1,sz:'86 KB',d:'01/18/2022',o:'Ann Lee'},
+ {n:'EDR detection matrix.xlsx',f:4,poc:2,sz:'1.1 MB',d:'01/21/2022',o:'Guy Hawkins'},
+ {n:'CrowdStrike datasheet.pdf',f:3,poc:2,sz:'2.3 MB',d:'01/12/2022',o:'Vendor'},
+ {n:'Ingestion pipeline diagram.png',f:5,poc:3,sz:'640 KB',d:'01/05/2022',o:'Tom Reyes'},
+ {n:'Load test results Jan.csv',f:4,poc:3,sz:'3.9 MB',d:'01/24/2022',o:'Quantify'},
+ {n:'MSA_template_2022.docx',f:1,poc:0,sz:'120 KB',d:'12/14/2021',o:'Legal'},
+ {n:'Rightsizing scope.docx',f:2,poc:4,sz:'54 KB',d:'01/10/2022',o:'Ann Lee'}];
+const qProjects=[
+ {n:'Proov_Project',d:'Core platform API and PoC portal flows.',sc:6,r:42,pass:94,last:'1/24/22'},
+ {n:'Checkout_Load',d:'Peak-hour checkout journeys for the web store.',sc:4,r:18,pass:81,last:'1/20/22'},
+ {n:'Partner_API',d:'REST endpoints used by vendor integrations.',sc:9,r:57,pass:97,last:'1/23/22'},
+ {n:'Mobile_Backend',d:'Auth, feed and push services behind the app.',sc:5,r:11,pass:73,last:'1/12/22'}];
+const scripts=[
+ {n:'IMD_Script',t:'HTTP',u:'/api/v1/pocs',d:'1/24/22'},{n:'Login_Flow',t:'Web',u:'/auth/login',d:'1/8/22'},
+ {n:'Vendor_Search',t:'HTTP',u:'/api/v1/vendors',d:'1/6/22'},{n:'Report_Export',t:'HTTP',u:'/api/v1/reports',d:'12/30/21'}];
+const txs=[['Open dashboard',1284,312,540,690,99.8],['Search vendors',962,405,720,880,99.5],['Open PoC',1120,288,460,610,100],['Export report',214,1180,1900,2350,96.7],['Login',640,520,830,1020,98.9]];
+let requests=[
+ {id:'REQ-118',p:'Exam App',by:'Dana Cohen',t:'Regression',due:'02/04/2022',st:'Pending'},
+ {id:'REQ-117',p:'smart card',by:'Ron Levi',t:'Functional',due:'02/01/2022',st:'Pending'},
+ {id:'REQ-116',p:'Proline_Quantum',by:'Maya Katz',t:'Performance',due:'01/28/2022',st:'Approved'},
+ {id:'REQ-115',p:'Orangeworks',by:'Guy Hawkins',t:'Functional',due:'01/25/2022',st:'Approved'},
+ {id:'REQ-114',p:'Qwerty',by:'Eli Bar',t:'Usability',due:'01/20/2022',st:'Rejected'}];
+const apps=[
+ {n:'Exam App',pl:'iOS',b:'2.4.1 (318)',c:'#5b5bd6',sz:'48 MB',t:12,cf:'99.2%',up:'01/23/2022'},
+ {n:'smart card',pl:'Android',b:'1.9.0 (207)',c:'#0f9d8a',sz:'31 MB',t:8,cf:'98.4%',up:'01/21/2022'},
+ {n:'Orangeworks',pl:'Web',b:'5.2.0',c:'#f08a24',sz:'—',t:15,cf:'99.7%',up:'01/24/2022'},
+ {n:'Qwerty',pl:'Android',b:'0.8.3 (41)',c:'#e5484d',sz:'22 MB',t:4,cf:'95.1%',up:'01/11/2022'}];
+let ntfs=[
+ {t:'Test run #1 failed',s:'Login_Flow · 20 VUs · 12 errors',w:'2d',c:'#e5484d',i:'M12 8v5M12 16h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',u:1,go:'quantify-run-1'},
+ {t:'Sentry joined Cyber Solutions Evaluation',s:'Vendor accepted your invite',w:'5h',c:'#362d59',i:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6',u:1,go:'poc-2'},
+ {t:'New project request REQ-118',s:'Exam App · Regression · due Feb 4',w:'1d',c:'#0f9d8a',i:'M5 4h14v16H5zM9 9h6M9 13h6',u:1,go:'qa-requests'},
+ {t:'Data Pipeline Monitoring ends in 30 days',s:'Plan the final report',w:'1d',c:'#f5b400',i:'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',u:1,go:'poc-3'},
+ {t:'Weekly status #9 is ready',s:'ChatBot · PDF, 1.2 MB',w:'3d',c:'#1e88e5',i:'M6 3h9l4 4v14H6zM9 12h6M9 16h4',u:0,go:'proov-reports'}];
+const msgs=[['Ann Lee','Vendor list for the ChatBot PoC is final, can you approve?','10:24','#8a6fd1'],['Tom Reyes','Staging env for pipeline is stopped to save cost.','Yesterday','#1aa0e6'],['Maya Katz','Load test passed, numbers in the report.','Mon','#16b8a6']];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s),V=$('#view');
+let cur='proov',tab='Active',menuOpen=false,timers=[];
+const st={rf:'All',folder:0,script:0,req:'All',app:0,dep:{s:0,poc:1,r:'us-east-1',sz:1,n:2,off:true},ex:{on:false,done:false,t:0,vu:50,dur:10,sc:'IMD_Script',r:'us-east-1',pts:[]}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=d=>`<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const I={srv:'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',coin:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2',
+ up:'M3 17l6-6 4 4 8-8M15 7h6v6',bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',clock:'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+ check:'M5 12l4 4 10-10',bolt:'M13 2 4 14h7l-1 8 9-12h-7z',bug:'M9 7a3 3 0 0 1 6 0v2H9zM7 9h10v6a5 5 0 0 1-10 0zM3 13h4M17 13h4',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+ dl:'M12 4v11M7 10l5 5 5-5M5 20h14',x:'M6 6l12 12M18 6 6 18',play:'M7 5v14l11-7z',stop:'M7 7h10v10H7z',file:'M6 3h9l4 4v14H6z',folder:'M3 7h7l2 2h9v10H3z',plus:'M12 5v14M5 12h14'};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+const pill=(t,k)=>`<span class="pill ${k||({Running:'ok',Active:'ok',Completed:'ok',Approved:'ok',Passed:'ok',Healthy:'ok',Pending:'warn',Provisioning:'warn',Warning:'warn',Stopped:'',Failed:'bad',Rejected:'bad',Terminated:'bad',Critical:'bad',Deploying:'info'}[t]??'')}">${t}</span>`;
+const ring=(n,max=90,lab='days to<br>end',col='var(--blue)',val=n)=>{const r=24,c=2*Math.PI*r,f=Math.max(0,Math.min(1,n/max));return `<div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="29" cy="29" r="${r}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 29 29)"/></svg><div><b>${val}</b><small>${lab}</small></div></div>`};
+const kpi=(t,v,c,d,bar)=>`<div class="card kpi"><div><span style="font-weight:600">${t}</span><b>${v}</b>${bar!=null?`<div class="bar"><i style="width:${bar}%"></i></div>`:''}</div><span class="em" style="background:${c}">${ic(d)}</span></div>`;
+const pocName=id=>(pocs.find(p=>p.id===id)||{n:'Shared'}).n;
+const pocCard=p=>`<div class="card poc" data-poc="${p.id}" tabindex="0"><div class="hd"><span>${esc(p.n)}</span><span style="color:var(--blue)">${ic('M5 20V10M12 20V4M19 20v-7')}</span></div><div class="bar"><i style="width:${p.p}%"></i></div><p>${esc(p.d)}</p><div class="ft"><span class="link">${p.v} Vendors</span>${ring(p.left)}</div></div>`;
+const tbl=(head,rows,cls='stack')=>`<div class="card tbl"><div class="scroll"><table class="${cls}"><thead><tr>${head.map(h=>`<th${h.endsWith('#')?' class="num"':''}>${h.replace('#','')}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+const td=(l,v,cls='')=>`<td data-l="${l.replace('#','')}"${cls?` class="${cls}"`:''}>${v}</td>`;
+const fig=(k,data,h=220)=>`<div class="fig" data-chart="${k}" ${data?`data-d='${JSON.stringify(data)}'`:''} style="min-height:${h}px"><svg></svg></div>`;
+const legend=a=>`<div class="lgd">${a.map(([t,c])=>`<span style="--c:${c}">${t}</span>`).join('')}</div>`;
+const donut=(parts)=>{const tot=parts.reduce((a,p)=>a+p[1],0),r=40,c=2*Math.PI*r;let o=0;
+ return `<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 100 100" width="150" height="150" style="flex:none">${parts.map(([t,v,col])=>{const s=`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="14" stroke-dasharray="${c*v/tot-1.5} ${c}" stroke-dashoffset="${-c*o/tot}" transform="rotate(-90 50 50)"><title>${t}: ${v}</title></circle>`;o+=v;return s}).join('')}<text x="50" y="49" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${tot}</text><text x="50" y="62" text-anchor="middle" font-size="7" fill="var(--mute)">OPEN BUGS</text></svg>
+ <div style="display:grid;gap:8px;font-size:13px">${parts.map(([t,v,col])=>`<div style="display:flex;gap:8px;align-items:center"><i style="width:10px;height:10px;border-radius:3px;background:${col}"></i><span style="flex:1;min-width:80px">${t}</span><b>${v}</b></div>`).join('')}</div></div>`};
+const fType=n=>{const e=n.split('.').pop();return {pdf:['PDF','#e5484d'],docx:['DOC','#1e88e5'],xlsx:['XLS','#27a35a'],csv:['CSV','#27a35a'],png:['IMG','#8a6fd1']}[e]||['FILE','#6b7685']};
+const fIcon=n=>{const [t,c]=fType(n);return `<span class="ftype" style="background:${c}">${t}</span>`};
+const every=(fn,ms)=>timers.push(setInterval(fn,ms));
+function modal(html){$('#modal').innerHTML=html?`<div class="ov" data-close="1"><form class="card" id="mform" role="dialog" aria-modal="true">${html}</form></div>`:'';if(html)$('#mform').querySelector('input,select,button')?.focus()}
+const mfoot=(ok)=>`<div class="tb" style="justify-content:flex-end;margin-top:20px"><button type="button" class="btn g" data-close="1">Cancel</button><button class="btn">${ok}</button></div>`;
+
+/* ---------- side nav ---------- */
+function side(){
+ const p=P[cur];
+ $('#pbtn').innerHTML=`<span class="tile" style="background:${p.c}">${p.l}</span><span style="flex:1"><b>${esc(p.name)}</b><small>${p.sub}</small></span>${ic('m7 10 5 5 5-5')}`;
+ $('#menu').innerHTML='<div style="font-size:12px;color:var(--mute);padding:6px 8px">Switch product</div>'+Object.entries(P).map(([k,v])=>`<button data-prod="${k}" class="${k===cur?'on':''}" role="menuitem"><span class="tile" style="background:${v.c}">${v.l}</span><span><b>${esc(v.name)}</b><br><small style="color:var(--mute)">${v.sub}</small></span></button>`).join('');
+ let h=location.hash.slice(1);if(h.startsWith('quantify-run-'))h='quantify-results';if(h.startsWith('poc-'))h='proov-pocs';
+ $('#nav').innerHTML=p.nav.map(([id,t,d,subs])=>{const on=h===id||(subs||[]).some(s=>s[0]===h);
+  return `<a href="#${id}" class="${on&&!subs?'on':''}">${ic(d)}${t}</a>`+(subs&&on?subs.map(([sid,stt])=>`<a href="#${sid}" class="sub ${h===sid?'on':''}">${stt}</a>`).join(''):'')}).join('');
+}
+function setMenu(o){menuOpen=o;$('#menu').classList.toggle('open',o);$('#pbtn').setAttribute('aria-expanded',o)}
+
+/* ---------- views ---------- */
+function vCard(v){return `<div class="card vend"><span class="tile" style="background:${v[2]}">${v[3]}</span><span style="flex:1"><b>${esc(v[0])}</b><small>${esc(v[1])}</small></span><button class="chip" data-add="${esc(v[0])}">Add</button></div>`}
+const views={
+ /* proov */
+ 'proov-overview':()=>`<div class="hero"><b>Welcome back, Guy Hawkins.</b> Here is our messages to the client</div>
+  <div class="row"><h2 style="margin:0">Your PoC's</h2><a class="link" href="#proov-pocs">View all</a></div>
+  <div class="grid g4">${pocs.filter(p=>p.st==='Active').map(pocCard).join('')}</div>
+  <div class="row" style="margin-top:28px"><h2 style="margin:0">Vendors you might like</h2><a class="link" href="#proov-ecosystem">View all</a></div>
+  <div class="grid g3">${vendors.map(vCard).join('')}</div>`,
+ 'proov-pocs':()=>{const list=tab==='All PoCs'?pocs:pocs.filter(p=>p.st===tab),act=pocs.filter(p=>p.st==='Active');
+  return `<div class="row"><h1 style="margin:0">${act.length} Active PoC's</h1><a class="link" href="#proov-pocs" data-tab="All PoCs">View all</a></div>
+  <div class="grid g4">${act.map(pocCard).join('')}</div>
+  <div class="tabs" role="tablist">${['Active','Completed','Terminated','All PoCs'].map(t=>`<button role="tab" data-tab="${t}" class="${t===tab?'on':''}" aria-selected="${t===tab}">${t}</button>`).join('')}</div>
+  ${tbl(['PoC ↓','Start Date','End Date','Days Left#','Vendors#','Status','Dashboard'],list.length?list.map(p=>`<tr data-poc="${p.id}">${td('PoC',esc(p.n))}${td('Start',p.s)}${td('End',p.e)}${td('Days left',p.left,'num')}${td('Vendors',p.v,'num')}<td data-l="Status" class="st ${p.st}">${p.st}</td>${td('Dashboard','<span class="link">Dashboard</span>')}</tr>`).join(''):'<tr><td colspan="7" class="empty">No PoCs in this status</td></tr>')}`},
+ 'proov-vendors':()=>`<h1>Vendors in your PoCs</h1><div class="grid g3">${vendors.slice(0,6).map(vCard).join('')}</div>`,
+ 'proov-ecosystem':()=>`<h1>Ecosystem</h1><div class="row"><span style="color:var(--mute)">Integrations and vendors available to your organization</span></div><div class="grid g3">${vendors.map(vCard).join('')}</div>`,
+ 'proov-env':()=>{const run=envs.filter(e=>e.st==='Running'),cost=envs.reduce((a,e)=>a+(e.st==='Stopped'?0:e.c),0);
+  return `<div class="row"><h1 style="margin:0">Environments</h1><button class="btn sm" data-modal="env">${ic(I.plus)} New environment</button></div>
+  <div class="grid g4">${kpi('Running',`${run.length}<span style="font-size:16px;color:var(--mute)"> / ${envs.length}</span>`,'#27c26c',I.srv,run.length/envs.length*100)}${kpi('Cost per day','$'+cost.toFixed(0),'#1e88e5',I.coin,cost/2)}${kpi('Monthly forecast','$'+(cost*30/1000).toFixed(1)+'k','#1565c0',I.up)}${kpi('Avg uptime','99.5%','#16b8a6',I.clock)}</div>
+  <div style="margin-top:16px">${tbl(['Environment','PoC','Region','Instances','Status','Cost / day#','Uptime#',''],envs.map((e,i)=>`<tr data-noop>${td('Name',`<b>${e.n}</b>`)}${td('PoC',pocName(e.poc))}${td('Region',e.r)}${td('Instances',e.i)}${td('Status',pill(e.st))}${td('Cost / day',e.st==='Stopped'?'—':'$'+e.c.toFixed(2),'num')}${td('Uptime',e.up,'num')}<td><button class="btn sm ${e.st==='Running'?'g':''}" data-env="${i}" ${e.st==='Provisioning'?'disabled':''}>${e.st==='Running'?'Stop':e.st==='Provisioning'?'Starting…':'Start'}</button></td></tr>`).join(''))}</div>
+  <p class="note" style="margin-top:12px">Stopped environments keep their data and cost nothing. Stop ones you are not testing to keep the PoC on budget.</p>`},
+ 'proov-analytics':()=>{const vs=[['CrowdStrike','#e5484d',[9,8,7,6,9]],['SentinelOne','#8a6fd1',[8,9,8,7,8]],['Sentry','#362d59',[7,7,9,9,7]]],cr=['Detection rate','False positives','Performance','Cost','Support'];
+  const tot=vs.map(v=>v[2].reduce((a,b)=>a+b,0)/5),best=tot.indexOf(Math.max(...tot));
+  return `<div class="row"><h1 style="margin:0">Analytics</h1><select style="width:auto;max-width:55%" aria-label="PoC"><option>Cyber Solutions Evaluation</option>${pocs.filter(p=>p.id!==2).map(p=>`<option>${esc(p.n)}</option>`).join('')}</select></div>
+  <div class="grid g4">${kpi('Avg PoC length','112 days','#1e88e5',I.clock)}${kpi('Vendors evaluated','16','#1565c0',I.users)}${kpi('Decisions made','2 of 7','#16b8a6',I.check,29)}${kpi('Avg vendor score','7.8','#f5b400',I.star,78)}</div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));margin-top:16px;align-items:start">
+  <div class="card"><div class="row"><h2 style="margin:0">Vendor scorecard</h2><span class="chip">Leader: ${vs[best][0]}</span></div>
+   <div class="scg" style="margin-top:8px"><span></span>${vs.map(v=>`<span style="color:var(--mute);font-size:12px;display:flex;gap:6px;align-items:center"><i style="width:8px;height:8px;border-radius:50%;background:${v[1]};flex:none"></i>${v[0]}</span>`).join('')}
+   ${cr.map((c,ci)=>`<span style="font-weight:600">${c}</span>${vs.map(v=>`<span class="v"><span class="bar"><i style="width:${v[2][ci]*10}%;background:${v[1]}"></i></span><b>${v[2][ci]}</b></span>`).join('')}`).join('')}</div>
+   <div class="set" style="border:0;border-top:1px solid var(--line);margin-top:12px"><b>Overall</b><span class="tb" style="justify-content:flex-end">${vs.map((v,i)=>`<span class="chip" style="${i===best?'':'background:var(--bg);color:var(--mute)'}">${v[0]} ${tot[i].toFixed(1)}</span>`).join('')}</span></div></div>
+  <div class="grid" style="align-content:start"><div class="card"><h2>Progress vs plan</h2>${fig('line',{s:[[0,8,15,22,30,38,44,48],[0,10,20,30,40,50,60,70]],c:['#1e88e5','#b9c6d8'],x:['W1','W2','W3','W4','W5','W6','W7','W8'],max:100,area:1,dash:[0,1]})}${legend([['Actual','#1e88e5'],['Planned','#b9c6d8']])}</div>
+  <div class="card"><h2>Insight</h2><p style="margin:0;color:var(--mute)">The PoC is <b style="color:var(--amber)">22% behind plan</b>, mostly from SentinelOne onboarding in week 3. At this pace evaluation ends about 3 weeks after the planned end date. Consider extending the end date or dropping the lowest-scoring vendor.</p></div></div></div>`},
+ 'proov-reports':()=>{const list=st.rf==='All'?reports:reports.filter(r=>r.t===st.rf);
+  return `<div class="row"><h1 style="margin:0">Reports</h1><button class="btn sm" data-modal="report">${ic(I.plus)} Generate report</button></div>
+  <div class="tb" style="margin-bottom:14px">${['All','Weekly','Vendor','Final'].map(f=>`<button class="chip" data-rf="${f}" style="${f===st.rf?'':'background:var(--card);color:var(--mute);box-shadow:var(--sh)'};padding:6px 14px">${f}</button>`).join('')}</div>
+  ${tbl(['Report','PoC','Type','Created','Size#',''],list.map(r=>`<tr data-noop>${td('Report',`<span style="display:flex;gap:10px;align-items:center">${fIcon('x.pdf')}<b>${esc(r.n)}</b></span>`)}${td('PoC',pocName(r.poc))}${td('Type',`<span class="chip">${r.t}</span>`)}${td('Created',r.d)}${td('Size',r.sz,'num')}<td><button class="ib" data-act="Downloading ${esc(r.n)}.pdf" aria-label="Download">${ic(I.dl)}</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No reports of this type yet</td></tr>')}`},
+ 'proov-deploy':()=>{const d=st.dep,sizes=[['t3.medium','2 vCPU · 4 GB',0.042],['t3.large','2 vCPU · 8 GB',0.083],['m5.xlarge','4 vCPU · 16 GB',0.192]],act=pocs.filter(p=>p.st==='Active'),mo=sizes[d.sz][2]*d.n*24*30*(d.off?.55:1);
+  const steps=['Select PoC','Configure','Review','Deploy'];
+  let body='';
+  if(d.s===0)body=`<h2>Which PoC needs an environment?</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))">${act.map(p=>`<button class="opt ${p.id===d.poc?'on':''}" data-dep="poc" data-v="${p.id}">${ring(p.left)}<span><b>${esc(p.n)}</b><small>${p.v} vendors · ${p.p}% done</small></span></button>`).join('')}</div>`;
+  if(d.s===1)body=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:24px"><div><label for="dr">Region</label><select id="dr" data-dep="r">${['us-east-1','us-west-2','eu-west-1','eu-central-1'].map(r=>`<option ${r===d.r?'selected':''}>${r}</option>`).join('')}</select>
+   <label>Instances: <span id="dn">${d.n}</span></label><input type="range" min="1" max="8" value="${d.n}" data-dep="n" aria-label="Instances">
+   <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-top:16px"><input type="checkbox" data-dep="off" ${d.off?'checked':''}> Stop at night and on weekends (saves ~45%)</label></div>
+   <div><label>Instance size</label><div class="grid" style="gap:8px">${sizes.map((s,i)=>`<button class="opt ${i===d.sz?'on':''}" data-dep="sz" data-v="${i}"><span style="flex:1"><b>${s[0]}</b><small>${s[1]}</small></span><span style="color:var(--mute);font-size:13px">$${s[2]}/h</span></button>`).join('')}</div></div></div>`;
+  if(d.s===2)body=`<h2>Review</h2><div style="max-width:520px">${[['PoC',pocName(d.poc)],['Region',d.r],['Instances',`${sizes[d.sz][0]} × ${d.n}`],['Schedule',d.off?'Business hours only':'Always on'],['Estimated cost',`<b>$${mo.toFixed(0)} / month</b>`]].map(([a,b])=>`<div class="set"><span style="color:var(--mute)">${a}</span><span>${b}</span></div>`).join('')}</div>`;
+  if(d.s===3)body=`<div class="row"><h2 style="margin:0" id="dt">Deploying ${esc(pocName(d.poc))}…</h2><span id="dpill">${pill('Deploying')}</span></div><div class="bar" style="height:8px"><i id="dbar" style="width:0;background:var(--blue);transition:width .4s"></i></div><div class="log" id="dlog" style="margin-top:14px"></div><div id="ddone"></div>`;
+  return `<h1>Deploy to AWS</h1><div class="card" style="padding:20px"><div class="steps">${steps.map((s,i)=>`<div class="step ${i===d.s?'on':i<d.s?'done':''}"><b>${i<d.s?'✓':i+1}</b>${s}</div>`).join('')}</div>${body}
+  ${d.s<3?`<div class="tb" style="justify-content:space-between;margin-top:24px;border-top:1px solid var(--line);padding-top:16px"><button class="btn g" data-dep="back" ${d.s?'':'disabled'}>Back</button>${d.s===1||d.s===2?`<span style="color:var(--mute);font-size:13px">≈ $${mo.toFixed(0)} / month</span>`:''}<button class="btn" data-dep="next">${d.s===2?'Deploy':'Continue'}</button></div>`:''}</div>`},
+ 'proov-repo':()=>{const list=st.folder?files.filter(f=>f.f===st.folder):files;
+  return `<div class="row"><h1 style="margin:0">Repository</h1><button class="btn sm" data-upload>${ic('M12 16V5M7 10l5-5 5 5M5 20h14')} Upload</button></div>
+  <div class="split"><div class="card" style="padding:8px">${folders.map((f,i)=>`<button class="li ${i===st.folder?'on':''}" data-folder="${i}">${ic(i?I.folder:'M4 4h16v16H4z')}${f}<small>${i?files.filter(x=>x.f===i).length:files.length}</small></button>`).join('')}
+   <div style="padding:12px 10px 6px;font-size:12px;color:var(--mute)">2.4 GB of 10 GB used</div><div class="bar" style="margin:0 10px 10px"><i style="width:24%;background:var(--blue)"></i></div></div>
+  <div>${tbl(['Name','PoC','Updated','Owner','Size#'],list.map(f=>`<tr data-file="${esc(f.n)}">${td('Name',`<span style="display:flex;gap:10px;align-items:center">${fIcon(f.n)}${esc(f.n)}</span>`)}${td('PoC',pocName(f.poc))}${td('Updated',f.d)}${td('Owner',f.o)}${td('Size',f.sz,'num')}</tr>`).join('')||'<tr><td colspan="5" class="empty">This folder is empty. Drop files here or use Upload.</td></tr>')}</div></div>`},
+
+ /* quantify */
+ 'quantify-dashboard':()=>`<h1>Dashboard</h1><div class="grid g21">
+  <div class="card"><h2>Recent test Runs</h2>${runTable(runs.slice(-5).reverse(),'dark')}</div>
+  <div class="card"><h2>Static Summary</h2><div class="sum"><div><b>5</b><small>Conf VUser</small></div><div><b>256</b><small>Passed Trans.</small></div><div><b>0</b><small>Error Counts</small></div><div><b>3.18 <span style="font-size:14px">KB/s</span></b><small>Avg. Throughput</small></div></div></div></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin-top:16px"><div class="card"><h2>Running Virtual Users</h2>${fig('vu')}</div><div class="card"><h2>Hits per sec.</h2>${fig('hits')}</div></div>`,
+ 'quantify-projects':()=>`<div class="row"><h1 style="margin:0">Projects</h1><button class="btn sm" data-modal="qproj">${ic(I.plus)} New project</button></div>
+  <div class="grid g3">${qProjects.map(p=>`<div class="card poc" data-go="quantify-script" tabindex="0"><div class="hd"><span>${esc(p.n)}</span>${ring(p.pass,100,'pass<br>rate',p.pass>90?'var(--green)':p.pass>80?'var(--amber)':'var(--red)',p.pass+'%')}</div><p>${esc(p.d)}</p><div class="ft"><span>${p.sc} scripts · ${p.r} runs</span><span>Last run ${p.last}</span></div></div>`).join('')}</div>`,
+ 'quantify-script':()=>{const s=scripts[st.script];
+  return `<div class="row"><h1 style="margin:0">Script</h1><button class="btn sm g" data-modal="script">${ic(I.plus)} New script</button></div>
+  <div class="split"><div class="card" style="padding:8px">${scripts.map((x,i)=>`<button class="li ${i===st.script?'on':''}" data-script="${i}">${ic('M8 4h8v16H8z')}<span>${x.n}<br><span style="font-size:12px;color:var(--mute);font-weight:400">${x.t} · edited ${x.d}</span></span></button>`).join('')}</div>
+  <div class="grid"><div class="card"><div class="row" style="flex-wrap:wrap"><span class="tb"><b style="font-size:16px">${s.n}.js</b><span class="chip">${s.t}</span></span><span class="tb"><button class="btn sm g" data-act="Script is valid: 0 errors, 0 warnings">Validate</button><button class="btn sm g" data-act="${s.n} saved">Save</button><button class="btn sm" data-runscript="${s.n}">${ic(I.play)} Run test</button></span></div>
+   <div class="code">${code(s)}</div></div>
+   <div class="card"><h2>Parameters</h2>${tbl(['Name','Value','Source'],[['BASE_URL','https://staging.proov.io','Environment'],['USER','load_user_{{VU}}','Data file'],['THINK_TIME','1.5 s','Script']].map(r=>`<tr data-noop>${td('Name',`<code>${r[0]}</code>`)}${td('Value',r[1])}${td('Source',r[2])}</tr>`).join(''),'stack')}</div></div></div>`},
+ 'quantify-exec':()=>{const x=st.ex;
+  return `<h1>Execution</h1><div class="grid g12">
+  <div class="card"><h2>Test setup</h2><label for="xs">Script</label><select id="xs" data-ex="sc" ${x.on?'disabled':''}>${scripts.map(s=>`<option ${s.n===x.sc?'selected':''}>${s.n}</option>`).join('')}</select>
+   <label>Virtual users: <span id="xvu">${x.vu}</span></label><input type="range" min="5" max="200" step="5" value="${x.vu}" data-ex="vu" ${x.on?'disabled':''} aria-label="Virtual users">
+   <label for="xd">Duration</label><select id="xd" data-ex="dur" ${x.on?'disabled':''}>${[1,5,10,30].map(m=>`<option value="${m}" ${m===x.dur?'selected':''}>${m} min</option>`).join('')}</select>
+   <label for="xr">Load generator</label><select id="xr" data-ex="r" ${x.on?'disabled':''}>${['us-east-1','eu-west-1','ap-south-1'].map(r=>`<option ${r===x.r?'selected':''}>${r}</option>`).join('')}</select>
+   <button class="btn ${x.on?'r':''}" style="width:100%;margin-top:20px" data-ex="go">${x.on?ic(I.stop)+' Stop test':ic(I.play)+' Start test'}</button></div>
+  <div class="card"><div class="row"><h2 style="margin:0">Live run</h2><span id="xst">${x.on?pill('Running'):x.done?pill('Completed'):pill('Idle','')}</span></div>
+   <div class="bar" style="height:6px"><i id="xbar" style="width:${x.on||x.done?Math.min(100,x.t/(x.dur*60)*100):0}%;background:var(--blue)"></i></div>
+   <div class="mini"><div><b id="m1">${x.on?Math.round(cur_vu()):0}</b><small>Active VUs</small></div><div><b id="m2">${x.pts.length?x.pts.at(-1)[1].toFixed(1):'0'}</b><small>Hits / sec</small></div><div><b id="m3">${x.pts.length?Math.round(x.pts.at(-1)[2]):'—'}</b><small>Avg response, ms</small></div><div><b id="m4">${x.err||0}</b><small>Errors</small></div></div>
+   <div class="fig" id="xfig" style="min-height:200px"><svg></svg></div>${legend([['Virtual users','#1e88e5'],['Hits / sec','#16b8a6']])}
+   <div id="xdone" style="margin-top:12px">${x.done?`<a class="link" href="#quantify-run-${runs.length}">Open results of run #${runs.length} →</a>`:x.on?'':'<span style="color:var(--mute);font-size:13px">Set up the test on the left and press Start. Results are saved to Results automatically.</span>'}</div></div></div>`},
+ 'quantify-results':()=>`<div class="row"><h1 style="margin:0">Results</h1><a class="link" href="#quantify-exec">+ New run</a></div>${runTable(runs.slice().reverse(),'')}`,
+ 'quantify-reports':()=>`<div class="row"><h1 style="margin:0">Reports</h1><span class="tb"><select style="width:auto" aria-label="Run">${runs.slice().reverse().map(r=>`<option>Run #${r[0]} · ${r[1]}</option>`).join('')}</select><button class="btn sm o" data-act="Report exported to PDF">${ic(I.dl)} Export</button></span></div>
+  <div class="grid g4">${kpi('Avg response','412 ms','#1e88e5',I.clock)}${kpi('95th percentile','890 ms','#1565c0',I.up)}${kpi('Throughput','3.18 KB/s','#16b8a6',I.bolt)}${kpi('Error rate','0.4%','#27c26c',I.check,4)}</div>
+  <div class="card" style="margin-top:16px"><h2>Response time, ms</h2>${fig('line',{s:[[300,320,340,390,410,450,430,415,420,405],[560,600,640,760,820,930,890,870,880,860]],c:['#1e88e5','#f5b400'],x:['0:30','1:00','1:30','2:00','2:30','3:00','3:30','4:00','4:30','5:00'],max:1000})}${legend([['Average','#1e88e5'],['95th percentile','#f5b400']])}</div>
+  <div style="margin-top:16px">${tbl(['Transaction','Count#','Avg, ms#','p90, ms#','p95, ms#','Passed#'],txs.map(t=>`<tr data-noop>${td('Transaction',`<b>${t[0]}</b>`)}${td('Count',t[1].toLocaleString(),'num')}${td('Avg',t[2],'num')}${td('p90',t[3],'num')}${td('p95',t[4],'num')}<td data-l="Passed" class="num st ${t[5]>98?'Passed':'Failed'}">${t[5]}%</td></tr>`).join(''))}</div>`,
+ 'quantify-monitor':()=>{const sv=[['api-01','Healthy',42,61],['api-02','Healthy',38,58],['db-primary','Warning',81,74],['worker-01','Healthy',27,40]];
+  return `<div class="row"><h1 style="margin:0">Monitoring</h1><span class="tb" style="color:var(--mute);font-size:13px"><span class="pill ok">Live</span> updates every 2 s</span></div>
+  <div class="grid g4">${sv.map(([n,s,c,m],i)=>`<div class="card"><div class="row"><b>${n}</b>${pill(s)}</div><div class="sc" style="grid-template-columns:60px 1fr 40px"><span style="color:var(--mute)">CPU</span><div class="bar"><i id="cpu${i}" style="width:${c}%;background:${c>75?'var(--amber)':'var(--blue)'}"></i></div><b id="cpuv${i}">${c}%</b></div><div class="sc" style="grid-template-columns:60px 1fr 40px"><span style="color:var(--mute)">Memory</span><div class="bar"><i style="width:${m}%;background:var(--teal)"></i></div><b>${m}%</b></div></div>`).join('')}</div>
+  <div class="grid g21" style="margin-top:16px"><div class="card"><h2>CPU, last 15 min</h2><div class="fig" id="mfig" style="min-height:240px"><svg></svg></div>${legend([['api-01','#1e88e5'],['db-primary','#f5b400'],['worker-01','#16b8a6']])}</div>
+  <div class="card"><h2>Alerts</h2>${[['db-primary CPU above 80%','4 min ago','Warning'],['Login_Flow error rate 12%','2 h ago','Critical'],['api-02 restarted','Yesterday','Healthy']].map(a=>`<div class="set"><span>${a[0]}<small>${a[1]}</small></span>${pill(a[2]==='Healthy'?'Resolved':a[2],a[2]==='Healthy'?'ok':'')}</div>`).join('')}</div></div>`},
+
+ /* QA testbox */
+ 'qa-dashboard':()=>`<h1>Dashboard</h1><div class="grid g4">${[['Project',42,70,'#1e88e5'],['In-progress Project',12,30,'#f5b400'],['Completed Project',37,85,'#16b8a6'],['Tester',28,55,'#1565c0']].map(([t,n,w,c])=>kpi(t,n,c,t==='Tester'?'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0':'M12 2c4 3 5 8 4 12l-4 4-4-4c-1-4 0-9 4-12zM9 18l-3 3M15 18l3 3',w)).join('')}</div>
+  <div class="grid g12" style="margin-top:16px">
+  <form class="card" id="rep"><h2>Generate Report</h2><label for="pn">Project Name</label><select id="pn"><option value="">Select</option>${bugs.map((b,i)=>`<option value="${i}">${b[0]}</option>`).join('')}</select><label for="pid">Project ID</label><input class="f" id="pid" readonly><button class="btn o" style="width:100%;margin-top:18px">Generate</button></form>
+  <div class="card"><h2>Bugs per Project</h2>${fig('bugs',null,260)}</div></div>`,
+ 'qa-bugs':()=>`<h1>View Bugs</h1>${tbl(['Project','Open bugs#','Top severity','Status'],bugs.map((b,i)=>`<tr data-bug="${i}">${td('Project',`<b>${b[0]}</b>`)}${td('Open bugs',b[1],'num')}${td('Severity',pill(['High','Medium','Low'][i%3],['bad','warn','info'][i%3]))}<td data-l="Status" class="st ${i%4?'Active':'Running'}">${i%4?'Active':'Running'}</td></tr>`).join(''))}`,
+ 'qa-requests':()=>{const list=st.req==='All'?requests:requests.filter(r=>r.st===st.req),pend=requests.filter(r=>r.st==='Pending').length;
+  return `<div class="row"><h1 style="margin:0">Projects Request</h1><button class="btn sm" data-modal="req">${ic(I.plus)} New request</button></div>
+  <div class="tabs" role="tablist" style="justify-content:flex-start;margin-top:0">${['All','Pending','Approved','Rejected'].map(t=>`<button role="tab" data-req="${t}" class="${t===st.req?'on':''}" aria-selected="${t===st.req}">${t}${t==='Pending'&&pend?` <span class="chip">${pend}</span>`:''}</button>`).join('')}</div>
+  ${tbl(['ID','Project','Requested by','Type','Due','Status',''],list.map(r=>`<tr data-noop>${td('ID',`<b>${r.id}</b>`)}${td('Project',esc(r.p))}${td('By',esc(r.by))}${td('Type',r.t)}${td('Due',r.due)}${td('Status',pill(r.st))}<td>${r.st==='Pending'?`<span class="tb"><button class="btn sm" data-rq="Approved" data-id="${r.id}">Approve</button><button class="btn sm g" data-rq="Rejected" data-id="${r.id}">Reject</button></span>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Nothing here</td></tr>')}`},
+ 'qa-app':()=>{const a=apps[st.app];
+  return `<div class="row"><h1 style="margin:0">View application</h1><button class="btn sm" data-upload>${ic('M12 16V5M7 10l5-5 5 5M5 20h14')} Upload build</button></div>
+  <div class="split"><div class="card" style="padding:8px">${apps.map((x,i)=>`<button class="li ${i===st.app?'on':''}" data-app="${i}"><span class="tile" style="background:${x.c};width:30px;height:30px;font-size:12px">${x.n[0].toUpperCase()}</span><span>${esc(x.n)}<br><span style="font-size:12px;color:var(--mute);font-weight:400">${x.pl} · ${x.b}</span></span></button>`).join('')}</div>
+  <div class="card"><div class="grid appv" style="gap:28px;align-items:center">
+   <div class="phone" style="${a.pl==='Web'?'width:min(320px,60vw);aspect-ratio:16/11;border-radius:12px;border-width:6px':''}"><div class="ph" style="background:${a.c};${a.pl==='Web'?'height:40px;padding-top:10px':''}">${esc(a.n)}</div><div class="pb"><i style="height:70px;background:color-mix(in srgb,${a.c} 18%,var(--card))"></i><i></i><i></i>${a.pl==='Web'?'':'<i></i>'}</div></div>
+   <div><div class="row"><h2 style="margin:0;font-size:18px">${esc(a.n)}</h2><span class="chip">${a.pl}</span></div>
+    ${[['Build',a.b],['Uploaded',a.up],['Size',a.sz],['Testers',a.t],['Crash-free sessions',a.cf]].map(([k,v])=>`<div class="set"><span style="color:var(--mute)">${k}</span><b>${v}</b></div>`).join('')}
+    <div class="tb" style="margin-top:16px"><button class="btn" data-act="Test session started on ${esc(a.n)} ${a.b}">${ic(I.play)} Start test session</button><button class="btn o" data-act="Install link sent to ${a.t} testers">Send to testers</button></div></div></div></div></div>`},
+ 'qa-reports':()=>`<div class="row"><h1 style="margin:0">Reports</h1><button class="btn sm o" data-act="Report exported to PDF">${ic(I.dl)} Export</button></div>
+  <div class="grid g4">${kpi('Open bugs','33','#e5484d',I.bug)}${kpi('Fixed this week','21','#27c26c',I.check,64)}${kpi('Avg time to fix','2.6 days','#1e88e5',I.clock)}${kpi('Test coverage','78%','#16b8a6',I.up,78)}</div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));margin-top:16px"><div class="card"><h2>Open bugs by severity</h2>${donut([['Critical',3,'#e5484d'],['High',9,'#f08a24'],['Medium',14,'#f5b400'],['Low',7,'#1e88e5']])}</div>
+  <div class="card"><h2>Opened vs fixed, per week</h2>${fig('line',{s:[[18,22,25,19,24,17],[12,16,21,22,20,21]],c:['#e5484d','#27c26c'],x:['W48','W49','W50','W51','W52','W1'],max:30})}${legend([['Opened','#e5484d'],['Fixed','#27c26c']])}</div></div>
+  <div style="margin-top:16px">${tbl(['Report','Project','Generated','By',''],[['Release 2.4 sign-off','Exam App','01/23/2022','Maya Katz'],['Regression summary','smart card','01/21/2022','Ron Levi'],['Weekly bug digest','All projects','01/17/2022','System']].map(r=>`<tr data-noop>${td('Report',`<span style="display:flex;gap:10px;align-items:center">${fIcon('x.pdf')}<b>${r[0]}</b></span>`)}${td('Project',r[1])}${td('Generated',r[2])}${td('By',r[3])}<td><button class="ib" data-act="Downloading ${r[0]}.pdf" aria-label="Download">${ic(I.dl)}</button></td></tr>`).join(''))}</div>`,
+
+ /* shared */
+ 'settings':()=>`<h1>Settings</h1><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))">
+  <form class="card" id="prof"><h2>Profile</h2><div style="display:flex;gap:14px;align-items:center"><span class="av" style="width:56px;height:56px;font-size:18px">GH</span><span><b>Guy Hawkins</b><br><small style="color:var(--mute)">Admin · 3 products</small></span></div>
+   <label for="sn">Full name</label><input class="f" id="sn" value="Guy Hawkins"><label for="se">Email</label><input class="f" id="se" value="guy.hawkins@proov.io"><label for="sr">Role</label><select id="sr"><option>Admin</option><option>Member</option><option>Viewer</option></select>
+   <button class="btn" style="margin-top:18px">Save changes</button></form>
+  <div class="card"><h2>Preferences</h2>
+   <div class="set"><span>Theme<small>Match the system or pick one</small></span><select id="theme" style="width:auto">${['System','Light','Dark'].map(t=>`<option ${(document.documentElement.dataset.theme||'system')===t.toLowerCase()?'selected':''}>${t}</option>`).join('')}</select></div>
+   ${[['Email me when a test run fails',1],['Weekly PoC digest',1],['Vendor activity',0],['Cost alerts above $100 / day',1]].map(([t,on])=>`<label class="set" style="margin:0;font-weight:400;cursor:pointer"><span>${t}</span><input type="checkbox" ${on?'checked':''} data-act-ch="${t}"></label>`).join('')}
+   <div class="set" style="border:0"><span>Connected products<small>proov, Quantify Testing, QA TESTBOX</small></span><button class="btn sm g" data-drawer="help">Manage</button></div></div></div>`,
+ 'docs':()=>`<h1>Documentation</h1><div class="grid g3">${[['Getting started','Create your first PoC and invite vendors.',I.play],['Environments','Provision, stop and budget AWS sandboxes.',I.srv],['Load testing','Write scripts and run tests in Quantify.',I.bolt],['QA workflows','Request a test cycle and track bugs.',I.bug],['Reports','Weekly, vendor and final PoC reports.',I.file],['API reference','REST endpoints and webhooks.','M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14']].map(([t,d,i])=>`<button class="card vend" style="text-align:left" data-act="Opening “${t}”"><span class="tile" style="background:var(--blue-s);color:var(--blue)">${ic(i)}</span><span style="flex:1"><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>`
+};
+function runTable(list,cls){return `<div class="scroll"><table class="${cls} stack"><thead><tr><th>#</th><th>Test case name</th><th>Project</th><th>Created On</th><th>Duration</th><th>Status</th><th>View</th></tr></thead><tbody>
+ ${list.map(r=>`<tr data-go="quantify-run-${r[0]}">${td('#',r[0])}${td('Test case',r[1])}${td('Project',r[2])}<td data-l="Created" style="white-space:nowrap">${r[3]}</td>${td('Duration',r[4])}<td data-l="Status" class="st ${r[5]}">${r[5]}</td><td>${ic('M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z')}</td></tr>`).join('')}</tbody></table></div>`}
+function runPage(id){const r=runs.find(x=>x[0]===id);if(!r)return notFound();const ok=r[5]==='Completed';
+ return `<div class="crumb"><a href="#quantify-results">Results</a> / Run #${r[0]}</div><div class="row"><h1 style="margin:0">${r[1]} · run #${r[0]}</h1><span class="tb">${pill(r[5])}<button class="btn sm o" data-runscript="${r[1]}">Run again</button></span></div>
+ <div class="grid g4">${kpi('Virtual users',r[6],'#1e88e5',I.users)}${kpi('Duration',r[4],'#1565c0',I.clock)}${kpi('Avg response',ok?'412 ms':'1.9 s',ok?'#16b8a6':'#e5484d',I.bolt)}${kpi('Errors',ok?'0':'12',ok?'#27c26c':'#e5484d',ok?I.check:I.x)}</div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin-top:16px"><div class="card"><h2>Running Virtual Users</h2>${fig('vu')}</div><div class="card"><h2>Hits per sec.</h2>${fig('hits')}</div></div>
+ ${ok?'':`<div class="card" style="margin-top:16px;border-left:4px solid var(--red)"><h2>Why it failed</h2><p style="margin:0;color:var(--mute)">12 of 140 login transactions returned HTTP 502 after 20 VUs. Errors started at 01:12 when db-primary CPU passed 80%. See <a class="link" href="#quantify-monitor">Monitoring</a>.</p></div>`}`}
+function code(s){const L=[`<span class="c">// ${s.n} · generated by Quantify recorder</span>`,`<span class="k">import</span> { http, check, sleep } <span class="k">from</span> <span class="s">'quantify'</span>;`,'',
+ `<span class="k">export const</span> options = { vus: <span class="n">50</span>, duration: <span class="s">'10m'</span> };`,'',`<span class="k">export default function</span> () {`,
+ `  <span class="k">const</span> res = http.<span class="f">get</span>(\`\${BASE_URL}<span class="s">${s.u}</span>\`, { headers: auth(USER) });`,
+ `  <span class="f">check</span>(res, {`,`    <span class="s">'status is 200'</span>: r => r.status === <span class="n">200</span>,`,`    <span class="s">'under 800 ms'</span>: r => r.timings.duration < <span class="n">800</span>,`,'  });',
+ `  <span class="f">sleep</span>(THINK_TIME);`,'}'];return L.map(l=>`<div>${l||' '}</div>`).join('')}
+function pocPage(id){const p=pocs.find(x=>x.id===+id);if(!p)return notFound();
+ return `<div class="crumb"><a href="#proov-pocs">My PoCs</a> / ${esc(p.n)}</div><div class="row"><h1 style="margin:0">${esc(p.n)}</h1><span class="chip">${p.st}</span></div>
+ <div class="grid g4"><div class="card kpi"><div><span>Progress</span><b>${p.p}%</b><div class="bar"><i style="width:${p.p}%"></i></div></div></div><div class="card kpi"><div><span>Days left</span><b>${p.left}</b></div>${ring(p.left)}</div><div class="card kpi"><div><span>Vendors</span><b>${p.v}</b></div></div><div class="card kpi"><div><span>Period</span><b style="font-size:16px">${p.s} – ${p.e}</b></div></div></div>
+ <div class="grid g21" style="margin-top:16px"><div class="card"><h2>Vendors in this PoC</h2><div class="grid">${vendors.slice(0,p.v).map(vCard).join('')}</div></div>
+ <div class="card"><h2>Milestones</h2><div class="tl">${['Kick-off','Environment ready','Vendors onboarded','Evaluation','Final report'].map((m,i)=>`<div><i class="${i<Math.round(p.p/25)?'d':''}"></i><span>${m}</span></div>`).join('')}</div>${p.st==='Active'?`<button class="btn" style="margin-top:20px;width:100%" data-deploy="${p.id}">Deploy to AWS</button>`:`<a class="btn o" style="margin-top:20px;width:100%;display:grid;place-items:center;text-decoration:none" href="#proov-reports">View final report</a>`}</div></div>`}
+function notFound(){return `<div class="card stub"><h2 style="color:var(--ink)">Page not found</h2>This link does not lead anywhere. <a class="link" href="#${P[cur].home}">Back to ${esc(P[cur].name)}</a></div>`}
+
+/* ---------- charts ---------- */
+function chart(el){const s=el.querySelector('svg'),k=el.dataset.chart,D=el.dataset.d?JSON.parse(el.dataset.d):null;const draw=()=>{const W=s.clientWidth,H=s.clientHeight,pl=34,pb=28,w=W-pl-8,h=H-pb-10;if(w<10)return;let g='';
+ for(let i=0;i<=4;i++){const y=10+h*i/4;g+=`<line x1="${pl}" x2="${W-8}" y1="${y}" y2="${y}" stroke="var(--line)"/>`}
+ if(k==='bugs'){const n=bugs.length,bw=w/n;bugs.forEach(([t,v],i)=>{const bh=h*v/10,x=pl+i*bw+bw*.2;g+=`<rect x="${x}" y="${10+h-bh}" width="${bw*.6}" height="${bh}" rx="3" fill="#18c3a8"><title>${t}: ${v} bugs</title></rect>`;if(W>520)g+=`<text x="${x+bw*.3}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--mute)">${t.slice(0,9)}</text>`});
+  for(let i=0;i<=2;i++)g+=`<text x="${pl-8}" y="${14+h-h*i*5/10}" font-size="10" text-anchor="end" fill="var(--mute)">${i*5}</text>`}
+ else if(k==='line'){const n=D.s[0].length,X=i=>pl+w*i/(n-1),Y=v=>10+h-h*v/D.max;
+  D.s.forEach((sr,si)=>{const d=sr.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v)}`).join('');if(D.area&&si===0)g+=`<path d="${d}L${X(n-1)},${10+h}L${pl},${10+h}Z" fill="${D.c[si]}" opacity=".1"/>`;
+   g+=`<path d="${d}" fill="none" stroke="${D.c[si]}" stroke-width="2" ${D.dash&&D.dash[si]?'stroke-dasharray="5 4"':''}/>`+sr.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="2.5" fill="${D.c[si]}"><title>${D.x[i]}: ${v}</title></circle>`).join('')});
+  D.x.forEach((t,i)=>{if(W>420||i%2===0)g+=`<text x="${X(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--mute)">${t}</text>`});
+  for(let i=0;i<=4;i++)g+=`<text x="${pl-8}" y="${14+h-h*i/4}" font-size="10" text-anchor="end" fill="var(--mute)">${Math.round(D.max*i/4)}</text>`}
+ else{const N=40,pts=[...Array(N)].map((_,i)=>k==='vu'?5:(i%7===3||i%11===5?1+(i%3):(i%5===0?4:5)));const mx=6;
+  const d=pts.map((v,i)=>`${i?'L':'M'}${pl+w*i/(N-1)},${10+h-h*v/mx}`).join('');g+=`<path d="${d}" fill="none" stroke="#5b9bea" stroke-width="1.6"/>`+pts.map((v,i)=>`<circle cx="${pl+w*i/(N-1)}" cy="${10+h-h*v/mx}" r="2" fill="#5b9bea"/>`).join('');
+  ['17:00','17:10','17:20','17:30','17:40'].forEach((t,i)=>{g+=`<text x="${pl+w*i/4}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--mute)">${t}</text>`});
+  for(let i=0;i<=3;i++)g+=`<text x="${pl-8}" y="${14+h-h*i*2/mx}" font-size="10" text-anchor="end" fill="var(--mute)">${i*2}</text>`}
+ s.innerHTML=g};const ro=new ResizeObserver(draw);ro.observe(s);draw()}
+/* live line chart: series of [x,y...] values, redrawn on each tick */
+function live(el,series,cols,max,xl){const s=el.querySelector('svg');if(!s)return;const W=s.clientWidth,H=s.clientHeight,pl=34,pb=24,w=W-pl-8,h=H-pb-10;if(w<10)return;let g='';
+ for(let i=0;i<=4;i++){const y=10+h*i/4;g+=`<line x1="${pl}" x2="${W-8}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-8}" y="${y+4}" font-size="10" text-anchor="end" fill="var(--mute)">${Math.round(max*(4-i)/4)}</text>`}
+ series.forEach((sr,si)=>{if(sr.length<2)return;const n=xl||sr.length;g+=`<path d="${sr.map((v,i)=>`${i?'L':'M'}${pl+w*i/(n-1)},${10+h-h*Math.min(v,max)/max}`).join('')}" fill="none" stroke="${cols[si]}" stroke-width="2" stroke-linejoin="round"/>`});
+ s.innerHTML=g}
+
+/* ---------- live behaviours ---------- */
+const cur_vu=()=>{const x=st.ex,ramp=x.dur*60*.2;return Math.min(x.vu,x.vu*x.t/ramp)};
+function execTick(){const x=st.ex;if(!x.on)return;x.t+=x.dur*60/40;const vu=cur_vu(),hits=vu*.42*(0.9+Math.random()*.2),rt=280+vu*2.2+Math.random()*60;
+ if(x.sc==='Login_Flow'&&vu>15&&Math.random()<.4)x.err=(x.err||0)+1;x.pts.push([vu,hits,rt]);
+ if(x.t>=x.dur*60){x.on=false;x.done=true;x.t=x.dur*60;const n=runs.length+1,d=new Date();runs.push([String(n),x.sc,'Proov_Project',`${d.getMonth()+1}/${d.getDate()}/${String(d.getFullYear()).slice(2)} ${d.toLocaleTimeString('en-US')}`,`00:${String(x.dur).padStart(2,'0')}:00`,x.err>5?'Failed':'Completed',x.vu]);toast(`Run #${n} finished: ${x.err>5?'failed':'completed'}`);if(location.hash==='#quantify-exec')render(false);return}
+ if(location.hash!=='#quantify-exec')return;
+ $('#xbar').style.width=x.t/(x.dur*60)*100+'%';$('#m1').textContent=Math.round(vu);$('#m2').textContent=hits.toFixed(1);$('#m3').textContent=Math.round(rt);$('#m4').textContent=x.err||0;
+ live($('#xfig'),[x.pts.map(p=>p[0]),x.pts.map(p=>p[1])],['#1e88e5','#16b8a6'],Math.max(10,Math.ceil(x.vu/10)*10),41)}
+setInterval(execTick,500);
+function monitor(){const d=[[],[],[]];for(let i=0;i<30;i++){d[0].push(35+Math.sin(i/3)*8+Math.random()*6);d[1].push(70+Math.sin(i/4)*6+Math.random()*8);d[2].push(22+Math.random()*10)}
+ const tick=()=>{d.forEach((s,i)=>{s.shift();s.push(Math.max(5,Math.min(98,s.at(-1)+(Math.random()-.5)*10+(i===1?(75-s.at(-1))*.2:0))))});live($('#mfig'),d,['#1e88e5','#f5b400','#16b8a6'],100,30);
+  [[0,d[0]],[2,d[1]],[3,d[2]]].forEach(([k,s])=>{const v=Math.round(s.at(-1)),b=$('#cpu'+k);if(b){b.style.width=v+'%';b.style.background=v>75?'var(--amber)':'var(--blue)';$('#cpuv'+k).textContent=v+'%'}})};
+ tick();every(tick,2000)}
+function deployRun(){const lines=['Validating configuration','Creating VPC and subnets','Launching instances','Attaching security groups','Installing vendor agents','Running health checks','Environment is ready'];let i=0;
+ every(()=>{const log=$('#dlog');if(!log)return;if(i<lines.length){log.innerHTML+=`<div>${new Date().toLocaleTimeString('en-GB')}  ${i===lines.length-1?'<b>✓ '+lines[i]+'</b>':lines[i]+'…'}</div>`;log.scrollTop=1e4;$('#dbar').style.width=(i+1)/lines.length*100+'%';i++}
+  if(i===lines.length){i++;const d=st.dep,nm=pocName(d.poc).toLowerCase().replace(/\W+/g,'-').slice(0,18)+'-aws';envs.unshift({n:nm,poc:d.poc,r:d.r,i:`${['t3.medium','t3.large','m5.xlarge'][d.sz]} × ${d.n}`,st:'Running',c:[0.042,0.083,0.192][d.sz]*d.n*24,up:'100%'});
+   $('#dt').textContent='Deployed';$('#dpill').innerHTML=pill('Running');$('#ddone').innerHTML=`<div class="tb" style="margin-top:16px"><a class="btn" style="display:grid;place-items:center;text-decoration:none" href="#proov-env">Open environments</a><button class="btn g" data-dep="again">Deploy another</button></div>`;toast(nm+' is running')}},700)}
+
+/* ---------- drawers ---------- */
+function drawer(k){const d=$('#drawer');if(!k){d.classList.remove('on');return}
+ const hd=t=>`<div class="dhd"><h2>${t}</h2><button class="ib" data-drawer="" aria-label="Close">${ic(I.x)}</button></div>`;
+ if(k==='ntf')d.innerHTML=hd('Notifications')+`<div class="dbody">${ntfs.map((n,i)=>`<button class="ntf ${n.u?'un':''}" data-ntf="${i}"><span class="em" style="background:${n.c}">${ic(n.i)}</span><span style="flex:1"><b>${n.t}</b><small>${n.s}</small></span><small>${n.w}</small></button>`).join('')}</div><div class="dhd" style="border:0;border-top:1px solid var(--line)"><button class="link" data-readall>Mark all as read</button></div>`;
+ if(k==='msg')d.innerHTML=hd('Messages')+`<div class="dbody">${msgs.map(m=>`<button class="ntf" data-act="Conversation with ${m[0]} opened"><span class="em" style="background:${m[3]};font-weight:700;font-size:12px">${m[0].split(' ').map(w=>w[0]).join('')}</span><span style="flex:1"><b>${m[0]}</b><small>${m[1]}</small></span><small>${m[2]}</small></button>`).join('')}</div>`;
+ if(k==='help')d.innerHTML=hd('Help')+`<div class="dbody" style="padding:14px 18px">${[['How do I add a vendor to a PoC?','Open a PoC, then press Add on any vendor card, or browse Ecosystem.'],['Why is my environment stopped?','Environments with a night schedule stop outside business hours to save cost. Start them from Environments.'],['How do I switch products?','Use the product switcher at the top of the side menu or the grid icon in the left rail.']].map(([q,a])=>`<details style="border-bottom:1px solid var(--line);padding:12px 0"><summary style="font-weight:600;cursor:pointer">${q}</summary><p style="color:var(--mute);margin:8px 0 0">${a}</p></details>`).join('')}
+  <div class="card" style="margin-top:18px;background:var(--blue-s);box-shadow:none"><b>Still stuck?</b><p style="margin:4px 0 12px;color:var(--mute);font-size:13px">Our team replies within one business day.</p><button class="btn sm" data-act="Support request sent">Contact support</button></div></div>`;
+ if(k.startsWith('bug')){const b=bugs[+k.slice(3)],sev=['Critical','High','Medium','Low'];d.innerHTML=hd(esc(b[0]))+`<div class="dbody">${[...Array(b[1])].map((_,i)=>`<div class="ntf"><span class="em" style="background:${['#e5484d','#f08a24','#f5b400','#1e88e5'][(i+b[1])%4]}">${ic(I.bug)}</span><span style="flex:1"><b>${['Login button unresponsive on iOS 15','Totals off by one cent','Crash when rotating on results screen','Typo in onboarding step 2','Slow load of history tab','Push not delivered on Android 12'][(i*5+b[1])%6]}</b><small>BUG-${300+i*7+b[1]} · ${sev[(i+b[1])%4]}</small></span></div>`).join('')}</div>`}
+ d.classList.add('on');d.querySelector('button')?.focus()}
+const badge=()=>{const n=ntfs.filter(x=>x.u).length,b=$('#nb');b.textContent=n;b.style.display=n?'':'none'};
+
+/* ---------- search ---------- */
+const idx=[...Object.entries(P).flatMap(([k,p])=>p.nav.flatMap(([id,t,,subs])=>[[t,p.name,id],...(subs||[]).filter(s=>s[0]!==id).map(s=>[s[1],p.name,s[0]])])),...pocs.map(p=>[p.n,'PoC','poc-'+p.id]),['Settings','Account','settings'],['Documentation','Help','docs']];
+function search(q){const r=$('#res');q=q.trim().toLowerCase();if(!q){r.classList.remove('on');return}
+ const m=idx.filter(x=>x[0].toLowerCase().includes(q)).slice(0,7);r.innerHTML=m.length?m.map((x,i)=>`<button type="button" data-go="${x[2]}" class="${i?'':'on'}"><span>${esc(x[0])}</span><small>${esc(x[1])}</small></button>`).join(''):'<div class="empty" style="padding:14px">No matches</div>';r.classList.add('on')}
+
+/* ---------- routing ---------- */
+function render(scroll=true){let h=location.hash.slice(1);
+ timers.forEach(clearInterval);timers=[];
+ V.innerHTML=(h.startsWith('poc-')?pocPage(h.slice(4)):h.startsWith('quantify-run-')?runPage(h.slice(13)):(views[h]||notFound)())+'<div class="note">Prototype with sample data. Shell and dashboards follow the 2022 Figma mock-ups; the remaining sections were designed in the same system.</div>';
+ V.querySelectorAll('.fig[data-chart]').forEach(chart);
+ if(h==='quantify-monitor')monitor();if(h==='proov-deploy'&&st.dep.s===3&&!$('#dlog').children.length)deployRun();
+ if(h==='quantify-exec')live($('#xfig'),[st.ex.pts.map(p=>p[0]),st.ex.pts.map(p=>p[1])],['#1e88e5','#16b8a6'],Math.max(10,Math.ceil(st.ex.vu/10)*10),41);
+ if(scroll)window.scrollTo(0,0)}
+function route(){let h=location.hash.slice(1);
+ if(!h){h='proov-overview';history.replaceState(null,'','#'+h)}
+ const pk=h.startsWith('poc-')?'proov':h.split('-')[0];if(P[pk])cur=pk;
+ side();render();if(innerWidth<900)$('#side').classList.add('col')}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ if(!e.target.closest('.prod')&&!e.target.closest('#appsBtn'))setMenu(false);
+ if(!e.target.closest('.search'))$('#res').classList.remove('on');
+ if(e.target.closest('[data-close]')&&(e.target.dataset.close||e.target.closest('button[data-close]'))){modal('');return}
+ const dr=e.target.closest('[data-drawer]');if(dr){drawer(dr.dataset.drawer);return}
+ if($('#drawer').classList.contains('on')&&!e.target.closest('#drawer'))drawer('');
+ const t=e.target.closest('[data-prod],[data-tab],[data-poc],[data-add],[data-act],[data-go],[data-env],[data-modal],[data-rf],[data-dep],[data-deploy],[data-folder],[data-file],[data-upload],[data-script],[data-runscript],[data-ex],[data-req],[data-rq],[data-app],[data-bug],[data-ntf],[data-readall]');if(!t)return;
+ const ds=t.dataset;
+ if(ds.prod){setMenu(false);location.hash=P[ds.prod].home;toast('Switched to '+P[ds.prod].name)}
+ else if(ds.tab){e.preventDefault();tab=ds.tab;if(location.hash!=='#proov-pocs')location.hash='proov-pocs';else render(false)}
+ else if(ds.add){t.textContent='Added';t.disabled=true;toast(ds.add+' added to your PoC')}
+ else if(ds.act)toast(ds.act);
+ else if(ds.go){$('#res').classList.remove('on');$('#q').value='';location.hash=ds.go}
+ else if(ds.env){const v=envs[+ds.env];if(v.st==='Running'){v.st='Stopped';toast(v.n+' stopped');render(false)}else{v.st='Provisioning';render(false);setTimeout(()=>{v.st='Running';if(location.hash==='#proov-env')render(false);toast(v.n+' is running')},1600)}}
+ else if(ds.rf){st.rf=ds.rf;render(false)}
+ else if(ds.deploy){st.dep={s:1,poc:+ds.deploy,r:'us-east-1',sz:1,n:2,off:true};location.hash='proov-deploy'}
+ else if(ds.dep){const d=st.dep;if(ds.dep==='next'){d.s++;render(false)}else if(ds.dep==='back'){d.s--;render(false)}else if(ds.dep==='again'){st.dep={s:0,poc:1,r:'us-east-1',sz:1,n:2,off:true};render(false)}else if(ds.v!=null){d[ds.dep]=+ds.v;render(false)}}
+ else if(ds.folder){st.folder=+ds.folder;render(false)}
+ else if(ds.file)toast('Preview: '+ds.file);
+ else if(ds.upload){if(location.hash==='#proov-repo'){files.unshift({n:'Vendor_feedback_round2.docx',f:st.folder||3,poc:1,sz:'72 KB',d:'Today',o:'Guy Hawkins'});render(false);toast('Vendor_feedback_round2.docx uploaded')}else toast('Build uploaded. Processing takes about 2 minutes')}
+ else if(ds.script){st.script=+ds.script;render(false)}
+ else if(ds.runscript){if(!st.ex.on){st.ex.sc=ds.runscript;st.ex.done=false;st.ex.pts=[];st.ex.t=0;st.ex.err=0}location.hash='quantify-exec'}
+ else if(ds.ex==='go'){const x=st.ex;if(x.on){x.on=false;x.done=false;toast('Test stopped');}else{Object.assign(x,{on:true,done:false,t:0,pts:[],err:0});toast(`Test started: ${x.vu} VUs, ${x.dur} min`)}render(false)}
+ else if(ds.req&&t.getAttribute('role')==='tab'){st.req=ds.req;render(false)}
+ else if(ds.rq){requests.find(r=>r.id===ds.id).st=ds.rq;toast(ds.id+' '+ds.rq.toLowerCase());render(false)}
+ else if(ds.app){st.app=+ds.app;render(false)}
+ else if(ds.bug)drawer('bug'+ds.bug);
+ else if(ds.ntf){const n=ntfs[+ds.ntf];n.u=0;badge();drawer('');location.hash=n.go}
+ else if(ds.readall!=null){ntfs.forEach(n=>n.u=0);badge();drawer('ntf')}
+ else if(ds.modal){const M={
+  env:`<h2>New environment</h2><label for="m1">Name</label><input class="f" id="m1" required value="chatbot-qa"><label for="m2">PoC</label><select id="m2">${pocs.filter(p=>p.st==='Active').map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('')}</select><label for="m3">Region</label><select id="m3"><option>us-east-1</option><option>eu-west-1</option></select>`+mfoot('Create'),
+  report:`<h2>Generate report</h2><label for="m2">PoC</label><select id="m2">${pocs.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('')}</select><label for="m3">Type</label><select id="m3"><option>Weekly</option><option>Vendor</option><option>Final</option></select>`+mfoot('Generate'),
+  qproj:`<h2>New project</h2><label for="m1">Project name</label><input class="f" id="m1" required placeholder="e.g. Search_API"><label for="m3">Description</label><input class="f" id="m3" placeholder="What does it test?">`+mfoot('Create project'),
+  script:`<h2>New script</h2><label for="m1">Script name</label><input class="f" id="m1" required placeholder="e.g. Checkout_Flow"><label for="m3">Type</label><select id="m3"><option>HTTP</option><option>Web</option></select>`+mfoot('Create script'),
+  req:`<h2>New test request</h2><label for="m1">Project</label><select id="m1">${bugs.map(b=>`<option>${b[0]}</option>`).join('')}</select><label for="m3">Test type</label><select id="m3"><option>Functional</option><option>Regression</option><option>Performance</option><option>Usability</option></select><label for="m2">Due date</label><input class="f" id="m2" type="date" required>`+mfoot('Send request')};
+  modal(M[ds.modal]);$('#mform').dataset.k=ds.modal}
+ else if(ds.poc)location.hash='poc-'+ds.poc});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenu(false);modal('');drawer('');$('#res').classList.remove('on')}
+ if(e.key==='Enter'&&e.target.dataset.poc)location.hash='poc-'+e.target.dataset.poc;if(e.key==='Enter'&&e.target.dataset.go&&e.target.classList.contains('poc'))location.hash=e.target.dataset.go;
+ if(e.target.id==='q'&&e.key==='Enter'){const b=$('#res button');if(b)b.click()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')search(t.value);
+ if(t.dataset.dep==='n'){st.dep.n=+t.value;$('#dn').textContent=t.value}
+ if(t.dataset.ex==='vu'){st.ex.vu=+t.value;$('#xvu').textContent=t.value}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='pn')$('#pid').value=t.value===''?'':'PRJ-'+(1040+ +t.value);
+ if(t.dataset.dep==='r')st.dep.r=t.value;if(t.dataset.dep==='off'){st.dep.off=t.checked}
+ if(t.dataset.dep==='n'||t.dataset.dep==='off')render(false);
+ if(t.dataset.ex==='sc')st.ex.sc=t.value;if(t.dataset.ex==='dur')st.ex.dur=+t.value;if(t.dataset.ex==='r')st.ex.r=t.value;
+ if(t.id==='theme'){const v=t.value.toLowerCase();if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;toast('Theme: '+t.value)}
+ if(t.dataset.actCh)toast(`${t.dataset.actCh}: ${t.checked?'on':'off'}`)});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='rep'){const v=$('#pn').value;toast(v===''?'Select a project first':'Report for '+bugs[v][0]+' generated');return}
+ if(f.id==='prof'){toast('Profile saved');return}
+ if(f.id==='mform'){const k=f.dataset.k,v=id=>f.querySelector('#'+id)?.value;
+  if(k==='env'){envs.unshift({n:v('m1'),poc:+v('m2'),r:v('m3'),i:'t3.large × 1',st:'Provisioning',c:2,up:'—'});setTimeout(()=>{envs[0].st='Running';if(location.hash==='#proov-env')render(false)},1800)}
+  if(k==='report'){reports.unshift({n:`${pocName(+v('m2'))} — ${v('m3').toLowerCase()} report`,poc:+v('m2'),t:v('m3'),d:'Today',sz:'0.8 MB'});st.rf='All'}
+  if(k==='qproj')qProjects.unshift({n:v('m1'),d:v('m3')||'No description yet.',sc:0,r:0,pass:0,last:'—'});
+  if(k==='script'){scripts.unshift({n:v('m1'),t:v('m3'),u:'/',d:'today'});st.script=0}
+  if(k==='req'){const id='REQ-'+(119+requests.length-5);requests.unshift({id,p:v('m1'),by:'Guy Hawkins',t:v('m3'),due:new Date(v('m2')).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric'}),st:'Pending'})}
+  modal('');render(false);toast({env:'Environment is being created',report:'Report generated',qproj:'Project created',script:'Script created',req:'Request sent for approval'}[k])}});
+$('#pbtn').addEventListener('click',()=>setMenu(!menuOpen));
+$('#appsBtn').addEventListener('click',()=>{const s=$('#side');if(s.classList.contains('col'))s.classList.remove('col');setMenu(!menuOpen)});
+$('#fold').addEventListener('click',()=>{const s=$('#side').classList.toggle('col');$('#fold').setAttribute('aria-label',s?'Expand menu':'Collapse menu')});
+$('#q').addEventListener('focus',e=>search(e.target.value));
+if(innerWidth<900)$('#side').classList.add('col');
+badge();addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
