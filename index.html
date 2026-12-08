@@ -2444,6 +2444,31 @@ const CASES = {
         paras:['One personal tool in place of several apps, covering the path of a document: scan, edit, sign, send and archive.'] }
     ]
   },
+  'MAGOS': {
+    lede:'The MASS Configuration dashboard for Magos, a maker of radar-based perimeter security: every setting of the system, from radar to alarms and integrations, in one place and built from the client’s own specification.',
+    meta:[['Client','Magos Systems, radar-based perimeter protection'],['Role','UX/UI designer: I turned the client’s specification into the dashboard'],['Product','MASS Configuration dashboard'],['Structure','7 sections, 17 sub-pages, one template'],['Tools','Figma, Photoshop, Claude'],['Type','Client commission']],
+    sections:[
+      { h:'About Magos',
+        paras:['Magos develops AI-powered, radar-based solutions for perimeter protection, and also for detecting drones. Its radars detect and track moving objects and classify them, so that a security team sees real threats and fewer false alarms. The customers are sites that have to be protected around the clock, such as critical infrastructure, power plants, airports and data centers.','Its software, MASS (Magos Area Surveillance Software), brings the radar detection into the wider security-management environment of a site and works together with the video management systems the site already has.'] },
+      { h:'The challenge',
+        paras:['A perimeter system is only as good as its settings. Radars, cameras, alarms and integrations with other systems all have parameters, and an operator or an integrator has to set them correctly for each site. The client came with a specification of everything the configuration dashboard had to contain: the settings, the data and the options of the system.','The job was to turn that long specification into a dashboard that people can really use, often in a control room and under pressure.'],
+        goal:{ label:'Goal', text:'One dashboard where every parameter of the MASS system can be found, understood and changed safely, without the risk of a wrong setting going live by accident.' } },
+      { h:'My role',
+        paras:['I received the specification from the client, with all the settings and all the data the dashboard had to hold, and I implemented all of it in the dashboard: its structure, its screens and its logic. The visual language follows the Magos brand.'] },
+      { h:'What the dashboard does',
+        paras:['It is the place where the system is configured. It holds the settings of the radar, the cameras, the alarms and the integrations with other systems, grouped into 7 sections with 17 sub-pages.'],
+        items:[
+          { h:'One template for 17 sub-pages', p:'Every sub-page, from tracking parameters to integrations, uses the same template, so a person who learned one page can read all the others.', why:'The specification was large. One repeating template turned it into a system that is quick to learn and to extend.' },
+          { h:'Controls that match the data', p:'Steppers with units, toggles and presets. Where the range of a value is known there is no free text field, and every row has an info icon with help, so the labels stay short.', why:'The right control prevents a wrong value before it is typed.' },
+          { h:'Changes are staged', p:'Nothing goes live until the user presses Apply, and changes can be discarded.', why:'The settings drive live radars and cameras, so a stray toggle must never apply instantly.' },
+          { h:'Search across everything', p:'A search finds any setting across all the sections.', why:'17 sub-pages are too many to browse when an operator is in a hurry.' },
+          { h:'Dark by default', p:'The dashboard opens in a dark theme, with a light theme for office use.', why:'Control rooms are often dim, and a dark screen is easier on the eyes there.' },
+          { h:'Integrations', p:'A separate section lists the integrations of the system and lets the user add a new one.', why:'Magos solutions work together with the video management systems and other software of the site, so connecting them is a main task of the dashboard.' }
+        ] },
+      { h:'Outcome',
+        paras:['The client received a configuration dashboard that holds all the settings and data from its specification in a clear structure: 7 sections and 17 sub-pages that follow one template, with safe, staged changes.'] }
+    ]
+  },
   'Vanity Badge': {
     lede:'Social 3.0: vanity items that players earn through other features and show to everyone in Social, so that other players want them too.',
     meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer'],['Context','Social 3.0, part of the Social world'],['Vanity items','Profile picture, badge and frame; the frame was not shipped'],['Status','Shipped more than 2.5 years ago, still in the game (profile pictures and badges)']],
