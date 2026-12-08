@@ -2369,6 +2369,29 @@ const CASES = {
         paras:['Farm Moments replaced Collections and became the game’s repeating LiveOps event, and its post-completion mode, a first for the game, proved itself in a successful business test and was loved by players and by management. It kept what worked in Collections, building a scene object by object and a new theme for each launch, and reversed the priority: prizes first, the scene second and temporary.'] }
     ]
   },
+  'Pick a Pier': {
+    lede:'A mobile app for a client company that rents yacht berths in marinas across Israel and Greece: find a free berth, book it, pay for it and manage the stay, all from the phone.',
+    meta:[['Client','A company that provides yacht berths in marinas in Israel and Greece'],['Role','UX/UI designer: UX flows and UI'],['Platforms','iOS, Android'],['Tools','Figma, Photoshop'],['Type','Client commission']],
+    sections:[
+      { h:'The challenge',
+        paras:['The client wanted an app for its own company, which provides berths for yachts in different marinas in Israel and Greece. A yacht owner needed one place to see which berths are free, book one, pay for it, find the yacht once it is parked and stay in touch with the company that runs the marina.'],
+        goal:{ label:'Goal', text:'One app that covers the whole stay: choosing and booking a berth, extra marina services, payment, marina information and communication with the company.' } },
+      { h:'My role',
+        paras:['I designed the app for the client: the UX flows and the UI, from first sign-in to payment. I built the screens in Figma and Photoshop and a clickable prototype that can be tried on this page.'] },
+      { h:'What the app does',
+        paras:['The app is built around the journey of a yacht owner, from choosing a marina to being in it.'],
+        items:[
+          { h:'Choose and book a berth', p:'The owner picks a marina, sees which berths are free on the marina map, chooses dates and a spot, and books the berth.' },
+          { h:'Extra services', p:'The marina offers additional services, and the owner can choose them while booking. The app also shows which services each marina provides.' },
+          { h:'Find your yacht', p:'Once the yacht is parked, the app shows where it is in the marina, together with the owner’s own statistics.' },
+          { h:'Marina information', p:'Each marina has a map and its depth. The app also shows conditions at sea: wave height, wind and water temperature.' },
+          { h:'Payments', p:'The owner pays from the app, transfers money and adds a credit card, so the whole booking is completed without leaving the app.' },
+          { h:'Chat and notifications', p:'The owner can write to the company that runs the marina, and the app sends notifications about the booking and the stay.' }
+        ] },
+      { h:'Outcome',
+        paras:['The client received one app that gathers booking, payment, marina information and chat in a single flow, for marinas in two countries.'] }
+    ]
+  },
   'Vanity Badge': {
     lede:'Social 3.0: vanity items that players earn through other features and show to everyone in Social, so that other players want them too.',
     meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer'],['Context','Social 3.0, part of the Social world'],['Vanity items','Profile picture, badge and frame; the frame was not shipped'],['Status','Shipped more than 2.5 years ago, still in the game (profile pictures and badges)']],
@@ -2456,7 +2479,7 @@ function countUp(root) {
   }), { threshold:.9 });
   els.forEach(el => io.observe(el));
 }
-document.addEventListener('click', e => { const tb = e.target.closest('[data-case-top]'); if (tb) { const cbody = tb.closest('.case-body'), cbtn = cbody && cbody.previousElementSibling; if (cbtn && cbtn.getAttribute('aria-expanded') === 'true') toggleCase(cbtn, cbody); const h = pageEl.querySelector('.game-feat-h'); const y = h ? Math.max(0, h.getBoundingClientRect().top - pageEl.getBoundingClientRect().top + pageEl.scrollTop - 24) : 0; pageEl.scrollTo({ top:y, behavior:reduce ? 'auto' : 'smooth' }); } });
+document.addEventListener('click', e => { const tb = e.target.closest('[data-case-top]'); if (tb) { const cbody = tb.closest('.case-body'), pv = cbody && cbody.previousElementSibling, cbtn = pv && pv.matches('[data-case]') ? pv : pageEl.querySelector('[data-case]'); if (cbtn && cbtn.getAttribute('aria-expanded') === 'true') toggleCase(cbtn, cbody); const h = pageEl.querySelector('.game-feat-h') || pageEl.querySelector('[data-arc]'); const y = h ? Math.max(0, h.getBoundingClientRect().top - pageEl.getBoundingClientRect().top + pageEl.scrollTop - 24) : 0; pageEl.scrollTo({ top:y, behavior:reduce ? 'auto' : 'smooth' }); } });
 /* the case study opens downwards in place (and folds back up), no separate screen */
 function toggleCase(btn, body, title) {
   if (!body) return;
