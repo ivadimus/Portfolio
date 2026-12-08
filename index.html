@@ -2547,6 +2547,37 @@ const CASES = {
         paras:['The client received a corporate website, built from its brief, that answers a buyer’s three questions in one scroll and sends every service to the projects that prove it.'] }
     ]
   },
+  'WhizzCo': {
+    lede:'The marketing site and the publisher dashboard of WhizzCo, a native ad yield platform: the client supplied the brief and all the content, and I designed the UX, the UI and all the logic.',
+    meta:[['Client','WhizzCo, a vendor-neutral native ad revenue optimization platform'],['Role','UX, UI and all the logic. The client supplied the brief and all the content'],['Deliverables','Marketing website and publisher dashboard'],['Scope','Structure, wireframes, UI, working prototypes of both'],['Tools','Figma, Photoshop, Claude'],['Type','Client commission']],
+    sections:[
+      { h:'About WhizzCo',
+        paras:['WhizzCo is a vendor-neutral native ad revenue optimization (yield) platform. It helps publishers earn more from content recommendation vendors, such as Outbrain, RevContent and MGID, by letting those vendors compete for the publisher’s traffic. Its stated mission is an open market.','The products are a content recommendation widget that can be added with a single line of code, with a team that gets a publisher running in a few days, and native video ads served by several competing video providers. A machine learning yield engine decides who wins each impression. WhizzCo says it works with 40+ providers in 150+ geos on every device, and that it is a certified Google MCM Partner, which gives publishers preferred rates through Google AdX.','The customers are publishers, such as media and content sites, and AdOps agencies that run their ad operations.'] },
+      { h:'The challenge',
+        paras:['The product is easy to describe and hard to believe: put several vendors in an auction and the publisher earns more. A publisher who visits the site has to understand this quickly, trust it and start. A publisher who is already a customer needs the opposite: proof, in numbers, of what the platform earns.','So there were two jobs, for two audiences: a marketing website that explains and convinces, and a dashboard that shows the money.'],
+        goal:{ label:'Goal', text:'A website that explains the open market and gets a publisher to book a call, and a dashboard that answers the publisher’s one question: how much did my traffic earn, and which vendor earned it.' } },
+      { h:'My role',
+        paras:['The client provided the brief and all of the information: the content, the figures and the product details. I provided the UX, the UI and all the logic, for both the website and the dashboard: the structure, the screens, the behavior and the working prototypes.'] },
+      { h:'The website',
+        paras:['The site is built from the client’s brief and content, and its job is to move a publisher from curiosity to a conversation.'],
+        items:[
+          { h:'Explain the open market, then the proof', p:'The home page puts the idea first, vendors competing for traffic, followed by why to work with WhizzCo, how fast it is to implement, native video, the number of providers and the logos of publishers who trust it.', why:'A new publisher needs to understand the idea first and then see that others already use it.' },
+          { h:'One structure for the products', p:'The menu groups the products, content recommendation, instream video, WhizzCo 360°, CTV monetization and WhizzCom, and puts company information and resources, such as case studies, the uplift calculator and guides, in their own places.', why:'Each visitor type finds their product quickly, and the content that builds trust has a clear home.' },
+          { h:'Clear next steps', p:'The calls to action are Book a Call and Get in Touch, and log in and sign up lead to the dashboard.', why:'A visitor always knows what to do next, whether they are new or already a customer.' }
+        ] },
+      { h:'The dashboard',
+        paras:['Publishers come to the dashboard with one question: how much did my traffic earn, and which vendor earned it. The layout answers in that order: totals first, then breakdowns, then vendor-by-vendor proof.'],
+        items:[
+          { h:'Totals before details', p:'One line shows the all-time revenue above the weekly cards. Below it are six KPI cards: impressions, clicks, CTR, revenue, eCPC and eCPM. Each metric keeps its own colour in every chart, and one metric switch changes all three widgets at once.', why:'The publisher sees the running total before any weekly figure, and comparisons stay in one unit.' },
+          { h:'Providers, geos and websites', p:'The top 5 of each are shown with the same legend layout, so a person who learns one chart can read all three.', why:'One pattern replaces three different ones and keeps the page light.' },
+          { h:'Reports by provider', p:'Every report page shares one template, and only the dimension changes. Filters sit in one row: provider, geo, widget and platform. A line per provider over the date range shows who is gaining share, with the split between desktop, tablet and mobile beside it.', why:'Yield differs most between devices, so the platform split sits right next to the trend.' },
+          { h:'Revenue lift: the proof of value', p:'This view compares what the WhizzCo auction actually earned with what each single vendor alone would have paid. Green and red badges show the lift per vendor, the real revenue is highlighted, and a country by platform table colours the best and worst eCPM in every row.', why:'It answers the publisher’s doubt directly. The badge reads before any number does.' }
+        ],
+        note:'The figures in the prototypes are sample data.' },
+      { h:'Outcome',
+        paras:['The client received two connected products: a site that explains an open market and invites a publisher to start, and a dashboard that shows in a few screens how much was earned and where the revenue lift comes from.'] }
+    ]
+  },
   'Vanity Badge': {
     lede:'Social 3.0: vanity items that players earn through other features and show to everyone in Social, so that other players want them too.',
     meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer'],['Context','Social 3.0, part of the Social world'],['Vanity items','Profile picture, badge and frame; the frame was not shipped'],['Status','Shipped more than 2.5 years ago, still in the game (profile pictures and badges)']],
