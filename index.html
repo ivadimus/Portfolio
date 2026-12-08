@@ -1200,6 +1200,30 @@ function kf(r, rot, rad, scale = 1) {
 /* the card squeezes into a small rounded square, travels to the header's place and only there opens into the wide band (and the same in reverse) */
 const SQ = 26, SQ_R = '50%';   /* the ball */
 const ksq = (cx, cy, w = SQ, h = SQ, rad = SQ_R) => kf({ l:cx - w / 2, t:cy - h / 2, w, h }, 0, rad);
+/* liquid: the drop stays joined to the floor by a thin neck that thins and lets go; a puddle sits at the edge. A "goo" filter fuses the pieces */
+const gw = document.createElement('div'); gw.id = 'gooWrap'; gw.style.cssText = 'position:fixed;inset:0;z-index:60;pointer-events:none;';
+flip.before(gw); gw.append(flip);
+document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.2"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6"/></filter></svg>');
+const GOO_COL = [['#2a62e0','#16277a'],['#8C9BC9','#3C4574'],['#4f9ac4','#7a2fe6'],['#8ccdcb','#8d9fe0']];
+function liquid(anim, o) {
+  const col = GOO_COL[o.idx] || GOO_COL[0], bg = `linear-gradient(160deg,${col[0]},${col[1]})`;
+  gw.style.filter = 'url(#goo)';
+  const mk = css => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;pointer-events:none;background:' + bg + ';' + css; gw.insertBefore(d, flip); return d; };
+  const pud = mk(`left:${o.cx - SQ * 1.2}px;top:${o.ey - SQ * .38}px;width:${SQ * 2.4}px;height:${SQ * .4}px;border-radius:50%;transform:scale(0);`);
+  const neck = mk('left:0;top:0;width:0;height:0;border-radius:99px;');
+  const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  let raf = 0;
+  const tick = () => {
+    const p = (anim.currentTime || 0) / o.dur, ps = ease((p - o.a) / .05) * (1 - ease((p - o.e) / .05));
+    pud.style.transform = `scale(${ps})`;
+    const hb = flip.getBoundingClientRect(), len = o.ey - hb.bottom, wv = SQ * .42 * (1 - ease((p - o.b) / (o.c - o.b))) * ease((p - o.a) / .04);
+    if (len > 1 && wv > .5) { neck.style.left = (o.cx - wv / 2) + 'px'; neck.style.top = (hb.bottom - 3) + 'px'; neck.style.width = wv + 'px'; neck.style.height = (len + 3) + 'px'; }
+    else neck.style.width = '0px';
+    raf = requestAnimationFrame(tick);
+  };
+  tick();
+  return { stop() { cancelAnimationFrame(raf); pud.remove(); neck.remove(); gw.style.filter = ''; } };
+}
 const DROP_R = '50% 50% 50% 50% / 40% 40% 60% 60%';   /* a drop: round head on top, narrowing tail below */
 const floorY = () => innerHeight - 34 - SQ / 2;   /* where the ball lands */
 const cxy = r => ({ x:r.l + r.w / 2, y:r.t + r.h / 2 });
@@ -1260,7 +1284,7 @@ async function openItem(i) {
 
   if (!reduce) {
     flip.classList.add('show'); card.style.visibility = 'hidden';
-    let anim, faces;
+    let anim, faces, lq = null;
     if (it.type === 'about') {   /* About Me keeps the original card flip */
       const mid = midRect(to);
       anim = flip.animate([
@@ -1278,12 +1302,15 @@ async function openItem(i) {
       { ...ksq(c0.x, c0.y),                         offset:.13, easing:'cubic-bezier(.2,.6,.3,1)' },     // card -> ball, then it jumps up
       { ...ksq(c1.x, apex, SQ * .85, SQ * 1.15),    offset:.44, easing:'cubic-bezier(.6,0,.95,.6)' },    // top of the jump
       { ...ksq(c1.x, fl, SQ * 1.4, SQ * .6),        offset:.58, easing:'cubic-bezier(.1,.7,.25,1)' },    // lands on the band's lower edge: squashed
-      { ...ksq(c1.x, fl - SQ * 1, SQ * .8, SQ * 2.1, DROP_R), offset:.7, easing:'cubic-bezier(.3,0,.4,1)' }, // and is pulled up out of it like a drop
-      { ...kf(to, 0, rad),                          offset:1 }                                          // springs off it and opens into the band
+      { ...ksq(c1.x, fl - SQ * 1, SQ * .8, SQ * 2.1, DROP_R), offset:.66, easing:'cubic-bezier(.3,0,.4,1)' }, // is pulled up out of the floor like a drop
+      { ...ksq(c1.x, to.t + to.h * .45, SQ * .85, SQ * 1.3, DROP_R), offset:.74, easing:'cubic-bezier(.4,0,.2,1)' },  // lets go of the floor and rises
+      { ...ksq(c1.x, to.t + to.h * .5, to.w * .4, to.h * .75, (to.h * .37) + 'px'), offset:.88, easing:'cubic-bezier(.3,.5,.3,1)' },  // spreads sideways like liquid...
+      { ...kf(to, 0, rad),                          offset:1 }                                          // ...and settles into the band                                          // springs off it and opens into the band
     ], { duration:1000, fill:'forwards' });
+    lq = liquid(anim, { cx:c1.x, ey:to.t + to.h, idx:i, dur:1000, a:.56, b:.64, c:.74, e:.86 });
     faces = fadeFaces(.1, .18, 1000, true);
     }
-    await anim.finished;
+    await anim.finished; if (lq) lq.stop();
     pageEl.classList.add('show'); flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel()); backFace.style.transform = '';
   } else {
     card.style.visibility = 'hidden'; pageEl.classList.add('show');
@@ -1314,7 +1341,7 @@ async function closeItem(after) {
     flip.classList.add('show'); pageEl.classList.remove('show'); fades.forEach(f => f.cancel());
     home.classList.remove('leaving'); stage.classList.remove('leaving');
     const from = rectOf(card);
-    let anim, faces;
+    let anim, faces, lq = null;
     if (ITEMS[openIdx].type === 'about') {   /* About Me keeps the original card flip */
       const mid = midRect(to);
       anim = flip.animate([
@@ -1333,15 +1360,14 @@ async function closeItem(after) {
       { ...ksq(c0.x, c0.y, big, big),               offset:.16, easing:'cubic-bezier(.3,0,.4,1)' },   // the band first pulls into a round ball (never an oval)...
       { ...ksq(c0.x, c0.y),                         offset:.3,  easing:'linear' },                      // ...and shrinks to ball size
       { ...ksq(c0.x, c0.y),                         offset:.34, easing:'cubic-bezier(.3,.1,1,.55)' },   // a beat as a finished ball, then it falls like a stone
-      { ...ksq(c1.x, from.t + from.h - SQ * .3, ball, SQ * .6), offset:.6, easing:'cubic-bezier(.05,.9,.2,1)' },  // hits the card's lower edge: squashed, bounces
-      { ...ksq(c1.x, from.t + from.h - SQ * 1.3, SQ * .8, SQ * 2.1, DROP_R), offset:.66, easing:'cubic-bezier(.2,.6,.4,1)' },   // pulled up out of the edge like a drop
-      { ...ksq(c1.x, c1.y - from.h * .3, SQ * .85, SQ * 1.15), offset:.76, easing:'cubic-bezier(.45,0,.55,1)' },   // the drop flies up above the card's middle, rounding off
-      { ...ksq(c1.x, c1.y),                         offset:.88, easing:'cubic-bezier(.3,.6,.4,1)' },     // down to the card's centre
-      { ...kf(from, 0, cardR),                     offset:1 }                                          // and only there turns into the card
+      { ...ksq(c1.x, from.t + from.h - SQ * .3, ball, SQ * .6), offset:.6, easing:'cubic-bezier(.05,.9,.2,1)' },  // falls onto the card's lower edge and flattens into a puddle
+      { ...ksq(c1.x, from.t + from.h - SQ * .5, from.w * .75, SQ, SQ * .5 + 'px'), offset:.78, easing:'cubic-bezier(.3,.6,.3,1)' },  // spreads along the edge
+      { ...kf(from, 0, cardR),                     offset:1 }                                          // and the card pours up out of it
     ], { duration:1000, fill:'forwards' });
-    faces = fadeFaces(.9, .96, 1000, false);
+    lq = liquid(anim, { cx:c1.x, ey:from.t + from.h, idx:openIdx, dur:1000, a:.56, b:0, c:.01, e:.97 });
+    faces = fadeFaces(.92, .98, 1000, false);
     }
-    await anim.finished;
+    await anim.finished; if (lq) lq.stop();
     card.style.visibility = ''; flip.classList.remove('show'); anim.cancel(); faces.forEach(f => f.cancel()); backFace.style.transform = '';
   } else {
     pageEl.classList.remove('show'); home.classList.remove('leaving'); stage.classList.remove('leaving');
