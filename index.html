@@ -2172,6 +2172,47 @@ const CASES = {
       { h:'Outcome',
         paras:['Social met its goal. It gave players a reason to keep coming back and a place to meet each other, raised engagement by 15% and retention by 9%, and became the base for later social features.'] }
     ]
+  },
+  'Collections': {
+    lede:'A permanent place on the Farm where players build, keep and show off their achievements. My first project at Playtika.',
+    meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer, end-to-end ownership: idea, flows, mechanics, briefs and final build'],['Platforms','iOS, Android'],['Tools','Figma, Photoshop'],['Team','Concept artist, animators, artists, R&D'],['Timeline','My first project at Playtika, about five years ago; ready within my first year'],['Status','Ran for about four years, then replaced by Farm Moments']],
+    sections:[
+      { h:'The challenge',
+        paras:['The game had no permanent place for a player’s achievements. Players needed somewhere to see what they had earned, show it to others and share it outside the game. A player who has built something wants to keep it, so a lasting area promised growth in retention and engagement.','There was also a social need. At launch the game had almost no connection between players, and Collections was meant to let them see each other’s achievements.'],
+        goal:{ label:'Goal', text:'Give players a permanent area to return to and show off, to grow retention and engagement. The prizes were secondary.' } },
+      { h:'My role',
+        paras:['I owned the feature end to end: the UX concept, the mechanics, the logic and the design. I briefed the animators, R&D and the artists, gave feedback, and was responsible for how the animation looked. A concept artist created the concept of what we would build, and I did not work alone.'] },
+      { h:'Design decisions',
+        paras:['These decisions shipped in the final feature.'],
+        items:[
+          { h:'A permanent place on the Farm', p:'The core game is solitaire. Players earn energy while they play and spend it to build their Farm. The Farm had no permanent place for achievements, so I made Collections its own area, where finished work stays with the player.', why:'Spending energy on something that stays gives every session a lasting result, instead of a reward that disappears.' },
+          { h:'An abandoned farm on a floating island', p:'The idea was mine: a neglected farm on an island in the air, with waterfalls around it, which the player rebuilds. The main house comes last as the big payoff and the final prize.', why:'Restoring something broken is a clear and emotional goal, and saving the main house for last gives the whole feature a destination.' },
+          { h:'A tutorial and a starting currency', p:'A short tutorial shows how building works. The player gets a basic currency, just enough to build the fence.', why:'The first purchase teaches the whole system by doing, and it guarantees an early success.' },
+          { h:'A shop that goes from easy to hard', p:'Objects sit in a shop ordered from simple to complex, with the most complex costing the most. I designed the full flow: tap an object, buy it, jump to the Farm, and watch the placement animation.', why:'A rising price curve creates a sense of progression, and the jump to the Farm closes the loop between buying and seeing the result.' },
+          { h:'A progress bar with milestones', p:'Progress runs along a bar. Build one, two, three objects, reach a milestone, get a prize.', why:'Milestones break a long goal into short steps, so there is always a next reward in sight.' },
+          { h:'Three areas, launched about two weeks apart', p:'A large area, the main house with all its elements, ran roughly a month. A medium area on the left ran roughly three weeks. A small area on the right ran roughly two weeks. They launched at roughly two-week intervals, and each time the goal was the same: complete the area, get prizes at the milestones and a main prize at the end.', why:'Staggered launches kept fresh content arriving, so players had a reason to come back before the previous area was finished.' },
+          { h:'Swap and mix objects between themes', p:'Each area had its own theme, and the thematic energy came from the core game, for example eggs at Easter. Any object could be replaced: hold it and a panel opens with objects from other collections. Players could mix them, for example a Christmas house with an Easter element.', why:'Mixing themes gives players ownership of the result, so their farm looks like theirs and not like everyone else’s.' }
+        ] },
+      { h:'Designed, not shipped',
+        paras:['One idea I pushed for did not make it into the game.'],
+        items:[
+          { h:'Farm visiting', p:'Players could visit each other’s farms, see the permanent areas others had built, and leave and receive gifts. I took the reference from city builders with visiting, for example June’s Journey. It was meant to support a separate, larger Social project.', whyLabel:'Status', why:'Never implemented, and still not in the game.' }
+        ] },
+      { h:'Impact',
+        paras:['Collections reached its goal. Players responded very well to having a permanent area where they could keep their achievements, and their satisfaction showed in the feedback. For the first time they had something lasting in the game, and they did not want to leave a farm they had built.'],
+        stats:[['+10%','Player engagement'],['+15%','Player retention'],['+7%','Core loop'],['+10%','Sense of progression'],['+8%','Reward loop']] },
+      { h:'What it unlocked',
+        items:[
+          { h:'Retention', p:'A farm that players had built gave them a reason to keep playing. Retention grew by 15%.', why:'Ownership of a result raises the cost of leaving.' },
+          { h:'Core loop', p:'Energy from the core game is what builds the farm, so playing solitaire became the way to move the farm forward. The core loop improved by 7%.', why:'The new area gave the core game a visible purpose.' },
+          { h:'Progression and rewards', p:'The shop, the milestones and the final prize made progress visible, raising the sense of progression by 10% and the reward loop by 8%.', why:'Players could see what they had done and what came next.' },
+          { h:'A path to the next feature', p:'Collections ran for about four years, until it went stale and was replaced by Farm Moments.', why:'It also taught me what to change next, which is described below.' }
+        ] },
+      { h:'From Collections to Farm Moments',
+        paras:['What worked: a permanent, visible place for what players earned, an object shop that goes from simple to complex, and a theme that changes with each area.','What did not: prizes were not instant. The player waited for the next milestone. That was the limit I wanted to fix in Farm Moments, with more frequent and immediate prizes to raise engagement.','Carried forward: building a scene object by object, a new theme for each launch, and a reward at every step. I reversed the priorities. In Farm Moments the prizes are always on screen as the main goal, and building is secondary. The scene became temporary.'] },
+      { h:'Outcome',
+        paras:['Collections was ready within my first year at Playtika and ran for about four years. It gave the game its first permanent area for achievements, raised engagement by 10% and retention by 15%, and set the pattern that Farm Moments later improved.'] }
+    ]
   }
 };
 const caseOf = title => CASES[title] || null;
