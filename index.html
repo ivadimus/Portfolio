@@ -2407,7 +2407,7 @@ function countUp(root) {
   }), { threshold:.9 });
   els.forEach(el => io.observe(el));
 }
-document.addEventListener('click', e => { if (e.target.closest('[data-case-top]')) pageEl.scrollTo({ top:0, behavior:reduce ? 'auto' : 'smooth' }); });
+document.addEventListener('click', e => { const tb = e.target.closest('[data-case-top]'); if (tb) { const cbody = tb.closest('.case-body'), cbtn = cbody && cbody.previousElementSibling; if (cbtn && cbtn.getAttribute('aria-expanded') === 'true') toggleCase(cbtn, cbody); const h = pageEl.querySelector('.game-feat-h'); const y = h ? Math.max(0, h.getBoundingClientRect().top - pageEl.getBoundingClientRect().top + pageEl.scrollTop - 24) : 0; pageEl.scrollTo({ top:y, behavior:reduce ? 'auto' : 'smooth' }); } });
 /* the case study opens downwards in place (and folds back up), no separate screen */
 function toggleCase(btn, body, title) {
   if (!body) return;
