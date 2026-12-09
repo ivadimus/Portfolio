@@ -384,7 +384,7 @@ img{ max-width:100%; }
 .app-ic span{ position:absolute; inset:0; display:grid; place-items:center; font-family:var(--display); font-weight:600; font-size:calc(var(--is) * .38); color:rgba(255,255,255,.92); letter-spacing:-.03em; }
 .app-ic.on{ box-shadow:0 26px 44px -18px rgba(10,14,40,.7); }
 @property --hs{ syntax:'<number>'; inherits:false; initial-value:1; }
-.arc .app-ic{ transition:--hs .14s ease-out; }   /* finger-over magnify, scaled about the icon's own centre */
+.arc .app-ic{ transition:--hs .06s ease-out; }   /* finger-over magnify, scaled about the icon's own centre */
 .arc-info{ position:absolute; left:50%; top:var(--it); width:var(--iw); translate:-50% 0; text-align:center; display:flex; flex-direction:column; align-items:center; }
 .jump{ margin-top:auto; display:inline-flex; align-items:center; gap:8px; height:42px; padding:0 18px 0 20px; border-radius:999px; border:0; background:var(--inv-bg); color:var(--inv-ink); font:600 14px/1 var(--text); cursor:pointer; transition:transform .2s, box-shadow .2s; box-shadow:0 10px 24px -12px rgba(10,14,40,.5); }
 .jump[hidden]{ display:none; }
@@ -5730,7 +5730,7 @@ function initApps(it) {
       if (hx == null) { el.style.removeProperty('--hs'); return; }
       const r = el.getBoundingClientRect(), dx = Math.abs(hx - (r.left + r.width / 2));
       const f = Math.max(0, 1 - dx / (G.is * .7));
-      el.style.setProperty('--hs', (1 + .2 * f * f * (3 - 2 * f)).toFixed(3));
+      el.style.setProperty('--hs', (1 + .3 * f * f * (3 - 2 * f)).toFixed(3));
     });
   }
   function setInfo(k) {
