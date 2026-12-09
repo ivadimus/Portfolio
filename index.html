@@ -174,7 +174,8 @@ img{ max-width:100%; }
 .face.back{ transform:rotateX(180deg); background-size:cover; background-position:center; display:grid; place-items:center; }
 .face.back.scrim::after{ content:""; position:absolute; inset:0; background:linear-gradient(to top,rgba(6,8,22,.55),rgba(6,8,22,0) 60%); }
 
-#page{ position:fixed; inset:0; z-index:55; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background:var(--bg); visibility:hidden; }
+#page{ position:fixed; inset:0; z-index:55; overflow-x:hidden; overflow-y:auto; scrollbar-width:none; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background:var(--bg); visibility:hidden; }
+#page::-webkit-scrollbar{ display:none; }
 #page.show{ visibility:visible; }
 
 .wrap{ width:min(1080px,calc(100% - 40px)); margin-inline:auto; }
