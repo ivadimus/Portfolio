@@ -1642,6 +1642,8 @@ html:not(.is-bare) .device * {
 
 html.is-embed, html.is-embed body { background: #000; }
 html.is-embed .build-stamp { display: none !important; }
+/* embedded: show nothing until the splash screen is in the page, so no scene flashes while the file is still loading */
+html.is-embed:not(.is-ready) .viewport { visibility: hidden; }
   </style>
 </head>
 <body>
@@ -1714,6 +1716,7 @@ html.is-embed .build-stamp { display: none !important; }
       </div>
     </div>
   </div>
+  <script>document.documentElement.classList.add("is-ready")</script>
 
   <!-- Fits the phone to the window and scales the fixed-size stage (1300×598) into its screen. -->
   <script>
