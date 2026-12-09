@@ -384,7 +384,7 @@ img{ max-width:100%; }
 .app-ic span{ position:absolute; inset:0; display:grid; place-items:center; font-family:var(--display); font-weight:600; font-size:calc(var(--is) * .38); color:rgba(255,255,255,.92); letter-spacing:-.03em; }
 .app-ic.on{ box-shadow:0 26px 44px -18px rgba(10,14,40,.7); }
 @property --hs{ syntax:'<number>'; inherits:false; initial-value:1; }
-.arc .app-ic{ transition:--hs .06s ease-out; }   /* finger-over magnify, scaled about the icon's own centre */
+.arc .app-ic{ --hs:1; }   /* finger-over magnify, scaled about the icon's own centre */
 .arc-info{ position:absolute; left:50%; top:var(--it); width:var(--iw); translate:-50% 0; text-align:center; display:flex; flex-direction:column; align-items:center; }
 .jump{ margin-top:auto; display:inline-flex; align-items:center; gap:8px; height:42px; padding:0 18px 0 20px; border-radius:999px; border:0; background:var(--inv-bg); color:var(--inv-ink); font:600 14px/1 var(--text); cursor:pointer; transition:transform .2s, box-shadow .2s; box-shadow:0 10px 24px -12px rgba(10,14,40,.5); }
 .jump[hidden]{ display:none; }
@@ -476,6 +476,13 @@ html.case-lock{ overflow:hidden; }
 .ds-sw b{ font-size:14px; font-weight:700; } .ds-sw code{ font:600 12.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace; opacity:.9; } .ds-sw i{ font-style:normal; font-size:12px; opacity:.72; line-height:1.3; }
 .ds-chip{ position:absolute; top:10px; right:10px; } .ds-chip em{ font:700 11px/1 var(--text); font-style:normal; padding:4px 8px; border-radius:999px; background:var(--t); color:var(--c); opacity:0; transition:opacity .2s; } .ds-sw.copied .ds-chip em{ opacity:1; }
 
+@font-face{ font-family:'MikadoDS'; font-weight:900; font-display:swap; src:url(protos/haptic/fonts/Mikado-Black.otf) format('opentype'); }
+@font-face{ font-family:'MikadoDS'; font-weight:500; font-display:swap; src:url(protos/haptic/fonts/Mikado-Medium.otf) format('opentype'); }
+.ds-font .mk{ display:grid; gap:14px; margin-top:14px; padding-top:14px; border-top:1px solid var(--line); font-family:'MikadoDS',sans-serif; }
+.mk-row{ display:grid; grid-template-columns:auto 1fr; gap:6px 20px; align-items:center; }
+.ds-font .mk .mk-aa{ font-size:56px !important; line-height:1; min-width:84px; color:var(--ink); }
+.mk-row small{ display:block; font:600 11px/1 var(--display, inherit); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+.ds-font .mk-row p{ margin:0; padding:0; border:0; font-size:17px; line-height:1.45; color:var(--ink); overflow-wrap:anywhere; }
 .ds-font.txt{ grid-template-columns:1fr; } .ds-font .w{ font-weight:600; color:var(--ink); font-size:14px; }
 .ds-font.img{ grid-template-columns:minmax(120px,170px) 1fr; } .ds-aa-img{ border-radius:12px; overflow:hidden; background:#2a2118; display:grid; place-items:center; padding:8px; } .ds-aa-img img{ display:block; max-width:100%; height:auto; }
 .ds-recipes{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
@@ -5411,7 +5418,7 @@ function dsHTML(title) {
       ${d.colors.map(g => `<div class="ds-group"><h5>${esc(g[0])}</h5><div class="ds-sws">${g[1].map(c => `<button class="ds-sw" type="button" data-ds-copy="${c[1]}" style="--c:${c[1]};--t:${dsInk(c[1])}" aria-label="${esc(c[0])} ${c[1]}, click to copy"><span class="ds-chip"><em>Copied</em></span><b>${esc(c[0])}</b><code>${c[1]}</code><i>${esc(c[2])}</i></button>`).join('')}</div></div>`).join('')}
     </section>
     <section class="ds-sec"><h4>Typefaces<span>${d.fonts.length}</span></h4>
-      <div class="ds-fonts">${d.fonts.map(f => f.textOnly ? `<div class="ds-font txt"><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i><span class="w">${esc(f.w)}</span>${f.note ? `<span>${esc(f.note)}</span>` : ''}</div></div>` : f.img ? `<div class="ds-font img"><div class="ds-aa-img"><img src="${esc(f.img)}" alt="" loading="lazy"></div><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i>${f.note ? `<span>${esc(f.note)}</span>` : ''}</div></div>` : `<div class="ds-font"><div class="ds-aa" style="font-family:${ff(f)}">Aa</div><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i><span>${esc(f.w)}</span>${f.g ? `<a href="https://fonts.google.com/specimen/${f.g.split(':')[0]}" target="_blank" rel="noopener">Google Fonts ↗</a>` : ''}</div><p style="font-family:${ff(f)}">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</p></div>`).join('')}</div>
+      <div class="ds-fonts">${d.fonts.map(f => f.textOnly ? `<div class="ds-font txt"><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i><span class="w">${esc(f.w)}</span>${f.note ? `<span>${esc(f.note)}</span>` : ''}</div>${f.n === 'Mikado' ? `<div class="mk"><div class="mk-row"><span class="mk-aa" style="font-weight:900">Aa</span><div><small>Heavy</small><p style="font-weight:900">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</p></div></div><div class="mk-row"><span class="mk-aa" style="font-weight:500">Aa</span><div><small>Medium</small><p style="font-weight:500">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</p></div></div></div>` : ''}</div>` : f.img ? `<div class="ds-font img"><div class="ds-aa-img"><img src="${esc(f.img)}" alt="" loading="lazy"></div><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i>${f.note ? `<span>${esc(f.note)}</span>` : ''}</div></div>` : `<div class="ds-font"><div class="ds-aa" style="font-family:${ff(f)}">Aa</div><div><b>${esc(f.n)}</b><i>${esc(f.r)}</i><span>${esc(f.w)}</span>${f.g ? `<a href="https://fonts.google.com/specimen/${f.g.split(':')[0]}" target="_blank" rel="noopener">Google Fonts ↗</a>` : ''}</div><p style="font-family:${ff(f)}">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</p></div>`).join('')}</div>
     </section>
     ${d.recipes ? `<section class="ds-sec"><h4>Text recipes<span>${d.recipes.length}</span></h4><div class="ds-recipes">${d.recipes.map(r => `<div class="ds-recipe"><div class="ds-recipe-img"><img src="${esc(r[1])}" alt="" loading="lazy"></div><b>${esc(r[0])}</b><ul>${r[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div></section>` : ''}
     ${d.scale ? `<section class="ds-sec"><h4>Type scale<span>${d.scale.length}</span></h4>
@@ -5724,14 +5731,25 @@ function initApps(it) {
     magnify();
   }
   /* icons grow while the finger / cursor passes over them (dock-style) */
-  let hx = null;
+  let hx = null, hraf = null; const hcur = new Array(N).fill(1);
   function magnify() {
-    icons.forEach(el => {
-      if (hx == null) { el.style.removeProperty('--hs'); return; }
+    const tg = icons.map(el => {
+      if (hx == null) return 1;
       const r = el.getBoundingClientRect(), dx = Math.abs(hx - (r.left + r.width / 2));
       const f = Math.max(0, 1 - dx / (G.is * .7));
-      el.style.setProperty('--hs', (1 + .3 * f * f * (3 - 2 * f)).toFixed(3));
+      return 1 + .3 * f * f * (3 - 2 * f);
     });
+    if (hraf) cancelAnimationFrame(hraf);
+    const step = () => {
+      let moving = false;
+      icons.forEach((el, k) => {
+        const d = tg[k] - hcur[k];
+        if (Math.abs(d) < .002) hcur[k] = tg[k]; else { hcur[k] += d * .3; moving = true; }
+        el.style.setProperty('--hs', hcur[k].toFixed(4));
+      });
+      hraf = moving ? requestAnimationFrame(step) : null;
+    };
+    step();
   }
   function setInfo(k) {
     if (k === shown) return; shown = k;
