@@ -5833,13 +5833,23 @@ function initApps(it) {
     const p = apps[k].prototype, w = apps[k].wireframes;
     protoBox.classList.toggle('is-gated', !run);
     holder._keep = swapped;
-    holder.style.minHeight = holder.offsetHeight + 'px'; setTimeout(() => { holder.style.minHeight = ''; }, 900);   // the page below does not jump while the screen is swapped
+    const hOld = holder.getBoundingClientRect().height; clearTimeout(holder._ht); holder.style.transition = 'none'; holder.style.height = '';   // measured now, animated below: the Case study button glides instead of jumping
     if (!run) { holder.replaceChildren(); box2.hidden = true; holder2.replaceChildren(); }
     else if (apps[k].works) mountWorks(apps[k], holder, holder.clientWidth, Math.min(innerHeight * .74, 780));
     else if (!p) holder.innerHTML = `<div class="proto-empty${it.appDevice === 'laptop' ? ' laptop' : ''}">Prototype coming soon</div>`;
     else mountProto(p, holder, holder.clientWidth, Math.min(innerHeight * .74, 780), false, it.id !== 'game-design');   /* game features play right away, no veil */
     if (run && !gated && swapped && !reduce && it.id !== 'game-design') requestAnimationFrame(() => holder.querySelectorAll('.device-screen').forEach(el => el.animate([{ opacity:0 }, { opacity:1 }], { duration:340, easing:'ease-out' })));   // only the screen's content changes; the frame stays put
+    holder.style.paddingBottom = (run && p && p.type === 'url' && it.id === 'game-design') ? '62px' : '';   // same distance from screen to the Case study button as the swipe features (screen + their dots row)
     swapped = true;
+    if (!reduce && hOld > 0) {
+      holder.style.boxSizing = 'border-box'; holder.style.overflow = 'visible';
+      const hNew = holder.getBoundingClientRect().height;
+      if (Math.abs(hNew - hOld) > 1) {
+        holder.style.height = hOld + 'px'; void holder.offsetHeight;
+        holder.style.transition = 'height .5s cubic-bezier(.2,.8,.2,1)'; holder.style.height = hNew + 'px';
+        holder._ht = setTimeout(() => { holder.style.transition = ''; holder.style.height = ''; }, 560);
+      }
+    }
     if (run && gated) holder.animate([{ opacity:0, transform:'translateY(40px) scale(.97)' }, { opacity:1, transform:'none' }], { duration:520, easing:'cubic-bezier(.2,.8,.2,1)' });
     const scr0 = run && withProto(k) && holder.querySelector('.device-screen');
     if (scr0) addVeil(scr0, apps[k].prototype, () => openAppFull());
