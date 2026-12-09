@@ -1415,15 +1415,20 @@ window.MG = MG;
 const DROP_UP = '50% 50% 50% 50% / 38% 38% 62% 62%';   /* a hanging drop: thin top (the neck joins there), round heavy bottom */
 const DROP_R = '50% 50% 50% 50% / 40% 40% 60% 60%';   /* a drop: round head on top, narrowing tail below */
 /* splash: where a drop hits an edge it throws off three little drops */
-function splash(x, y, idx) {
+function splash(x, y, idx, down) {
   const col = GOO_COL[idx] || GOO_COL[0];
   [[-1, .78, 11], [.1, 1.25, 9], [1, .78, 11]].forEach((s, k) => {
     const r = s[2], el = document.createElement('div'), dx = s[0] * (30 + k % 2 * 8), up = -(SQ * s[1] + 14);
-    el.style.cssText = `position:fixed;z-index:310;pointer-events:none;border-radius:50%;left:${x - r / 2}px;top:${y - r}px;width:${r}px;height:${r}px;background:linear-gradient(160deg,${col[0]},${col[1]})`;
+    el.style.cssText = `position:fixed;z-index:310;pointer-events:none;border-radius:50%;left:${x - r / 2}px;top:${down ? y + 2 : y - r}px;width:${r}px;height:${r}px;background:linear-gradient(160deg,${col[0]},${col[1]})`;
     document.body.append(el);
-    el.animate([{ transform:'translate(0,0) scale(1)', opacity:1, easing:'cubic-bezier(.2,.7,.4,1)' },
-      { offset:.45, transform:`translate(${dx * .62}px,${up}px) scale(.9)`, opacity:1, easing:'cubic-bezier(.6,0,.9,.5)' },
-      { transform:`translate(${dx}px,0px) scale(.35)`, opacity:0 }], { duration:520, fill:'forwards' }).onfinish = () => el.remove();
+    const fr = down
+      ? [{ transform:'translate(0,0) scale(1)', opacity:1, easing:'cubic-bezier(.2,.7,.4,1)' },
+         { offset:.4, transform:`translate(${dx * .6}px,${-up * .5}px) scale(.95)`, opacity:1, easing:'cubic-bezier(.5,0,.9,.6)' },
+         { transform:`translate(${dx}px,${-up * 1.7 + 30}px) scale(.4)`, opacity:0 }]
+      : [{ transform:'translate(0,0) scale(1)', opacity:1, easing:'cubic-bezier(.2,.7,.4,1)' },
+         { offset:.45, transform:`translate(${dx * .62}px,${up}px) scale(.9)`, opacity:1, easing:'cubic-bezier(.6,0,.9,.5)' },
+         { transform:`translate(${dx}px,0px) scale(.35)`, opacity:0 }];
+    el.animate(fr, { duration:560, fill:'forwards' }).onfinish = () => el.remove();
   });
 }
 const floorY = () => innerHeight - 34 - SQ / 2;   /* where the ball lands */
@@ -1505,7 +1510,7 @@ async function openItem(i) {
     flip.classList.remove('show'); hold.cancel(); flip.style.clipPath = '';
     // 2) the drop leaps up, falls onto the band's lower edge, and the impact pulls it up and out into the band: one continuous shape
     ovl = MG.overlay(GOO_COL[i] || GOO_COL[0]);
-    setTimeout(() => splash(c1.x, B, i), 800 * .56);   // the drop hits the band: spray
+    setTimeout(() => splash(c1.x, B, i, true), 800 * .56);   // the drop hits the band: spray
     await MG.run([
       D(0, c0.x, c0.y, SQ, SQ * 1.15, { tB:.3 }),
       D(.26, c1.x, apex, SQ * .85, SQ * 1.15, { tB:.25 }, MG.rise),                 // up, stretched along the flight
