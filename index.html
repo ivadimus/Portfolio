@@ -5226,24 +5226,9 @@ const DESIGN = {
       [
         "Buttons and controls",
         [
-          [
-            "Harvest button",
-            "protos/game/ds/col/harvest.jpg",
-            "",
-            "#F1E3C2"
-          ],
-          [
-            "Get Credits",
-            "protos/game/ds/col/credits.jpg",
-            "",
-            "#F1E3C2"
-          ],
-          [
-            "HUD",
-            "protos/game/ds/col/hud.jpg",
-            "",
-            "#F1E3C2"
-          ],
+          
+          
+          
           [
             "Prize plate",
             "protos/game/ds/col/bar.jpg",
@@ -5258,23 +5243,7 @@ const DESIGN = {
           ]
         ]
       ],
-      [
-        "Lobby icons",
-        [
-          [
-            "Payback",
-            "protos/game/ds/col/payback.jpg",
-            "",
-            "#F1E3C2"
-          ],
-          [
-            "Winery",
-            "protos/game/ds/col/winery.jpg",
-            "",
-            "#F1E3C2"
-          ]
-        ]
-      ],
+      
       [
         "Scenes",
         [
@@ -5759,8 +5728,8 @@ function initApps(it) {
     icons.forEach(el => {
       if (hx == null) { el.style.scale = ''; return; }
       const r = el.getBoundingClientRect(), dx = Math.abs(hx - (r.left + r.width / 2));
-      const f = Math.max(0, 1 - dx / (G.is * 1.25));
-      el.style.scale = (1 + .5 * f * f * (3 - 2 * f)).toFixed(3);
+      const f = Math.max(0, 1 - dx / (G.is * .7));
+      el.style.scale = (1 + .1 * f * f * (3 - 2 * f)).toFixed(3);
     });
   }
   function setInfo(k) {
