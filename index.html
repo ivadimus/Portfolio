@@ -309,7 +309,9 @@ img{ max-width:100%; }
 .pill-btn{ display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:none; color:var(--ink); font:inherit; font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap; transition:border-color .25s; }
 .pill-btn:hover{ border-color:var(--ink); }
 .pill-btn svg{ width:18px; height:18px; }
-.proto-stage{ display:flex; justify-content:center; padding:22px 0 6px; min-height:120px; }
+.proto-stage{ display:flex; justify-content:center; align-items:flex-start; padding:22px 0 6px; min-height:120px; }   /* the phone keeps its own height while the holder is held open, so it never stretches and then snaps back */
+.proto-stage.is-leaving .device-screen{ background:#000 !important; }
+.proto-stage.is-leaving .device-screen > *{ visibility:hidden; }   /* the old screen goes dark the moment another feature is picked */
 .proto-note{ margin:10px auto 0; max-width:56ch; text-align:center; font-size:14px; color:var(--muted); }
 .device{ position:relative; padding:7px; border-radius:48px; background:linear-gradient(160deg,#2a2f45,#0b0d17 40%); box-shadow:var(--shadow), inset 0 0 0 1px rgba(255,255,255,.08); }
 .device.tablet{ border-radius:34px; padding:13px; }
@@ -1837,6 +1839,7 @@ function mountProto(p, holder, maxW, maxH, withCover, gate) {
   /* websites: don't load until the visitor starts the prototype, so the splash screen plays from the start */
   const lazy = (withCover && kind === 'laptop' && p.type !== 'html') || (gate && p.type === 'url');
   if (p.type === 'html') f.srcdoc = p.html; else if (lazy) { f.dataset.src = protoSrc(p); if (p.poster) scr.style.background = `#0b0d17 url("${p.poster}") top/cover no-repeat`; } else f.src = protoSrc(p);
+  if (p.type === 'url' && !lazy && !withCover && !gate) { f.style.visibility = 'hidden'; scr.style.background = '#000'; f.addEventListener('load', () => { f.style.visibility = ''; }, { once:true }); }   /* game features: black until the game itself is in, never a white flash */
   scr.append(f);
   if (withCover) {
     const c = document.createElement('button'); c.type = 'button'; c.className = 'proto-cover';
@@ -2412,6 +2415,39 @@ const CASES = {
         ] },
       { h:'Outcome',
         paras:['After launch the feature was a success and ran for 2 years. Over time it stopped reaching its goal, and players played fewer tournaments, so it was retired. It gave the game its first sense of teams before Social existed, and its 2-prize structure and gauge remain a reference for later competitive features.'] }
+    ]
+  },
+  'Makeover': {
+    lede:'A tap-to-reveal feature that replaces a worn-out puzzle: clean a dirty scene piece by piece and win the prize.',
+    meta:[['Product','Solitaire Grand Harvest, Playtika'],['Role','UX/UI game designer: idea, UX, UI, animation and a fully working prototype'],['Replaces','Puzzle, a pick feature that ran in the game for around 1 year'],['Scope','Concept, Voronoi cleaning mechanic, screens, all animation, playable prototype'],['Built in','3 weeks instead of the usual 3 months'],['Status','Shipped']],
+    sections:[
+      { h:'The challenge',
+        paras:['Puzzle was a pick feature: the player tapped puzzle pieces to uncover a picture bit by bit and won a prize when it was complete. It had been in the game for around 1 year. It had grown stale, players were bored of repeating the same action, and the number of people playing it kept falling.','The team asked for a new feature that kept the pick technology but felt fun, fresh and new.'],
+        goal:{ label:'Goal', text:'Turn a proven pick mechanic into a feature players want to open again, without paying for a new system.' } },
+      { h:'My role',
+        paras:['I came up with the idea and carried it from concept to a working prototype.'],
+        list:['The concept: replace a dirty scene with a clean one','The cleaning mechanic and its UX and UI','All animation, designed in full and used as made by the animation team','A fully playable prototype for engineering and management'] },
+      { h:'Design decisions',
+        paras:['Each decision below shipped in the final feature.'],
+        items:[
+          { h:'Clean the scene instead of opening a puzzle', p:'The player replaces a dirty screen with a clean one. Every tap clears one part of the scene, and when the last part is clean the prize is won.', why:'The action is the same pick the system already supported, but the story changed from “uncover a picture” to “fix a mess”, which is a satisfying goal everyone understands at a glance.' },
+          { h:'A Voronoi grid instead of squares or circles', p:'The scene is split into random Voronoi cells, a different split each time, instead of a fixed grid of squares or circles. The player clears one cell at a time.', why:'A new random split makes every scene look different, so the same scene does not repeat the same pattern. It also avoids the board look of a puzzle.' },
+          { h:'A broom that does the work', p:'Each cell is cleared by an animated object, a broom that sweeps the dirt away. I designed the animation, and the animation team used it as I made it.', why:'The sweep turns a plain tap into a physical, rewarding action, and it is the part of the feature players remember and talk about.' },
+          { h:'Two screens make a new feature', p:'A scene needs only 2 images, a dirty one and a clean one. The same mechanic can wash a truck, clean a room or tidy a character.', why:'Future scenes are reskins, not new builds, so the feature can run for a year with minimal effort and stay fresh.' },
+          { h:'A prototype that is the spec', p:'I built the prototype as a fully working feature. The shipped version matches it by around 99%.', why:'Engineering could build against something real instead of a document, which removed guesswork and review rounds.' }
+        ] },
+      { h:'Impact',
+        paras:['Players liked it. 87% said it was more fun than Puzzle. Management liked the idea and how quickly it shipped, and engineers were pleased to get a working prototype.'],
+        stats:[['87%','Players say it beats Puzzle'],['3 wk','Build time, instead of 3 months'],['~99%','Match with the prototype'],['~30%','More player attention to the feature'],['1 yr','Planned life, with reskins']] },
+      { h:'Why it worked',
+        items:[
+          { h:'Reuse, not rebuild', p:'The feature runs on the pick system the game already had. Only the look and the story changed, and the build took 3 weeks instead of 3 months.', why:'The cheapest new feature is a new skin on a proven system.' },
+          { h:'Animation as the hook', p:'Every animation was designed by me and used by the animation team as made, which cut their work several times over.', why:'Finished animation direction saves the team both time and interpretation.' },
+          { h:'A fresh action', p:'Where Puzzle had players uncovering pieces, Makeover has them cleaning. Interest in the feature rose by around 30% and players wanted to open the next scene.', why:'A new verb on an old mechanic is enough to reset boredom, and a visible next scene gives a reason to come back.' },
+          { h:'A system with a future', p:'Scenes can change with each new release: a truck, a room, a character.', why:'A mechanic that survives reskins pays back over many releases, not just one.' }
+        ] },
+      { h:'Outcome',
+        paras:['The feature met its brief. It replaced a tired puzzle with something players enjoyed more, it launched quickly with minimal effort, and it is built to run for around a year with new scenes. The shipped feature matches the prototype closely, and the prototype above is the same one the team built from.'] }
     ]
   },
   'Farm Moments': {
@@ -5780,6 +5816,7 @@ function initApps(it) {
     else info.animate([{ opacity:1 }, { opacity:0, transform:'translateY(6px)' }], { duration:140 }).onfinish = () => {
       apply(); info.animate([{ opacity:0, transform:'translateY(-6px)' }, { opacity:1, transform:'none' }], { duration:260, easing:'cubic-bezier(.2,.8,.2,1)' });
     };
+    if (k !== mounted && it.id === 'game-design') holder.classList.add('is-leaving');
     clearTimeout(mountT); mountT = setTimeout(() => mountApp(k), 140);
   }
   /* app / web prototypes stay hidden until "Try the prototype" is pressed; then the device appears and the prototype starts */
@@ -5791,6 +5828,7 @@ function initApps(it) {
     if (start && gated) live = k; else if (k !== live) live = -1;   // moving to another project closes the open prototype
     const run = !gated || live === k;
     if (k === mounted && (holder._run === run)) return; mounted = k; holder._run = run;
+    holder.classList.remove('is-leaving');
     const p = apps[k].prototype, w = apps[k].wireframes;
     protoBox.classList.toggle('is-gated', !run);
     holder._keep = swapped;
@@ -5799,7 +5837,7 @@ function initApps(it) {
     else if (apps[k].works) mountWorks(apps[k], holder, holder.clientWidth, Math.min(innerHeight * .74, 780));
     else if (!p) holder.innerHTML = `<div class="proto-empty${it.appDevice === 'laptop' ? ' laptop' : ''}">Prototype coming soon</div>`;
     else mountProto(p, holder, holder.clientWidth, Math.min(innerHeight * .74, 780), false, it.id !== 'game-design');   /* game features play right away, no veil */
-    if (run && !gated && swapped && !reduce) requestAnimationFrame(() => holder.querySelectorAll('.device-screen').forEach(el => el.animate([{ opacity:0 }, { opacity:1 }], { duration:340, easing:'ease-out' })));   // only the screen's content changes; the frame stays put
+    if (run && !gated && swapped && !reduce && it.id !== 'game-design') requestAnimationFrame(() => holder.querySelectorAll('.device-screen').forEach(el => el.animate([{ opacity:0 }, { opacity:1 }], { duration:340, easing:'ease-out' })));   // only the screen's content changes; the frame stays put
     swapped = true;
     if (run && gated) holder.animate([{ opacity:0, transform:'translateY(40px) scale(.97)' }, { opacity:1, transform:'none' }], { duration:520, easing:'cubic-bezier(.2,.8,.2,1)' });
     const scr0 = run && withProto(k) && holder.querySelector('.device-screen');
