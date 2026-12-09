@@ -383,6 +383,7 @@ img{ max-width:100%; }
 .app-ic::before{ content:""; position:absolute; inset:0; background:linear-gradient(160deg,rgba(255,255,255,.35),transparent 45%); }
 .app-ic span{ position:absolute; inset:0; display:grid; place-items:center; font-family:var(--display); font-weight:600; font-size:calc(var(--is) * .38); color:rgba(255,255,255,.92); letter-spacing:-.03em; }
 .app-ic.on{ box-shadow:0 26px 44px -18px rgba(10,14,40,.7); }
+.arc .app-ic{ transition:scale .14s ease-out; }   /* finger-over magnify */
 .arc-info{ position:absolute; left:50%; top:var(--it); width:var(--iw); translate:-50% 0; text-align:center; display:flex; flex-direction:column; align-items:center; }
 .jump{ margin-top:auto; display:inline-flex; align-items:center; gap:8px; height:42px; padding:0 18px 0 20px; border-radius:999px; border:0; background:var(--inv-bg); color:var(--inv-ink); font:600 14px/1 var(--text); cursor:pointer; transition:transform .2s, box-shadow .2s; box-shadow:0 10px 24px -12px rgba(10,14,40,.5); }
 .jump[hidden]{ display:none; }
@@ -427,7 +428,7 @@ img{ max-width:100%; }
 .apps{ padding-bottom:22vh; }
 .app-proto2{ margin-top:clamp(40px,6vw,72px); }
 .proto-label{ margin:0; font-size:clamp(20px,2.2vw,26px); font-weight:700; letter-spacing:-.01em; text-align:center; }
-.app-proto .proto-stage{ align-self:stretch; padding-top:40px; }
+.app-proto .proto-stage{ align-self:stretch; padding-top:70px; }
 .device.laptop{ border-radius:20px; padding:14px; background:#0b0c10; margin-bottom:84px; box-shadow:0 0 0 4px #d6d9de, 0 0 0 5.5px #a3a7af, 0 40px 60px -30px rgba(10,14,40,.45); }
 .device.laptop .device-screen{ border-radius:4px; }
 .device.phoneL{ border-radius:44px; padding:7px; }
@@ -5750,6 +5751,17 @@ function initApps(it) {
       el.classList.toggle('on', mod(Math.round(target), N) === k);
       el.tabIndex = -1;
     });
+    magnify();
+  }
+  /* icons grow while the finger / cursor passes over them (dock-style) */
+  let hx = null;
+  function magnify() {
+    icons.forEach(el => {
+      if (hx == null) { el.style.scale = ''; return; }
+      const r = el.getBoundingClientRect(), dx = Math.abs(hx - (r.left + r.width / 2));
+      const f = Math.max(0, 1 - dx / (G.is * 1.25));
+      el.style.scale = (1 + .5 * f * f * (3 - 2 * f)).toFixed(3);
+    });
   }
   function setInfo(k) {
     if (k === shown) return; shown = k;
@@ -5836,6 +5848,7 @@ function initApps(it) {
   const inZone = e => e.clientY <= info.getBoundingClientRect().bottom;
   arc.addEventListener('pointerdown', e => { if (e.button !== 0 || e.target.closest('.arc-nav') || !inZone(e)) return; drag = { x:e.clientX, y:e.clientY, start:pos, moved:false, lx:e.clientX, lt:performance.now(), v:0, id:e.pointerId }; });
   arc.addEventListener('pointermove', e => {
+    if (inZone(e) && !e.target.closest('.arc-nav')) { hx = e.clientX; magnify(); } else if (hx != null) { hx = null; magnify(); }
     if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.moved) {
@@ -5853,7 +5866,9 @@ function initApps(it) {
     if (drag.moved) { suppress = true; setTimeout(() => suppress = false, 60); arc.classList.remove('dragging'); go(Math.round(pos + Math.max(-3, Math.min(3, -drag.v * 220 / (G.is + G.gap))))); }
     drag = null;
   };
-  arc.addEventListener('pointerup', end); arc.addEventListener('pointercancel', end);
+  arc.addEventListener('pointerup', e => { end(); if (e.pointerType !== 'mouse') { hx = null; magnify(); } }); arc.addEventListener('pointercancel', () => { end(); hx = null; magnify(); });
+  arc.addEventListener('pointerleave', () => { hx = null; magnify(); });
+  arc.addEventListener('pointerdown', e => { if (inZone(e) && !e.target.closest('.arc-nav')) { hx = e.clientX; magnify(); } });
   arc.addEventListener('click', e => {
     if (suppress) return;
     const nb = e.target.closest('[data-arc-step]'); if (nb) return step(+nb.dataset.arcStep);
