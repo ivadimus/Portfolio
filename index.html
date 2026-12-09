@@ -461,7 +461,7 @@ img{ max-width:100%; }
 .device.phoneL .device-screen{ box-shadow:0 0 0 2px #14161f; }
 .game-show{ display:flex; flex-direction:column; align-items:center; gap:22px; margin-top:28px; }
 .game-sub{ margin:0; font-size:clamp(18px,2vw,22px); font-weight:700; letter-spacing:-.01em; }
-.game-phone{ position:relative; width:min(820px, 100%); aspect-ratio:844/390; height:auto; }
+.game-phone{ position:relative; width:min(820px, 100%, max(480px, calc((100svh - 330px) * 2.16))); aspect-ratio:844/390; height:auto; }   /* smaller on short laptop screens */
 .game-phone .device-screen{ position:relative; overflow:hidden; background:#0b0d17; aspect-ratio:798/357; }
 .game-screen-logo{ position:absolute; left:50%; top:3%; width:44%; height:auto; transform:translateX(-50%); z-index:2; pointer-events:none; filter:drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
 .cgphone .cpo img.cpo-logo{ position:absolute; background:none; object-fit:contain; left:50%; top:6%; width:37%; height:auto; transform:translateX(-50%); z-index:2; filter:drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
@@ -2126,7 +2126,7 @@ function mountDeck(p, holder, maxW, maxH) {
   if ((p.floatSides || p.reserveSides) && innerWidth <= 1200 && innerWidth > 640) maxW -= 2 * Math.min(110, Math.max(50, innerWidth * .12));   /* leave room beside the phone for the floating icons */
   const bare = innerWidth < 641;   /* phones: no device frame around the feature screens, more room for the art */
   const N = items.length, d = DEVICES.phoneL, pad = bare ? 0 : 22;
-  let W = Math.min(maxW, 820), sw = W - pad, sh = sw * d.h / d.w;
+  let W = Math.min(maxW, 820, Math.round((maxH - pad) * d.w / d.h + pad)), sw = W - pad, sh = sw * d.h / d.w;   /* short screens: a smaller phone */
   if (p.ratio) { if (bare) sh = Math.round(sw / p.ratio); else { sw = Math.round(sh * p.ratio); W = sw + pad; } }  /* phones: use the full width */  /* keep the screen height, narrow the phone to the images' width */
   const dev = document.createElement('div'); dev.className = 'device phoneL deck-phone' + (bare ? ' bare' : '');
   dev.style.cssText = `width:${W}px;height:${sh + pad}px;transition:width .55s cubic-bezier(.6,0,.2,1)`;
@@ -5874,7 +5874,7 @@ function initApps(it) {
     if (!run) { holder.replaceChildren(); box2.hidden = true; holder2.replaceChildren(); }
     else if (apps[k].works) mountWorks(apps[k], holder, holder.clientWidth, Math.min(innerHeight * .74, 780));
     else if (!p) holder.innerHTML = `<div class="proto-empty${it.appDevice === 'laptop' ? ' laptop' : ''}">Prototype coming soon</div>`;
-    else mountProto(p, holder, holder.clientWidth, Math.min(innerHeight * .74, 780), false, it.id !== 'game-design');   /* game features play right away, no veil */
+    else mountProto(p, holder, holder.clientWidth, it.id === 'game-design' ? Math.min(innerHeight * .74, 780, Math.max(250, innerHeight - 300)) : Math.min(innerHeight * .74, 780), false, it.id !== 'game-design');   /* game features play right away, no veil */
     if (run && !gated && swapped && !reduce && it.id !== 'game-design') requestAnimationFrame(() => holder.querySelectorAll('.device-screen').forEach(el => el.animate([{ opacity:0 }, { opacity:1 }], { duration:340, easing:'ease-out' })));   // only the screen's content changes; the frame stays put
     holder.style.paddingBottom = (run && p && p.type === 'url' && it.id === 'game-design') ? '62px' : '';   // same distance from screen to the Case study button as the swipe features (screen + their dots row)
     swapped = true;
