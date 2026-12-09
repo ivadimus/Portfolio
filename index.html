@@ -1414,6 +1414,18 @@ const MG = (() => {
 window.MG = MG;
 const DROP_UP = '50% 50% 50% 50% / 38% 38% 62% 62%';   /* a hanging drop: thin top (the neck joins there), round heavy bottom */
 const DROP_R = '50% 50% 50% 50% / 40% 40% 60% 60%';   /* a drop: round head on top, narrowing tail below */
+/* splash: where a drop hits an edge it throws off three little drops */
+function splash(x, y, idx) {
+  const col = GOO_COL[idx] || GOO_COL[0];
+  [[-1, .78, 11], [.1, 1.25, 9], [1, .78, 11]].forEach((s, k) => {
+    const r = s[2], el = document.createElement('div'), dx = s[0] * (30 + k % 2 * 8), up = -(SQ * s[1] + 14);
+    el.style.cssText = `position:fixed;z-index:310;pointer-events:none;border-radius:50%;left:${x - r / 2}px;top:${y - r}px;width:${r}px;height:${r}px;background:linear-gradient(160deg,${col[0]},${col[1]})`;
+    document.body.append(el);
+    el.animate([{ transform:'translate(0,0) scale(1)', opacity:1, easing:'cubic-bezier(.2,.7,.4,1)' },
+      { offset:.45, transform:`translate(${dx * .62}px,${up}px) scale(.9)`, opacity:1, easing:'cubic-bezier(.6,0,.9,.5)' },
+      { transform:`translate(${dx}px,0px) scale(.35)`, opacity:0 }], { duration:520, fill:'forwards' }).onfinish = () => el.remove();
+  });
+}
 const floorY = () => innerHeight - 34 - SQ / 2;   /* where the ball lands */
 const cxy = r => ({ x:r.l + r.w / 2, y:r.t + r.h / 2 });
 function fadeFaces(from, to, dur, toBack) {   /* cover <-> header art cross-fade, only while the shape is a small square */
@@ -1493,6 +1505,7 @@ async function openItem(i) {
     flip.classList.remove('show'); hold.cancel(); flip.style.clipPath = '';
     // 2) the drop leaps up, falls onto the band's lower edge, and the impact pulls it up and out into the band: one continuous shape
     ovl = MG.overlay(GOO_COL[i] || GOO_COL[0]);
+    setTimeout(() => splash(c1.x, B, i), 800 * .56);   // the drop hits the band: spray
     await MG.run([
       D(0, c0.x, c0.y, SQ, SQ * 1.15, { tB:.3 }),
       D(.26, c1.x, apex, SQ * .85, SQ * 1.15, { tB:.25 }, MG.rise),                 // up, stretched along the flight
@@ -1551,6 +1564,7 @@ async function closeItem(after) {
       const R = parseFloat(rad) || 30, CR = parseFloat(cardR) || 22, { D, Tp } = MG;
       flip.classList.remove('show'); faces = []; anim = null;
       ovl = MG.overlay(GOO_COL[openIdx] || GOO_COL[0]);
+      { const ix = openIdx; setTimeout(() => splash(c1.x, from.t, ix), 800 * .72); }   // the drop hits the card's top edge: spray
       const neckH = Math.max(to.h * .8, c0.y - to.t + SQ * .6);
       await MG.run([
         Tp(0, cx0, to.t, to.w, to.h, R),
