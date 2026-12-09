@@ -1619,7 +1619,7 @@ function projectHTML(it, i) {
     ${it.game && it.game.image ? `<img class="game-art wrap" data-reveal src="${esc(it.game.image)}" alt="${esc(it.game.title)}">` : ''}
     ${it.split ? (it.tools ? `<p class="ptools wrap" data-reveal><span>Tools:</span> ${esc(it.tools)}</p>` : '') : `<section class="pintro wrap"><p class="lead" data-reveal>${esc(it.text)}</p><dl class="facts" data-reveal>${facts}</dl></section>`}
     ${it.game ? `<section class="game-show wrap" data-reveal>
-      <p class="game-sub">${esc(it.game.title)} · ${esc(it.game.kind || 'Casual Mobile Game')}</p>
+      <p class="game-sub">${esc(it.game.title)}. ${esc(it.game.kind || 'Casual Mobile Game')}</p>
       <div class="game-stage">${it.game && it.game.mascot ? `<img class="game-mascot" src="${esc(it.game.mascot)}" alt="" aria-hidden="true">` : ''}<div class="device phoneL game-phone"><div class="device-screen">
         ${it.game.clip ? `<video src="${esc(it.game.clip)}" ${it.game.poster ? `poster="${esc(it.game.poster)}"` : ''} muted autoplay playsinline data-ls="${it.game.loopFrom || 0}"></video>` : ''}
         ${it.game.screenLogo ? `<img class="game-screen-logo" src="${esc(it.game.screenLogo)}" alt="" draggable="false">` : ''}
