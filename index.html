@@ -1839,7 +1839,7 @@ function mountProto(p, holder, maxW, maxH, withCover, gate) {
   /* websites: don't load until the visitor starts the prototype, so the splash screen plays from the start */
   const lazy = (withCover && kind === 'laptop' && p.type !== 'html') || (gate && p.type === 'url');
   if (p.type === 'html') f.srcdoc = p.html; else if (lazy) { f.dataset.src = protoSrc(p); if (p.poster) scr.style.background = `#0b0d17 url("${p.poster}") top/cover no-repeat`; } else f.src = protoSrc(p);
-  if (p.type === 'url' && !lazy && !withCover && !gate) { f.style.opacity = '0'; scr.style.background = p.poster ? `#000 url("${p.poster}") center/100% 100% no-repeat` : '#000'; f.addEventListener('load', () => { f.style.transition = 'opacity .45s ease-out'; requestAnimationFrame(() => { f.style.opacity = '1'; }); }, { once:true }); }   /* game features: black until the game itself is in, never a white flash */
+  if (p.type === 'url' && !lazy && !withCover && !gate) { f.style.opacity = '0'; scr.style.background = p.poster ? `#000 url("${p.poster}") 50% 85%/cover no-repeat` : '#000'; f.addEventListener('load', () => { f.style.transition = 'opacity .45s ease-out'; requestAnimationFrame(() => { f.style.opacity = '1'; }); }, { once:true }); }   /* game features: black until the game itself is in, never a white flash */
   scr.append(f);
   if (withCover) {
     const c = document.createElement('button'); c.type = 'button'; c.className = 'proto-cover';
