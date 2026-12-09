@@ -6016,6 +6016,19 @@ if (hi >= 0) requestAnimationFrame(() => requestAnimationFrame(() => openItem(hi
       setTimeout(function(){card.style.background=grad;},dur+30);
     },delay+T*T0);
     setTimeout(function(){ball.remove();sh.remove();},delay+T+60);
+    /* splash: where the ball hits the floor it throws off three little drops */
+    setTimeout(function(){
+      var fy=cy+floor+D/2-2;
+      [[-1,.78,11],[.1,1.25,9],[1,.78,11]].forEach(function(s,k){
+        var r=s[2],el=document.createElement('div'),dx=s[0]*(30+k%2*8),up=-(D*s[1]+14);
+        el.style.cssText='position:fixed;z-index:299;pointer-events:none;border-radius:50%;left:'+(cx-r/2)+'px;top:'+(fy-r)+'px;width:'+r+'px;height:'+r+'px;background:linear-gradient(160deg,'+col[0]+','+col[1]+')';
+        document.body.append(el);
+        var an=el.animate([{transform:'translate(0,0) scale(1)',opacity:1,easing:'cubic-bezier(.2,.7,.4,1)'},
+          {offset:.45,transform:'translate('+dx*.62+'px,'+up+'px) scale(.9)',opacity:1,easing:'cubic-bezier(.6,0,.9,.5)'},
+          {transform:'translate('+dx+'px,0px) scale(.35)',opacity:0}],{duration:520,fill:'forwards'});
+        an.onfinish=function(){el.remove();};
+      });
+    },delay+T*.285);
   }
   function go(){
     ORDER.forEach(function(idx,n){drop(idx,n*GAP);});
