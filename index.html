@@ -1590,6 +1590,7 @@ function nameDot() {
   } catch (e) { return null; }
 }
 async function closeItem(after) {
+  if (zoomed) zoomed.kill();
   if (busy || openIdx < 0) return; busy = true; closeSkillMap();
   const card = cards[openIdx], cardR = getComputedStyle(card).borderTopLeftRadius;
   if (!reduce) {
@@ -1906,12 +1907,13 @@ function zoomOpen(dev) {
   dev.classList.add('zoomed');
   const an = dev.animate([{ transform:'none' }, { transform:to }], { duration:560, easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards' });
   requestAnimationFrame(() => btn.classList.add('on'));
+  const kill = () => { document.removeEventListener('keydown', key, true); an.cancel(); dev.classList.remove('zoomed'); document.body.classList.remove('zooming'); pageEl.style.overflow = ''; btn.remove(); zoomed = null; };
   const close = () => {
     document.removeEventListener('keydown', key, true); btn.classList.remove('on');
     an.reverse(); an.onfinish = () => { an.cancel(); dev.classList.remove('zoomed'); document.body.classList.remove('zooming'); pageEl.style.overflow = ''; btn.remove(); zoomed = null; };
   };
   const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-  document.addEventListener('keydown', key, true); btn.addEventListener('click', close); zoomed = { close };
+  document.addEventListener('keydown', key, true); btn.addEventListener('click', close); zoomed = { close, kill };
 }
 function addVeil(scr, p, openFull) {
   const inPlace = true;   // prototypes open right where they are, nothing pops up
