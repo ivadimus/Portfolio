@@ -1419,7 +1419,7 @@ function splash(x, y, idx, down) {
   const col = GOO_COL[idx] || GOO_COL[0];
   [[-1, .78, 11], [.1, 1.25, 9], [1, .78, 11]].forEach((s, k) => {
     const r = s[2], el = document.createElement('div'), dx = s[0] * (30 + k % 2 * 8), up = -(SQ * s[1] + 14);
-    el.style.cssText = `position:fixed;z-index:310;pointer-events:none;border-radius:50%;left:${x - r / 2}px;top:${down ? y - 20 : y - r}px;width:${r}px;height:${r}px;background:linear-gradient(160deg,${col[0]},${col[1]})`;
+    el.style.cssText = `position:fixed;z-index:310;pointer-events:none;border-radius:50%;left:${x - r / 2}px;top:${down ? y - 10 : y - r}px;width:${r}px;height:${r}px;background:linear-gradient(160deg,${col[0]},${col[1]})`;
     document.body.append(el);
     const fr = down
       ? [{ transform:'translate(0,0) scale(1)', opacity:1, easing:'cubic-bezier(.2,.7,.4,1)' },
