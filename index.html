@@ -400,7 +400,7 @@ img{ max-width:100%; }
 .jump{ margin-top:auto; display:inline-flex; align-items:center; gap:8px; height:42px; padding:0 18px 0 20px; border-radius:999px; border:0; background:var(--inv-bg); color:var(--inv-ink); font:600 14px/1 var(--text); cursor:pointer; transition:transform .2s, box-shadow .2s; box-shadow:0 10px 24px -12px rgba(10,14,40,.5); }
 .jump[hidden]{ display:none; }
 .app-actions{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:14px; margin-top:clamp(6px,1vw,14px); }
-.app-actions:has(.wires-open:not([hidden])){ margin-top:28px; }
+.app-actions:has(> :not([hidden])){ margin-top:28px; }   /* the same gap under the screen for every project, whatever buttons it has */
 .wires-open{ display:flex; justify-content:center; margin-top:0; }
 .jump.wires-btn[aria-expanded="true"] svg{ rotate:180deg; }
 .jump.wires-btn svg{ transition:rotate .25s; }
@@ -1038,7 +1038,6 @@ const PROJECTS = [
   { id:'app-design', title:'App Design', category:'Mobile apps', split:true,
     coverArt:{ type:'phones', shots:['protos/covers/pap.jpg','protos/covers/mobfox.jpg','protos/covers/scan4me.jpg'] },
     text:'Mobile apps designed end to end: research, flows,\nUI and clickable prototypes you can try right here.',
-    tools:'Figma, Photoshop, Claude Code',
     facts:{ Focus:'UX flows, UI', Platforms:'iOS, Android', Tools:'Figma' },
     colors:['#3D5BFF','#7B2FF7','#6EE7FF'], cover:null, hero:null, images:[], ratio:'9/16',
     /* App projects on the arc. icon: logo image path (shown on a white tile) or null for a gradient.
@@ -1061,7 +1060,6 @@ const PROJECTS = [
   { id:'web-design', title:'Web Design', category:'Websites and dashboards', split:true,
     coverArt:{ type:'laptop', shots:['protos/covers/orca.jpg','protos/covers/whizzdash.jpg','protos/covers/tandu.jpg','protos/covers/magos.jpg','protos/covers/whizzco.jpg','protos/covers/foresee.jpg','protos/covers/pmg.jpg'] },
     text:'UI and UX for websites, dashboards and web apps.',
-    tools:'Figma, Photoshop, Claude Code',
     colors:['#0FB5A6','#1D4ED8','#A7F3D0'], cover:null, hero:null, images:[], ratio:'16/10',
     appDevice:'laptop',   // prototypes in this section are shown in a laptop frame
     apps:[
@@ -5760,9 +5758,10 @@ function initApps(it) {
     arc.classList.toggle('mob', mob);
     const drop = it.game && !mob ? 8 : 0;   // game features: title and text sit lower, under the swipe hint
     arc.classList.toggle('game', !!it.game);
-    arc.style.setProperty('--it', (mob ? bottom + 18 : top + is * act / 2 + 46 + drop) + 'px');
+    const lift = !mob && !it.game ? 16 : 0;   // app and web pages: the counter sits closer to the cards and the whole text block rises
+    arc.style.setProperty('--it', (mob ? bottom + 18 : top + is * act / 2 + 46 + drop - lift) + 'px');
     arc.style.setProperty('--iw', (mob ? w - 40 : Math.min(R * 1.3, 440)) + 'px');
-    G.infoTop = mob ? bottom + 18 : top + is * act / 2 + 46 + drop; G.tail = drop ? -32 : (mob ? 28 : -20); fitHeight();
+    G.infoTop = mob ? bottom + 18 : top + is * act / 2 + 46 + drop - lift; G.tail = drop ? -32 : (mob ? 28 : (it.id === 'web-design' ? -64 : -44)); fitHeight();
     arc.style.setProperty('--ny', (top + R * (1 - Math.cos(lowest))) + 'px');
   }
   /* arc ends right under the description, so the prototype sits close below it */
@@ -5837,10 +5836,30 @@ function initApps(it) {
   let live = -1;
   let swapped = false;
   if (it.id === 'game-design') apps.forEach(a => { const u = a.prototype && a.prototype.type === 'url' && a.prototype.src; if (u && !document.querySelector(`link[rel=prefetch][href="${u}"]`)) { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.append(l); } });   /* warm the game files so a feature opens already loaded */
+  /* the buttons under the prototype glide to their new place when the set changes (3 -> 2 buttons and back), newcomers fade in, leavers fade out */
+  function flipActions(box, snap) {
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches || !box.animate) return;
+    const ease = 'cubic-bezier(.2,.8,.2,1)';
+    [...box.children].forEach(c => {
+      if (c.hidden) return;
+      const n = c.getBoundingClientRect(), o = snap.get(c);
+      if (o) { const dx = o.r.left - n.left, dy = o.r.top - n.top; if (Math.abs(dx) > .5 || Math.abs(dy) > .5) c.animate([{ transform:`translate(${dx}px,${dy}px)` }, { transform:'none' }], { duration:420, easing:ease }); }
+      else c.animate([{ opacity:0, transform:'scale(.92)' }, { opacity:1, transform:'none' }], { duration:380, easing:ease });
+    });
+    snap.forEach((o, c) => {
+      if (!c.hidden) return;
+      const g = o.clone; g.hidden = false; g.setAttribute('aria-hidden', 'true'); g.inert = true;
+      Object.assign(g.style, { position:'fixed', left:o.r.left + 'px', top:o.r.top + 'px', width:o.r.width + 'px', height:o.r.height + 'px', margin:'0', pointerEvents:'none', zIndex:'20' });
+      document.body.append(g);
+      g.animate([{ opacity:1 }, { opacity:0 }], { duration:200, easing:'ease-out' }).onfinish = () => g.remove();
+    });
+  }
   function mountApp(k, start) {
     if (start && gated) live = k; else if (k !== live) live = -1;   // moving to another project closes the open prototype
     const run = !gated || live === k;
     if (k === mounted && (holder._run === run)) return; mounted = k; holder._run = run;
+    const actionsEl = $('[data-actions]', pageEl), actSnap = new Map();
+    if (actionsEl) { [...actionsEl.children].forEach(c => { if (!c.hidden) { const r = c.getBoundingClientRect(); actSnap.set(c, { r, clone: c.cloneNode(true) }); } }); Promise.resolve().then(() => flipActions(actionsEl, actSnap)); }
     holder.classList.remove('is-leaving');
     const p = apps[k].prototype, w = apps[k].wireframes;
     protoBox.classList.toggle('is-gated', !run);
