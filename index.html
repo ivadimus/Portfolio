@@ -3086,7 +3086,7 @@ function initApps(it) {
   const protoBox = $('.app-proto', pageEl);
   const holder2 = $('[data-app-proto2-stage]', pageEl), box2 = $('[data-app-proto2]', pageEl), lab1 = $('[data-proto-label]', pageEl), lab2 = $('[data-proto2-label]', pageEl);
   const wOpenBox = $('[data-wires-open-box]', pageEl);
-  $('[data-case]', pageEl).addEventListener('click', e => { if (dsShown) dsClose(false); toggleCase(e.currentTarget, $('[data-case-body]', pageEl), apps[cur()].title); });   // Case study and Design System swap places
+  $('[data-case]', pageEl).addEventListener('click', e => { if (e.currentTarget.getAttribute('aria-expanded') !== 'true') { wiresCloseNow(); dsClose(false); } toggleCase(e.currentTarget, $('[data-case-body]', pageEl), apps[cur()].title); });   // Wireframes, Case study and Design System swap places
   /* Design System: colours, type and shape of the project, read from its prototype */
   const dsBox = $('[data-ds-box]', pageEl), dsBtn = $('[data-ds]', pageEl), dsBody = $('[data-ds-body]', pageEl);
   let dsShown = false;
@@ -3095,10 +3095,12 @@ function initApps(it) {
     if (!anim || reduce || !dsBody.animate) { dsBody.hidden = true; return; }
     dsBody.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateY(24px)' }], { duration:260, easing:'ease-in' }).onfinish = () => { if (!dsShown) dsBody.hidden = true; };
   };
+  const caseCloseNow = () => { const cb = $('[data-case]', pageEl), cbd = $('[data-case-body]', pageEl); if (cb && cb.getAttribute('aria-expanded') === 'true') { cb.setAttribute('aria-expanded', 'false'); cbd.hidden = true; cbd.style.height = ''; cbd.innerHTML = ''; } };
+  const wiresCloseNow = () => { if (!wiresShown) return; wiresShown = false; wBtn.setAttribute('aria-expanded', 'false'); wires.hidden = true; };
   dsBtn.addEventListener('click', () => {
     if (dsShown) { dsClose(true); return; }
     const d = dsOf(apps[cur()].title); if (!d) return;
-    { const cb = $('[data-case]', pageEl), cbd = $('[data-case-body]', pageEl); if (cb && cb.getAttribute('aria-expanded') === 'true') { cb.setAttribute('aria-expanded', 'false'); cbd.hidden = true; cbd.style.height = ''; cbd.innerHTML = ''; } }
+    caseCloseNow(); wiresCloseNow();
     dsLoadFonts(d); dsBody.innerHTML = dsHTML(apps[cur()].title);
     dsShown = true; dsBtn.setAttribute('aria-expanded', 'true'); dsBody.hidden = false;
     if (!reduce && dsBody.animate) dsBody.animate([{ opacity:0, transform:'translateY(24px)' }, { opacity:1, transform:'none' }], { duration:420, easing:'cubic-bezier(.2,.8,.2,1)' });
@@ -3120,6 +3122,7 @@ function initApps(it) {
       wires.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateY(24px)' }], { duration:260, easing:'ease-in' }).onfinish = () => { if (!wiresShown) wires.hidden = true; };
       return;
     }
+    caseCloseNow(); dsClose(false);
     wiresShown = true; wBtn.setAttribute('aria-expanded', 'true'); wires.hidden = false;
     wires.animate([{ opacity:0, transform:'translateY(24px)' }, { opacity:1, transform:'none' }], { duration:420, easing:'cubic-bezier(.2,.8,.2,1)' });
     const y = wires.getBoundingClientRect().top - pageEl.getBoundingClientRect().top + pageEl.scrollTop - 90;
