@@ -700,11 +700,10 @@ body.zooming .side-rail{ opacity:0 !important; pointer-events:none; }
 .side-rail.compact{ gap:12px; padding:8px; max-height:var(--rh,380px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
 .side-rail.compact::-webkit-scrollbar{ display:none; }
 .side-rail.compact .app-ic{ --is:var(--rs,50px); width:var(--rs,50px); height:var(--rs,50px); flex:none; }
-/* web design: the buttons under the screen are 20% smaller */
-.page-in:is([data-page="web-design"],[data-page="app-design"]) .case-btn, .page-in:is([data-page="web-design"],[data-page="app-design"]) .ds-btn{ height:42px; padding:0 20px 0 22px; font-size:13px; gap:8px; }
-.page-in:is([data-page="web-design"],[data-page="app-design"]) .case-btn svg, .page-in:is([data-page="web-design"],[data-page="app-design"]) .ds-btn svg{ width:15px; height:15px; }
-.page-in:is([data-page="web-design"],[data-page="app-design"]) .wires-btn{ height:34px; padding:0 15px 0 16px; font-size:11.5px; gap:6px; }
-.page-in:is([data-page="web-design"],[data-page="app-design"]) .app-actions{ gap:11px; }
+/* web and app design: the three buttons under the screen share one smaller size */
+.page-in:is([data-page="web-design"],[data-page="app-design"]) .case-btn, .page-in:is([data-page="web-design"],[data-page="app-design"]) .ds-btn, .page-in:is([data-page="web-design"],[data-page="app-design"]) .wires-btn{ height:46px; padding:0 22px 0 24px; font-size:14.5px; gap:8px; }
+.page-in:is([data-page="web-design"],[data-page="app-design"]) .case-btn svg, .page-in:is([data-page="web-design"],[data-page="app-design"]) .ds-btn svg, .page-in:is([data-page="web-design"],[data-page="app-design"]) .wires-btn svg{ width:16px; height:16px; }
+.page-in:is([data-page="web-design"],[data-page="app-design"]) .app-actions{ gap:12px; }
 #page:not(.show) ~ .side-rail, #page:not(:has([data-arc])) ~ .side-rail{ visibility:hidden; pointer-events:none; }
 .side-rail .app-ic{ --is:72px; position:relative; left:auto; top:auto; margin:0; width:72px; height:72px; transform:none; opacity:.62; transition:opacity .25s, transform .25s; }
 .side-rail .app-ic.bare{ overflow:visible; }
@@ -5781,7 +5780,7 @@ function initApps(it) {
   const placeSide = () => {
     const d = holder.querySelector('.device,.proto-empty'); if (!d) return;
     const r = d.getBoundingClientRect(); if (r.width < 40) return;
-    const compact = innerHeight <= 900, vis = Math.min(N, 6), rs = compact ? Math.max(34, Math.min(50, Math.floor((r.height - 16 - (vis - 1) * 12) / vis))) : 72;
+    const compact = innerHeight <= 900, vis = Math.min(N, 6), rs = compact ? Math.max(44, Math.min(65, Math.floor((r.height - 16 - (vis - 1) * 12) / vis))) : 72;
     sideRail.classList.toggle('compact', compact);
     if (compact) { sideRail.style.setProperty('--rs', rs + 'px'); sideRail.style.setProperty('--rh', (vis * rs + (vis - 1) * 12 + 16) + 'px'); }
     const left = Math.min(r.right + 36, innerWidth - rs - 30);
