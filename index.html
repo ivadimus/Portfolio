@@ -698,9 +698,9 @@ html.case-lock{ overflow:hidden; }
 .zoom-close{ position:fixed; top:16px; right:18px; z-index:2000; height:40px; padding:0 18px 0 14px; display:inline-flex; align-items:center; gap:8px; border:0; border-radius:999px; background:#fff; color:#0D1022; font:700 14px/1 var(--text); cursor:pointer; box-shadow:0 10px 24px -8px rgba(0,0,0,.6); opacity:0; transition:opacity .3s; }
 .zoom-close.on{ opacity:1; } .zoom-close svg{ width:16px; height:16px; }
 body.zooming .side-rail{ opacity:0 !important; pointer-events:none; }
-.side-rail.compact{ gap:12px; padding:8px; max-height:var(--rh,380px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
+.side-rail.compact{ gap:12px; padding:12px 20px 12px 12px; max-height:var(--rh,380px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
 .side-rail.compact::-webkit-scrollbar{ display:none; }
-.side-rail.compact .app-ic{ --is:var(--rs,50px); width:var(--rs,50px); height:var(--rs,50px); flex:none; }
+.side-rail.compact .app-ic{ transform-origin:center; --is:var(--rs,50px); width:var(--rs,50px); height:var(--rs,50px); flex:none; }
 /* web and app design: the three buttons under the screen share one smaller size */
 .page-in:is([data-page="web-design"],[data-page="app-design"]) .case-btn, .page-in:is([data-page="web-design"],[data-page="app-design"]) .ds-btn, .page-in:is([data-page="web-design"],[data-page="app-design"]) .wires-btn{ height:46px; padding:0 22px 0 24px; font-size:14.5px; gap:8px; }
 .page-in:is([data-page="web-design"],[data-page="app-design"]) .case-btn svg, .page-in:is([data-page="web-design"],[data-page="app-design"]) .ds-btn svg, .page-in:is([data-page="web-design"],[data-page="app-design"]) .wires-btn svg{ width:16px; height:16px; }
@@ -5781,10 +5781,10 @@ function initApps(it) {
   const placeSide = () => {
     const d = holder.querySelector('.device,.proto-empty'); if (!d) return;
     const r = d.getBoundingClientRect(); if (r.width < 40) return;
-    const compact = innerHeight <= 900, vis = Math.min(N, 6), rs = compact ? Math.max(44, Math.min(78, Math.floor((r.height - 16 - (vis - 1) * 12) / vis))) : 72;
+    const compact = innerHeight <= 900, vis = Math.min(N, 6), rs = compact ? Math.max(44, Math.min(78, Math.floor((r.height - 24 - (vis - 1) * 12) / vis))) : 72;
     sideRail.classList.toggle('compact', compact);
-    if (compact) { sideRail.style.setProperty('--rs', rs + 'px'); sideRail.style.setProperty('--rh', (vis * rs + (vis - 1) * 12 + 16) + 'px'); }
-    const left = Math.min(r.right + 36, innerWidth - rs - 30);
+    if (compact) { sideRail.style.setProperty('--rs', rs + 'px'); sideRail.style.setProperty('--rh', (vis * rs + (vis - 1) * 12 + 24) + 'px'); }
+    const left = Math.min(r.right + (compact ? 6 : 36), innerWidth - rs - 44);
     sideRail.style.right = 'auto'; sideRail.style.left = left + 'px';
     sideRail.style.top = (r.top + r.height / 2) + 'px';   /* glued to the device: its centre, scrolling with it */
   };
