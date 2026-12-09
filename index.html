@@ -5781,7 +5781,7 @@ function initApps(it) {
   const placeSide = () => {
     const d = holder.querySelector('.device,.proto-empty'); if (!d) return;
     const r = d.getBoundingClientRect(); if (r.width < 40) return;
-    const compact = innerHeight <= 900, vis = Math.min(N, 6), rs = compact ? Math.max(44, Math.min(65, Math.floor((r.height - 16 - (vis - 1) * 12) / vis))) : 72;
+    const compact = innerHeight <= 900, vis = Math.min(N, 6), rs = compact ? Math.max(44, Math.min(78, Math.floor((r.height - 16 - (vis - 1) * 12) / vis))) : 72;
     sideRail.classList.toggle('compact', compact);
     if (compact) { sideRail.style.setProperty('--rs', rs + 'px'); sideRail.style.setProperty('--rh', (vis * rs + (vis - 1) * 12 + 16) + 'px'); }
     const left = Math.min(r.right + 36, innerWidth - rs - 30);
