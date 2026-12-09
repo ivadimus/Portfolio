@@ -259,10 +259,10 @@ a{color:#2573C8}a:hover{color:#1C5696}
       </div>
     </sc-for>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(176px,100%),1fr));gap:12px">
     <sc-for list="{{ swKpis }}" as="k" hint-placeholder-count="6">
       <div style="border-radius:16px;padding:14px 16px;background:linear-gradient(160deg,#173A66,#10294F);color:#FFFFFF;display:flex;flex-direction:column;gap:3px;box-shadow:0 8px 18px rgba(16,41,79,0.16)">
-        <div style="font-size:12px;color:#B9CCE3">{{ k.label }}</div>
+        <div style="font-size:12px;color:#B9CCE3;white-space:nowrap">{{ k.label }}</div>
         <div class="num" style="font-size:28px;font-weight:600;line-height:1.1">{{ k.value }}</div>
         <div style="font-size:12px;color:{{ k.subColor }}">{{ k.sub }}</div>
       </div>
