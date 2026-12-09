@@ -899,7 +899,7 @@ body:has(#proto-full.open) .side-rail{ opacity:0; visibility:hidden; pointer-eve
 #mproto iframe{ flex:1; width:auto; min-width:0; min-height:0; border:0; display:block; background:#fff; }
 
 /* theme switch, top right */
-.theme-btn{ position:fixed; z-index:70; top:calc(env(safe-area-inset-top,0px) + 14px); right:max(14px,env(safe-area-inset-right,0px)); width:44px; height:44px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; padding:0; }
+.theme-btn{ position:fixed; z-index:70; top:calc(env(safe-area-inset-top,0px) + 14px); right:calc(max(16px,env(safe-area-inset-right,0px)) + var(--sbw,0px)); width:44px; height:44px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; padding:0; }
 .theme-btn svg{ width:22px; height:22px; }
 .theme-btn .i-sun{ display:none; } .theme-btn.dark .i-sun{ display:block; } .theme-btn.dark .i-moon{ display:none; }
 ::view-transition-old(root),::view-transition-new(root){ animation:none; mix-blend-mode:normal; }
@@ -5793,6 +5793,8 @@ function initApps(it) {
     const on = sideRail.querySelector('.app-ic.on'); if (on && sideRail.scrollHeight > sideRail.clientHeight) sideRail.scrollTo({ top:on.offsetTop - (sideRail.clientHeight - on.offsetHeight) / 2, behavior:'smooth' }); };
   /* shown as soon as the row of cards at the top of the arc has scrolled out of sight */
   let sideT = 0;
+  const setSbw = () => document.documentElement.style.setProperty('--sbw', Math.max(0, pageEl.offsetWidth - pageEl.clientWidth) + 'px');
+  new ResizeObserver(setSbw).observe(pageEl); setSbw();
   const syncSide = () => { sideT = 0; const gone = (smallScreen() && !it.game || arc.getBoundingClientRect().top + 250 < 70) && innerWidth >= 1000; if (gone) placeSide(); sideRail.classList.toggle('show', gone); };
   pageEl.addEventListener('scroll', () => { if (!sideT) sideT = requestAnimationFrame(syncSide); }, { passive:true });
   addEventListener('resize', syncSide);
