@@ -684,6 +684,10 @@ html.case-lock{ overflow:hidden; }
 .side-rail{ position:fixed; z-index:80; will-change:opacity; top:50%; right:max(22px, env(safe-area-inset-right,0px)); transform:translateY(-50%); opacity:0; pointer-events:none; display:flex; flex-direction:column; gap:17px; transition:opacity .35s; }
 .side-rail.show{ opacity:1; pointer-events:auto; }
 /* shorter laptop screens: at most 6 smaller cards, as tall as the screen they sit next to, the rest scrolls */
+.mfeat-try{ display:block; width:100%; aspect-ratio:844/390; border:6px solid #14161f; border-radius:30px; background:#000 50% 85%/cover no-repeat; position:relative; padding:0; cursor:pointer; box-shadow:0 0 0 2px #3a3f55, 0 24px 40px -18px rgba(0,0,0,.6); overflow:hidden; }
+.mfeat-try::before{ content:""; position:absolute; inset:0; background:rgba(6,9,24,.55); }
+.mfeat-try span{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:inline-flex; align-items:center; gap:8px; white-space:nowrap; height:42px; padding:0 20px; border-radius:999px; background:#fff; color:#0D1022; font:700 14px/1 var(--text); box-shadow:0 10px 24px -8px rgba(0,0,0,.6); }
+.mfeat-try svg{ width:18px; height:18px; }
 .arc.nocards .app-ic{ display:none; }
 .arc.nocards .arc-info{ top:var(--it); }
 /* short laptop screens: lighter frames and a smaller View Prototype button, the screen opens full height on click */
@@ -5623,7 +5627,13 @@ function initAppsMobile(it) {
     sec.innerHTML = apps.map((a, k) => `<article class="mfeat"><h3>${esc(a.title)}</h3>${a.text ? `<p>${esc(a.text)}</p>` : ''}<div class="mfeat-stage" data-mf="${k}"></div>${a.prototype && a.prototype.type === 'deck' && deckItems(a.prototype).length ? `<button class="mfeat-full" type="button" data-mfull="${k}">${ICON.rotate}View full screen</button>` : ''}${caseOf(a.title) ? `<button class="case-btn mcase" type="button" data-case="${k}" aria-expanded="false">Case study<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><div class="case-body" data-case-body hidden></div>` : ''}</article>`).join('');
     sec.addEventListener('click', e => { const cb = e.target.closest('[data-case]'); if (cb) { toggleCase(cb, cb.nextElementSibling, apps[+cb.dataset.case].title); return; } const b = e.target.closest('[data-mfull]'); if (b) { const a = apps[+b.dataset.mfull]; openFeatureGallery(deckItems(a.prototype), a.title); } });
     const mount = k => { const h = sec.querySelector(`[data-mf="${k}"]`); if (!h || h._m) return; h._m = 1; const a = apps[k];
-      if (a.works) mountWorks(a, h, W, H); else if (a.prototype) mountProto(a.prototype, h, W, H, false); };
+      if (a.works) mountWorks(a, h, W, H);
+      else if (a.prototype && a.prototype.type === 'url' && a.prototype.poster) {   /* a playable game: the phone shows its splash, a tap opens it full screen, on its side */
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'mfeat-try'; b.setAttribute('aria-label', 'Try ' + a.title + ' full screen');
+        b.style.backgroundImage = `url(${a.prototype.poster})`; b.innerHTML = `<span>${ICON.rotate}Try feature full screen</span>`;
+        b.addEventListener('click', () => openLandscapeProto(a.prototype)); h.replaceChildren(b);
+      }
+      else if (a.prototype) mountProto(a.prototype, h, W, H, false); };
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { mount(+e.target.dataset.mf); io.unobserve(e.target); } }), { root:pageEl, rootMargin:'400px 0px' });
       sec.querySelectorAll('[data-mf]').forEach(el => io.observe(el));
