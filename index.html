@@ -808,7 +808,8 @@ body:has(#proto-full.open) .side-rail{ opacity:0; visibility:hidden; pointer-eve
 }
 
 @media (max-width:640px){
-  .mfeats{ display:grid; gap:44px; padding-top:20px; padding-bottom:56px; }
+  .mfeats{ display:grid; grid-template-columns:minmax(0,1fr); gap:44px; padding-top:20px; padding-bottom:56px; }
+  .mfeats > *, .mfeat-stage, .mfeat-stage .deck-wrap{ min-width:0; max-width:100%; }
   .mfeat h3{ margin:0; font-family:var(--display); font-weight:600; font-size:24px; letter-spacing:-.015em; }
   .mfeat p{ margin:6px 0 14px; font-size:15px; line-height:1.5; color:var(--muted); }
   .mfeat-stage{ min-height:120px; }
@@ -2173,6 +2174,7 @@ function mountDeck(p, holder, maxW, maxH) {
   if (!items.length) items.push({ empty:true });
   if ((p.floatSides || p.reserveSides) && innerWidth <= 1200 && innerWidth > 640) maxW -= 2 * Math.min(110, Math.max(50, innerWidth * .12));   /* leave room beside the phone for the floating icons */
   const bare = innerWidth < 641;   /* phones: no device frame around the feature screens, more room for the art */
+  if (bare) maxW = Math.min(maxW, innerWidth - 40);   /* never wider than the 20px-padded text column */
   const N = items.length, d = DEVICES.phoneL, pad = bare ? 0 : 22;
   let W = Math.min(maxW, 820, Math.round((maxH - pad) * d.w / d.h + pad)), sw = W - pad, sh = sw * d.h / d.w;   /* short screens: a smaller phone */
   if (p.ratio) { if (bare) sh = Math.round(sw / p.ratio); else { sw = Math.round(sh * p.ratio); W = sw + pad; } }  /* phones: use the full width */  /* keep the screen height, narrow the phone to the images' width */
