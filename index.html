@@ -2006,7 +2006,15 @@ function openLandscapeProto(p) {
   }
   const f = document.createElement('iframe'); f.title = p.title || 'Website prototype'; f.setAttribute('allow', 'fullscreen; autoplay');
   if (p.type === 'html') f.srcdoc = p.html; else f.src = protoSrc(p);
-  mlEl.querySelector('.mgal-box').prepend(f);
+  const box = mlEl.querySelector('.mgal-box');
+  box.prepend(f);
+  /* a desktop site gets a desktop-sized window, scaled so it fills the phone's landscape screen edge to edge */
+  if (p.device === 'laptop' || p.device === 'desktop' || p.device === 'tablet') {
+    const VW = 1180, fit = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; const k = w / VW;
+      f.style.cssText = `position:absolute;left:0;top:0;width:${VW}px;height:${Math.ceil(h / k)}px;transform:scale(${k});transform-origin:0 0;border:0;background:#fff`; };
+    mlEl._ro && mlEl._ro.disconnect(); mlEl._ro = new ResizeObserver(fit); mlEl._ro.observe(box);
+    mlEl.hidden = false; fit();
+  }
   mlEl.hidden = false; document.documentElement.style.overflow = 'hidden';
   const hint = mlEl.querySelector('.mgal-hint'); hint.classList.remove('gone');
   clearTimeout(mlHintT); mlHintT = setTimeout(() => hint.classList.add('gone'), 3000);
@@ -2015,7 +2023,7 @@ function openLandscapeProto(p) {
 }
 function closeLandscapeProto() {
   if (!mlEl || mlEl.hidden) return;
-  mlEl.hidden = true; document.documentElement.style.overflow = '';
+  mlEl.hidden = true; document.documentElement.style.overflow = ''; if (mlEl._ro) mlEl._ro.disconnect();
   mlEl.querySelectorAll('iframe').forEach(f => f.remove());
   try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
