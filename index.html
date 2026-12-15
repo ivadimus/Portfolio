@@ -842,6 +842,7 @@ body:has(#proto-full.open) .side-rail{ opacity:0; visibility:hidden; pointer-eve
   @media (prefers-reduced-motion:reduce){ .mproto-open::before,.mproto-open::after{ animation:none; } }
   .mslide .proto-stage:has(> .mproto-open){ min-height:0; padding-bottom:8px; }
   html,body,#page{ overscroll-behavior-y:none; }   /* no rubber-band: the screen stays put */
+  .mpager.still{ overflow-x:hidden; scroll-snap-type:none !important; touch-action:pan-y; }
   .mpager{ display:flex; overflow-y:hidden; touch-action:pan-x pan-y; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; }
   .mpager::-webkit-scrollbar{ display:none; }
   .mslide{ flex:0 0 100%; scroll-snap-align:start; scroll-snap-stop:always; padding:18px 16px 0; text-align:center; }
@@ -5692,7 +5693,12 @@ function initAppsMobile(it) {
     if (Math.abs(x) < 2) to = N * w; else if (Math.abs(x - (N + 1) * w) < 2) to = w; if (to < 0) return;
     pager.style.scrollSnapType = 'none'; pager.scrollLeft = to; requestAnimationFrame(() => requestAnimationFrame(() => { pager.style.scrollSnapType = ''; })); };
   pager.addEventListener('scroll', () => { const q = pager.scrollLeft / pager.clientWidth - 1; set(mod(Math.round(q), N)); placeAt(q); clearTimeout(loopT); loopT = setTimeout(unloop, 90); }, { passive:true });
-  const go = k => pager.scrollTo({ left:(Math.max(-1, Math.min(N, k)) + 1) * pager.clientWidth, behavior:'smooth' });
+  /* web design: the screen stays where it is; choosing another project swaps what is inside it, nothing slides, and the slides cannot be dragged */
+  const still = it.id === 'web-design'; if (still) pager.classList.add('still');
+  const go = k => { const left = (Math.max(-1, Math.min(N, k)) + 1) * pager.clientWidth;
+    if (!still) { pager.scrollTo({ left, behavior:'smooth' }); return; }
+    pager.scrollTo({ left, behavior:'instant' });
+    const sl = pager.querySelector(`[data-ms="${mod(k, N)}"]`); if (sl && sl.animate && !reduce) sl.animate([{ opacity:0 }, { opacity:1 }], { duration:340, easing:'ease-out' }); };
   /* the icon row follows the finger and settles on the nearest app (at least one step for a real swipe), round and round */
   const row = sec.querySelector('.mpager-icons'); let drag = null;
   const settle = () => { pager.style.scrollSnapType = ''; };
@@ -5702,7 +5708,7 @@ function initAppsMobile(it) {
     if (!drag.dir && Math.hypot(dx, dy) > 6) { drag.dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (drag.dir === 'x') pager.style.scrollSnapType = 'none'; }
     if (drag.dir !== 'x') return;
     if (e.cancelable) e.preventDefault();
-    drag.dx = dx; pager.scrollLeft = Math.max(0, Math.min((N + 1) * pager.clientWidth, (cur + 1 - dx / STEP) * pager.clientWidth));
+    drag.dx = dx; if (still) placeAt(cur - dx / STEP); else pager.scrollLeft = Math.max(0, Math.min((N + 1) * pager.clientWidth, (cur + 1 - dx / STEP) * pager.clientWidth));
   }, { passive:false });
   row.addEventListener('touchend', () => {
     if (!drag) return; const d = drag; drag = null; if (d.dir !== 'x') return;
@@ -5714,6 +5720,7 @@ function initAppsMobile(it) {
   sec.addEventListener('click', e => { const b = e.target.closest('[data-mp]'); if (b) go(cur + +b.dataset.mp); const d = e.target.closest('[data-md]'); if (d) go(+d.dataset.md); });
   pager.style.scrollSnapType = 'none'; pager.scrollLeft = pager.clientWidth; requestAnimationFrame(() => { pager.style.scrollSnapType = ''; });
   addEventListener('resize', () => { pager.style.scrollSnapType = 'none'; pager.scrollLeft = (Math.max(cur, 0) + 1) * pager.clientWidth; requestAnimationFrame(() => { pager.style.scrollSnapType = ''; }); });
+  pageEl.addEventListener('scroll', () => { if (pageEl.scrollLeft) pageEl.scrollLeft = 0; }, { passive:true });   /* tapping an icon at the edge must never slide the page sideways */
   set(0); place(); popIcons(ics);
 }
 function initApps(it) {
